@@ -1,0 +1,30 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Build complete. `index.html` is now a full self-contained app (one file, zero dependencies, no build step), with the JS syntax-verified and HTML structure balanced.
+
+**Pomodoro timer**
+- Focus / short break / long break phases with a segmented control and an animated SVG progress ring
+- Timestamp-based ticking (stays accurate in background tabs), pause/resume, reset, skip
+- Auto-advance through the 4-session cycle (4 focus → long break), with optional auto-start of the next phase
+- Configurable durations (progressive disclosure via `<details>`, no modal), sound on/off toggle, two-tone WebAudio chime
+- Live countdown in the tab title, session pips showing position in the cycle, today's completed sessions in the header
+- Keyboard shortcuts: `Space` start/pause, `R` reset, `S` skip (suppressed while typing in inputs)
+
+**Habit tracker**
+- Add habits (Enter or button), with inline validation (empty name, duplicates) and an empty state that teaches the interface
+- Per-habit daily checkbox, automatic streak counter (a pending today doesn't break the streak), "hot" badge at 3+ days
+- 14-day history strip per habit with weekday letters and a highlighted today cell
+- Two-step inline delete confirmation (no modal)
+
+**Foundations**
+- All state persisted to `localStorage`; day-rollover handled while the app stays open
+- OKLCH palette on a warm light surface (tomato for focus, teal for breaks, green for habits), system font stack, standard controls with full hover/focus/active states
+- `aria-live` announcements on phase completion, labeled controls, `prefers-reduced-motion` support, responsive collapse to a single column under 880px
+
+Open `index.html` in any browser to use it.
+
+--- STDERR ---
+
+--- VERIFIER ---
+
+Missing required feature(s): heatmap

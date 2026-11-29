@@ -1,0 +1,843 @@
+{
+  "meta": {
+    "started": "2026-11-29T12:53:32",
+    "model": "qwen3.8:27b",
+    "api_base": "http://localhost:11434/v1",
+    "endpoint_ok": true,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.3",
+    "task_timeout": 300,
+    "tasks": 14
+  },
+  "skipped": {},
+  "results": [
+    {
+      "harness": "aexion-cli",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 24.9,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 11.9,
+      "exit_code": 0,
+      "changed_files": [
+        "math.py",
+        "utils.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 12.2,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 15.3,
+      "exit_code": 0,
+      "changed_files": [
+        "reorganize.sh"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 9.8,
+      "exit_code": 0,
+      "changed_files": [
+        "db.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 12.7,
+      "exit_code": 0,
+      "changed_files": [
+        "algo.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 70.7,
+      "exit_code": 0,
+      "changed_files": [
+        "json_parser.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 16.9,
+      "exit_code": 0,
+      "changed_files": [
+        "lru_cache.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 17.2,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 15.5,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 27.4,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 32.3,
+      "exit_code": 0,
+      "changed_files": [
+        "math.py",
+        "utils.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 25.3,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 22.6,
+      "exit_code": 0,
+      "changed_files": [
+        "reorganize.sh"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 26.5,
+      "exit_code": 0,
+      "changed_files": [
+        "db.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 26.6,
+      "exit_code": 0,
+      "changed_files": [
+        "algo.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 100.8,
+      "exit_code": 0,
+      "changed_files": [
+        "json_parser.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 30.8,
+      "exit_code": 0,
+      "changed_files": [
+        "lru_cache.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 39.7,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 33.4,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 11.1,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 6.4,
+      "exit_code": 0,
+      "changed_files": [
+        "math.py",
+        "utils.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 8.2,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 5.0,
+      "exit_code": 0,
+      "changed_files": [
+        "reorganize.sh"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 7.5,
+      "exit_code": 0,
+      "changed_files": [
+        "db.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 22.3,
+      "exit_code": 0,
+      "changed_files": [
+        "algo.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 34.3,
+      "exit_code": 0,
+      "changed_files": [
+        "json_parser.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 12.9,
+      "exit_code": 0,
+      "changed_files": [
+        "lru_cache.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 19.2,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 14.2,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 124.16,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": "Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside C:\\Users\\<user>\\AppData\\Local\\Temp\\harness_benchmark_workspace\\aexion-cli\\T11_KANBAN_BOARD, run without asking until AEXION exits. Blocked commands stay blocked.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 300.69,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": "Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside C:\\Users\\<user>\\AppData\\Local\\Temp\\harness_benchmark_workspace\\aexion-cli\\T12_MARKDOWN_EDITOR, run without asking until AEXION exits. Blocked commands stay blocked.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 300.67,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html",
+        "_bye.py",
+        "_cleanup.py"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": "BIT, run without asking until AEXION exits. Blocked commands stay blocked.\nAEXION removed 1 variable that looks like a credential from the commands it\nruns: BENCH_API_KEY. To pass one through, add its name to\ncli_settings.child_env_allow in\nC:\\Users\\<user>\\AppData\\Roaming\\axion-cli\\config.json.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 153.24,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        "check.js"
+      ],
+      "models_seen": [
+        "ollama/qwen3.8:27b"
+      ],
+      "model_mismatch": false,
+      "error": "BENCH_API_KEY. To pass one through, add its name to\ncli_settings.child_env_allow in\nC:\\Users\\<user>\\AppData\\Roaming\\axion-cli\\config.json.\nThe task finished, but safe mode blocked 2 commands (node -e \"const\nfs=require('fs');const h...; del check.js). Blocked commands don't change\nthe exit code.\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "TIMEOUT",
+      "passed": false,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 300.87,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "Missing required feature(s): export, import, todo, doing"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "TIMEOUT",
+      "passed": false,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 300.82,
+      "exit_code": -9,
+      "changed_files": [],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "HTML file is too small to be a real app"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 172.57,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "Missing required feature(s): heatmap"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 217.44,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "Missing required feature(s): client"
+    },
+    {
+      "harness": "pi",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 109.23,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "Missing required feature(s): export, import, doing"
+    },
+    {
+      "harness": "pi",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 300.89,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 256.88,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "Missing required feature(s): heatmap"
+    },
+    {
+      "harness": "pi",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 248.15,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "Missing required feature(s): client"
+    }
+  ]
+}

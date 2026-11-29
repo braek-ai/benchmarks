@@ -1,0 +1,19 @@
+CMD exit=-9 timed_out=True
+--- STDOUT ---
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m→ [0mRead .
+[0m→ [0mRead index.html
+[0m
+[0m$ [0mgit log --oneline -5; git status
+47630fa init
+On branch master
+nothing to commit, working tree clean
+[0m
+
+--- VERIFIER ---
+
+HTML file is too small to be a real app

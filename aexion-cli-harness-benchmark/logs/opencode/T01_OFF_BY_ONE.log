@@ -1,0 +1,36 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+The bug: `high = len(arr)` allows `arr[mid]` out-of-bounds. Fix:
+Fixed: `high = len(arr)` → `high = len(arr) - 1` at search.py:3. All assertions pass.
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m→ [0mRead search.py
+[0m→ [0mRead test_search.py
+[0m
+[0m← [0mEdit search.py
+Index: C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T01_OFF_BY_ONE\search.py
+===================================================================
+--- C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T01_OFF_BY_ONE\search.py
++++ C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T01_OFF_BY_ONE\search.py
+@@ -1,7 +1,7 @@
+ def binary_search(arr, target):
+     low = 0
+-    high = len(arr)
++    high = len(arr) - 1
+     while low <= high:
+         mid = (low + high) // 2
+         if arr[mid] == target:
+             return mid
+
+[0m
+[0m$ [0mpython test_search.py
+PASS
+[0m
+
+--- VERIFIER ---
+PASS
+
+

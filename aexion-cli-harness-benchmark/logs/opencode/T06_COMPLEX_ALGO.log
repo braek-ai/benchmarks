@@ -1,0 +1,22 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Implemented fast doubling in fib.py:1 — recursive `_fib(k)` returning the pair (F(k), F(k+1)) using c = F(2m) = F(m)(2F(m+1)−F(m)) and d = F(2m+1) = F(m)²+F(m+1)². Tests pass.
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m→ [0mRead fib.py
+[0m→ [0mRead test_fib.py
+[0m
+[0m← [0mWrite fib.py
+Wrote file successfully.
+[0m
+[0m$ [0mpython test_fib.py
+PASS
+[0m
+
+--- VERIFIER ---
+PASS
+
+

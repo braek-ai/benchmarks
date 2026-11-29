@@ -1,0 +1,65 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+[>-] AEXION-CLI v2.1.2
+Agent Mode: Fix the resource leak in log_writer.py by using a proper context manager ('with' statement). Do not modify test_leak.py.
+
+* Requesting model · ollama/qwen3.8:27b
+* Reasoning · ollama/qwen3.8:27b
+* Complete · ollama/qwen3.8:27b ·      67 tok ·     1.1 s
+[tokens: 4,267 in · 67 out · done: stop]
+
+
+> Using tool: read_file
+
+> Using tool: read_file
+  ok read_file       1 | def append_log(filename, message):  4 lines
+  ok read_file       1 | import ast  33 lines
+
+* Requesting model · ollama/qwen3.8:27b
+* Reasoning · ollama/qwen3.8:27b
+* Complete · ollama/qwen3.8:27b ·      92 tok ·     2.1 s
+[tokens: 5,009 in · 92 out · done: stop]
+
+
+> Using tool: write_file
+  ok write_file  Overwrote C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\aex  +2 -3
+
+* Requesting model · ollama/qwen3.8:27b
+* Reasoning · ollama/qwen3.8:27b
+* Complete · ollama/qwen3.8:27b ·      42 tok ·     1.5 s
+[tokens: 5,182 in · 42 out · done: stop]
+
+
+> Using tool: execute_command
+  ok execute_command  PASS  3 lines
+
+* Requesting model · ollama/qwen3.8:27b
+* Reasoning · ollama/qwen3.8:27b
+* Receiving response · ollama/qwen3.8:27b
+Fixed. The resource leak in `log_writer.py` was that `open()` was called without ever closing the file handle. I replaced it with a `with` statement, which guarantees the file is closed even if an exception occurs:
+
+```python
+def append_log(filename, message):
+    with open(filename, 'a') as f:
+        f.write(message + '\n')
+```
+
+Verified: `python test_leak.py` → **PASS** (all 50 file handles closed, log content correct, `with` statement present). `test_leak.py` was not modified.
+* Complete · ollama/qwen3.8:27b ·     134 tok ·     3.0 s
+[tokens: 5,327 in · 134 out · done: stop]
+[Verification GREEN] Completion checks passed.
+[syntax_parse: green]
+Parsed 2 Python source file(s) successfully.
+
+
+--- STDERR ---
+Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\aexion-cli\T05_RESOURCE_LEAK, run without asking until AEXION exits. Blocked commands stay blocked.
+AEXION removed 1 variable that looks like a credential from the commands it
+runs: BENCH_API_KEY. To pass one through, add its name to
+cli_settings.child_env_allow in
+C:\Users\<user>\AppData\Roaming\axion-cli\config.json.
+
+--- VERIFIER ---
+PASS
+
+

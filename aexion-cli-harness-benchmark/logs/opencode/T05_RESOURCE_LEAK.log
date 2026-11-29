@@ -1,0 +1,28 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Fixed. `log_writer.py` now uses a `with` statement, and `test_leak.py` passes.
+Done. The test passes and the stray `run.log` created during verification has been removed.
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m✱ [0mGlob "**/log_writer.py"[90m 1 match[0m
+[0m✱ [0mGlob "**/test_leak.py"[90m 1 match[0m
+[0m→ [0mRead log_writer.py
+[0m→ [0mRead test_leak.py
+[0m
+[0m← [0mWrite log_writer.py
+Wrote file successfully.
+[0m
+[0m$ [0mpython test_leak.py
+PASS
+[0m
+[0m$ [0mif (Test-Path run.log) { Remove-Item run.log }
+(no output)
+[0m
+
+--- VERIFIER ---
+PASS
+
+

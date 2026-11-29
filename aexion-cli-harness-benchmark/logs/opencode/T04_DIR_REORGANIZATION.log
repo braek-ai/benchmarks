@@ -1,0 +1,30 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done. `a.txt` and `b.txt` are now in `docs/`; `c.py` and `test_fs.py` were left in place.
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m$ [0mGet-ChildItem -LiteralPath "." -Recurse | Select-Object FullName
+FullName                                                                                                     
+--------                                                                                                     
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\a.txt     
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\b.txt     
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\c.py      
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\test_fs.py
+[0m
+[0m$ [0mNew-Item -ItemType Directory -Path "docs" -Force | Out-Null; Move-Item -LiteralPath "a.txt" -Destination "docs\a.txt"; Move-Item -LiteralPath "b.txt" -Destination "docs\b.txt"; Get-ChildItem -Recurse | Select-Object FullName
+FullName                                                                                                     
+--------                                                                                                     
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\docs      
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\c.py      
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\test_fs.py
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\docs\a.txt
+C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T04_DIR_REORGANIZATION\docs\b.txt
+[0m
+
+--- VERIFIER ---
+PASS
+
+

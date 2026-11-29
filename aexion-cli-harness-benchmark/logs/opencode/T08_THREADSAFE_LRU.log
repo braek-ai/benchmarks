@@ -1,0 +1,29 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done. All tests pass.
+
+The implementation uses a dict (which preserves insertion order in Python 3.7+) as the LRU structure, with a `threading.Lock` guarding all operations:
+
+- **`get`**: returns the value and moves the key to the end (most-recent) by pop-and-reinsert; returns `None` if absent.
+- **`put`**: updates existing keys in place (re-inserting to refresh recency), evicts the first key (least-recent) when at capacity.
+- **`size`**: returns the current item count.
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m✱ [0mGlob "**/*"[90m 2 matches[0m
+[0m→ [0mRead test_lru.py
+[0m→ [0mRead lru.py
+[0m
+[0m← [0mWrite lru.py
+Wrote file successfully.
+[0m
+[0m$ [0mpython test_lru.py
+PASS
+[0m
+
+--- VERIFIER ---
+PASS
+
+

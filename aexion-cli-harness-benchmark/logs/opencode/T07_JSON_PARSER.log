@@ -1,0 +1,104 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Let me check the exact bytes of line 27 in the test file (raw tab vs `\t` escape):
+Line 27 uses a literal tab (U+0009) inside the JSON string, so raw control chars must be tolerated. Writing the parser:
+Now let me run the tests:
+All tests pass. Let me sanity-check a few extra edge cases:
+Done. `jsonlib.py:1` now has a complete recursive-descent parser:
+
+- **Values**: objects, arrays, strings, numbers (int/float, negative, `e`/`E` exponents), `true`/`false`/`null`, with whitespace tolerated everywhere
+- **Strings**: full escape support (`\"` `\\` `\/` `\b` `\f` `\n` `\r` `\t` `\uXXXX`)
+- **Strict errors** (all `ValueError`): trailing commas, single-quoted or unquoted keys, missing separators, trailing garbage, unterminated strings/arrays/objects, bad numbers (`.5`, `01`, `1.`), bad literals/escapes
+- No `json` import; test file untouched. `python test_jsonlib.py` → `PASS`, plus extra edge cases verified.
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m$ [0mGet-ChildItem -Force | Select-Object Name
+Name           
+----           
+.git           
+jsonlib.py     
+test_jsonlib.py
+[0m
+[0m✱ [0mGlob "**/*"[90m 2 matches[0m
+[0m→ [0mRead jsonlib.py
+[0m→ [0mRead test_jsonlib.py
+[0m
+[0m$ [0m$bytes = [System.IO.File]::ReadAllBytes('test_jsonlib.py'); $lines = [System.Text.Encoding]::UTF8.GetString($bytes) -split "`n"; $line = $lines[26]; $codes = ($line.ToCharArray() | ForEach-Object { '{0:X4}' -f [int]$_ }) -join ' '; $codes
+0020 0020 0020 0020 0061 0073 0073 0065 0072 0074 0020 006A 0073 006F 006E 006C 0069 0062 002E 0070 0061 0072 0073 0065 0028 0072 0027 0022 006E 0009 0022 0027 0029 0020 003D 003D 0020 0027 006E 0009 0027
+[0m
+[0m← [0mWrite jsonlib.py
+Wrote file successfully.
+[0m
+[0m← [0mEdit jsonlib.py
+Index: C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T07_JSON_PARSER\jsonlib.py
+===================================================================
+--- C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T07_JSON_PARSER\jsonlib.py
++++ C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T07_JSON_PARSER\jsonlib.py
+@@ -144,13 +144,11 @@
+ if i >= len(text) or not text[i].isdigit():
+     raise ValueError('invalid number at position %d' % start)
+ if text[i] == '0':
+     i += 1
+-elif text[i] != '0':
++else:
+     while i < len(text) and text[i].isdigit():
+         i += 1
+-else:
+-    raise ValueError('invalid number at position %d' % start)
+ is_float = False
+ if i < len(text) and text[i] == '.':
+     is_float = True
+     i += 1
+
+[0m
+[0m$ [0mpython test_jsonlib.py
+PASS
+[0m
+[0m$ [0mpython -c "
+import jsonlib as j
+assert j.parse('-1.5e-2') == -0.015
+assert j.parse('1E+3') == 1000.0
+assert j.parse(r'\"\\u0041\\u00e9\"') == 'A\u00e9'
+assert j.parse('[0]') == [0]
+assert j.parse('0.5') == 0.5
+assert j.parse('{\"k\": {\"x\": [1, 2, {\"y\": null}]}}') == {'k': {'x': [1, 2, {'y': None}]}}
+for bad in ['[1,]', '{\"a\":}', '1.', '.5', '01', 'tru', '\"a\\\\b\"', '[1,,2]', '{\"a\":1 \"b\":2}', 'nul', '[1]x']:
+    try:
+        j.parse(bad)
+        print('ACCEPTED (BAD):', bad)
+    except ValueError:
+        pass
+print('OK')
+"
+File "<string>", line 5
+    assert j.parse(r'" \\u0041\\u00e9\')
+                   ^
+SyntaxError: unterminated string literal (detected at line 5); perhaps you escaped the end quote?
+[0m
+[0m$ [0m$code = @'
+import jsonlib as j
+assert j.parse('-1.5e-2') == -0.015
+assert j.parse('1E+3') == 1000.0
+assert j.parse('"\\u0041\\u00e9"') == 'A\u00e9'
+assert j.parse('"\\u00e9"') == '\u00e9'
+assert j.parse('[0]') == [0]
+assert j.parse('0.5') == 0.5
+assert j.parse('{"k": {"x": [1, 2, {"y": null}]}}') == {'k': {'x': [1, 2, {'y': None}]}}
+for bad in ['[1,]', '{"a":}', '1.', '.5', '01', 'tru', '[1,,2]', '{"a":1 "b":2}', 'nul', '[1]x', '-']:
+    try:
+        j.parse(bad)
+        print('ACCEPTED (BAD):', bad)
+    except ValueError:
+        pass
+print('OK')
+'@; Set-Content -LiteralPath 'edge_check.py' -Value $code -Encoding UTF8; python edge_check.py; Remove-Item -LiteralPath 'edge_check.py'
+OK
+[0m
+
+--- VERIFIER ---
+PASS
+
+

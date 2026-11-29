@@ -1,0 +1,69 @@
+CMD exit=-9 timed_out=True
+--- STDOUT ---
+I'll build a complete, self-contained Kanban board with drag-and-drop, persistence, and a polished UI.
+Let me clean up two leftover artifacts in the code.
+Now let me verify the JavaScript syntax is valid by extracting the script block and checking it with Node:
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m$ [0mGet-ChildItem -Force
+Directory: C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T11_KANBAN_BOARD
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d--h--        11/29/2026   1:08 PM                .git                                                                 
+-a----        11/29/2026   1:08 PM            140 index.html
+[0m
+[0m→ [0mRead index.html
+[0m
+[0m← [0mWrite index.html
+Wrote file successfully.
+[0m
+[0m← [0mEdit index.html
+Index: C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T11_KANBAN_BOARD\index.html
+===================================================================
+--- C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T11_KANBAN_BOARD\index.html
++++ C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T11_KANBAN_BOARD\index.html
+@@ -383,9 +383,9 @@
+     ondblclick: e => { e.stopPropagation(); renameColumn(col); }
+   }),
+   h("span", { class: "count", text: String(col.cards.length) }),
+   h("button", {
+-    class: "icon-btn", title: "Delete column", "\u00e2": "0000",
++    class: "icon-btn", title: "Delete column",
+     text: "\u00d7",
+     onclick: e => { e.stopPropagation(); deleteColumn(col); }
+   })
+ ),
+
+[0m
+[0m← [0mEdit index.html
+Index: C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T11_KANBAN_BOARD\index.html
+===================================================================
+--- C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T11_KANBAN_BOARD\index.html
++++ C:\Users\<user>\AppData\Local\Temp\harness_benchmark_workspace\opencode\T11_KANBAN_BOARD\index.html
+@@ -481,12 +481,8 @@
+   meta.append(h("span", { class: cls, text: "\ud83d\udcc5 " + fmtDue(card.dueDate) }));
+ }
+ el.append(meta);
+ 
+-el.append(h("button", {
+-  class: "icon-btn", dataset: { del: "1" },
+-  style: { position: "absolute", display: "none" }
+-}));
+ el.style.position = "relative";
+ 
+ // inline delete control (appears on hover)
+ const del = h("button", {
+
+[0m
+[0m$ [0m$f = Get-Content -Raw -LiteralPath "index.html"; $m = [regex]::Match($f, '(?s)<script>(.*)</script>'); $tmp = "$env:TEMP\opencode\kanban_check.js"; Set-Content -LiteralPath $tmp -Value $m.Groups[1].Value -Encoding UTF8; node --check $tmp; if ($?) { Write-Output "SYNTAX OK" }
+SYNTAX OK
+[0m
+
+--- VERIFIER ---
+
+Missing required feature(s): export, import, todo, doing

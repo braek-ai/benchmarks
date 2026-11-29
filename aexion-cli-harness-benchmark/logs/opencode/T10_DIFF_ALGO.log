@@ -1,0 +1,23 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Implemented `diff` with a bottom-up LCS DP table plus traceback emitting `keep`/`delete`/`insert` ops — all tests pass.
+
+--- STDERR ---
+[0m
+> build · qwen3.8:27b
+[0m
+[0m→ [0mRead .
+[0m→ [0mRead diff.py
+[0m→ [0mRead test_diff.py
+[0m
+[0m← [0mWrite diff.py
+Wrote file successfully.
+[0m
+[0m$ [0mpython test_diff.py
+PASS
+[0m
+
+--- VERIFIER ---
+PASS
+
+

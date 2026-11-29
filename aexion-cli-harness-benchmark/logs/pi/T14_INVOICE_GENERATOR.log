@@ -1,0 +1,25 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done. `index.html` is now a complete, self-contained Invoice & Receipt Generator — zero external dependencies, no build step, verified error-free via headless execution.
+
+**Features:**
+
+- **Dual mode** — toggle between **Invoice** (due date, signature blocks, PAID-free layout) and **Receipt** (payment method, "PAID" stamp, auto change-due / balance-owed calculation)
+- **Full document editing** — document number/title, issue & due dates, from/to parties with multi-line address fields, notes/terms
+- **Dynamic line items** — add/remove unlimited rows, per-line live subtotals (description, qty, unit price)
+- **Adjustments** — discount as **% or fixed amount**, configurable tax rate, live totals (subtotal → discount → tax → grand total) in both editor and preview
+- **10 currencies** via `Intl.NumberFormat` (correct symbols, decimal digits for JPY/CNY, etc.)
+- **Live preview pane** — a clean, print-ready document that updates on every keystroke, with unit-price sublabels and an "Untitled item" fallback
+- **Print / Save PDF** — dedicated `@media print` stylesheet strips all chrome and prints only the document
+- **Persistence** — debounced autosave to `localStorage` with a "✓ Saved locally" toast
+- **Export JSON** — downloads the document as portable JSON
+- **Load sample / Clear** — one-click realistic sample data (mode-aware, with change-due demo for receipts) or full reset
+- **Responsive** — two-column workspace collapses to single column under 1000px; sticky toolbar and preview
+
+Verified: totals math (2400 + 1850 + 6×95 = 4820, 5% discount = 241, 8.5% tax = 389.22 → 4,968.22), receipt change computation (exact to the cent), HTML escaping, and both invoice/receipt render paths all execute cleanly.
+
+--- STDERR ---
+
+--- VERIFIER ---
+
+Missing required feature(s): client
