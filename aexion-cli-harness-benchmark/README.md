@@ -62,11 +62,11 @@ curl http://localhost:11434/v1/models | grep qwen3.8
 **Install:**
 
 ```bash
-# Windows (winget)
-winget install BRAEK.AI.aexion-cli
+# Linux / macOS
+curl -fsSL https://braek.ai/install/aexion-cli | bash
 
-# Or from the BRAEK installer
-# https://braek.ai/download
+# Windows (PowerShell)
+iwr -useb https://braek.ai/install/aexion-cli.ps1 | iex
 ```
 
 **Configure for Ollama:**
