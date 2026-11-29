@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice &amp; Receipt Generator</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #4f46e5;
+    --accent-dark: #4338ca;
+    --accent-soft: #eef2ff;
+    --danger: #dc2626;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .topbar h1 .logo {
+    display: inline-block;
+    width: 26px; height: 26px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 7px;
+    text-align: center;
+    line-height: 26px;
+    font-size: 14px;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .save-status { font-size: 12px; color: var(--muted); min-width: 90px; text-align: right; }
+  .save-status.flash { color: var(--accent); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .05s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+  .btn-ghost:hover { color: var(--ink); border-color: #cbd5e1; background: #f8fafc; }
+  .btn-danger-ghost { background: transparent; color: var(--danger); border-color: #fecaca; }
+  .btn-danger-ghost:hover { background: #fef2f2; }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+  .btn-icon {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 6px;
+    border-radius: 6px;
+  }
+  .btn-icon:hover { background: #fef2f2; color: var(--danger); }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 460px) 1fr;
+    gap: 24px;
+    padding: 24px;
+    max-width: 1360px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; padding: 16px; }
+  }
+
+  .pane {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+  }
+  .pane-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+  }
+  .pane-body { padding: 20px; }
+
+  /* ---------- Form ---------- */
+  .field-group { margin-bottom: 22px; }
+  .field-group:last-child { margin-bottom: 0; }
+  .field-group > legend,
+  .group-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .15);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 420px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* ---------- Line items ---------- */
+  .items-head, .item-row {
+    display: grid;
+    grid-template-columns: 1fr 72px 100px 34px;
+    gap: 8px;
+    align-items: center;
+  }
+  .items-head {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .item-row { margin-bottom: 8px; }
+  .item-row input {
+    width: 100%;
+    padding: 8px 9px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .item-row input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .15);
+  }
+  .items-empty {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--accent-soft);
+    border: 1px dashed #c7d2fe;
+    border-radius: 7px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .items-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .items-footer .hint { font-size: 12px; color: var(--muted); }
+
+  /* ---------- Preview / invoice ---------- */
+  .preview-pane { padding: 28px; }
+  .invoice {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+  }
+  .inv-accent-bar { height: 6px; background: linear-gradient(90deg, var(--accent), #818cf8); }
+  .inv-inner { padding: 36px 40px; flex: 1; display: flex; flex-direction: column; }
+  @media (max-width: 560px) { .inv-inner { padding: 24px 20px; } }
+
+  .inv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .inv-title { font-size: 30px; font-weight: 800; letter-spacing: .02em; color: var(--ink); }
+  .inv-meta { text-align: right; font-size: 13px; color: var(--muted); }
+  .inv-meta strong { color: var(--ink); font-weight: 600; }
+  .inv-meta div { margin-bottom: 3px; }
+
+  .inv-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 560px) { .inv-parties { grid-template-columns: 1fr; } }
+  .inv-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .inv-value { font-size: 14px; color: var(--ink); word-break: break-word; }
+  .inv-value .sub { color: var(--muted); font-size: 13px; }
+  .inv-placeholder { color: #cbd5e1; font-style: italic; }
+
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+  .inv-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--line);
+    padding: 8px 10px;
+  }
+  .inv-table td {
+    padding: 11px 10px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .inv-table .num { text-align: right; white-space: nowrap; }
+  .inv-table tfoot td { border-bottom: none; padding-top: 14px; }
+  .inv-table .row-empty td { color: #cbd5e1; font-style: italic; }
+
+  .inv-totals { margin-left: auto; width: 260px; max-width: 100%; }
+  .inv-totals .trow {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 6px 10px;
+    color: #334155;
+  }
+  .inv-totals .trow.grand {
+    border-top: 2px solid var(--ink);
+    margin-top: 6px;
+    padding-top: 10px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .inv-foot {
+    margin-top: auto;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ---------- Print ---------- */
+  @page { margin: 12mm; }
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .layout {
+      display: block;
+      padding: 0;
+      max-width: none;
+    }
+    .preview-pane {
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      background: #fff;
+    }
+    .invoice {
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      min-height: 0;
+    }
+    .inv-accent-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .inv-inner { padding: 0; }
+    .inv-table td, .inv-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <h1><span class="logo">₿</span>Invoice &amp; Receipt Generator</h1>
+  <div class="topbar-actions">
+    <span id="saveStatus" class="save-status">Not saved yet</span>
+    <button type="button" id="resetBtn" class="btn btn-danger-ghost">Reset</button>
+    <button type="button" id="printBtn" class="btn btn-primary">🖨 Print / Save as PDF</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ FORM PANE ============ -->
+  <section class="pane no-print" aria-label="Invoice details form">
+    <div class="pane-header">Invoice Details</div>
+    <div class="pane-body">
+
+      <div class="field-group">
+        <span class="group-label">Client</span>
+        <div class="field">
+          <label for="clientName">Client name</label>
+          <input type="text" id="clientName" name="clientName" placeholder="Acme Corp." autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="clientEmail">Client email</label>
+          <input type="email" id="clientEmail" name="clientEmail" placeholder="billing@acme.com" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">Invoice</span>
+        <div class="field">
+          <label for="invoiceNumber">Invoice number</label>
+          <input type="text" id="invoiceNumber" name="invoiceNumber" placeholder="INV-0001" autocomplete="off">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="issueDate">Issue date</label>
+            <input type="date" id="issueDate" name="issueDate">
+          </div>
+          <div class="field">
+            <label for="dueDate">Due date</label>
+            <input type="date" id="dueDate" name="dueDate">
+          </div>
+        </div>
+        <div class="field">
+          <label for="taxRate">Tax rate (%)</label>
+          <input type="number" id="taxRate" name="taxRate" min="0" max="100" step="0.01" value="0" placeholder="0">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">Line items</span>
+        <div class="items-head" aria-hidden="true">
+          <span>Description</span><span>Qty</span><span>Unit price</span><span></span>
+        </div>
+        <div id="itemsBody"></div>
+        <div class="items-footer">
+          <button type="button" id="addItemBtn" class="btn btn-ghost btn-sm">＋ Add line item</button>
+          <span class="hint">Totals update live in the preview →</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ PREVIEW PANE ============ -->
+  <section class="pane preview-pane" aria-label="Invoice preview">
+    <div class="invoice" id="invoice">
+      <div class="inv-accent-bar"></div>
+      <div class="inv-inner">
+        <div class="inv-head">
+          <div class="inv-title">INVOICE</div>
+          <div class="inv-meta">
+            <div><strong id="pvNumber">—</strong></div>
+            <div>Issued: <span id="pvIssue">—</span></div>
+            <div>Due: <span id="pvDue">—</span></div>
+          </div>
+        </div>
+
+        <div class="inv-parties">
+          <div>
+            <div class="inv-label">Bill To</div>
+            <div class="inv-value" id="pvClient">
+              <span class="inv-placeholder">Client name</span>
+            </div>
+            <div class="inv-value sub" id="pvEmail">
+              <span class="inv-placeholder">client@email.com</span>
+            </div>
+          </div>
+          <div>
+            <div class="inv-label">Summary</div>
+            <div class="inv-value" id="pvSummary">
+              <span class="inv-placeholder">0 line items</span>
+            </div>
+          </div>
+        </div>
+
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit price</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="pvItemsBody"></tbody>
+        </table>
+
+        <div class="inv-totals">
+          <div class="trow"><span>Subtotal</span><span id="pvSubtotal">$0.00</span></div>
+          <div class="trow"><span>Tax (<span id="pvTaxRate">0</span>%)</span><span id="pvTax">$0.00</span></div>
+          <div class="trow grand"><span>Total</span><span id="pvTotal">$0.00</span></div>
+        </div>
+
+        <div class="inv-foot">
+          Thank you for your business. Please remit payment by the due date.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "invoice-generator-state-v1";
+
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  var money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  function fmtMoney(n) { return money.format(isFinite(n) ? n : 0); }
+
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function defaultInvoiceNumber() {
+    var d = new Date();
+    var serial = String(Math.floor(Math.random() * 900) + 100);
+    return "INV-" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" + serial;
+  }
+
+  /* ---------- state ---------- */
+  var state = {
+    clientName: "",
+    clientEmail: "",
+    invoiceNumber: defaultInvoiceNumber(),
+    issueDate: todayISO(),
+    dueDate: "",
+    taxRate: "0",
+    items: [newItem()]
+  };
+
+  function newItem() {
+    return { id: uid(), description: "", qty: "1", price: "" };
+  }
+
+  /* ---------- persistence ---------- */
+  var saveStatusEl = $("saveStatus");
+  var saveTimer = null;
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveStatusEl.textContent = "Saved " + new Date().toLocaleTimeString();
+      saveStatusEl.classList.add("flash");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () { saveStatusEl.classList.remove("flash"); }, 1200);
+    } catch (e) {
+      saveStatusEl.textContent = "Save failed (storage unavailable)";
+    }
+  }
+
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return;
+      ["clientName", "clientEmail", "invoiceNumber", "issueDate", "dueDate", "taxRate"].forEach(function (k) {
+        if (typeof data[k] === "string") state[k] = data[k];
+      });
+      if (Array.isArray(data.items) && data.items.length) {
+        state.items = data.items.map(function (it) {
+          return {
+            id: (it && it.id) || uid(),
+            description: (it && typeof it.description === "string") ? it.description : "",
+            qty: (it && it.qty !== undefined) ? String(it.qty) : "1",
+            price: (it && it.price !== undefined) ? String(it.price) : ""
+          };
+        });
+      }
+    } catch (e) { /* corrupted storage — keep defaults */ }
+  }
+
+  /* ---------- form bindings ---------- */
+  var simpleFields = ["clientName", "clientEmail", "invoiceNumber", "issueDate", "dueDate", "taxRate"];
+
+  function hydrateForm() {
+    simpleFields.forEach(function (k) { $(k).value = state[k]; });
+    renderItems();
+    updatePreview();
+  }
+
+  function collectForm() {
+    simpleFields.forEach(function (k) { state[k] = $(k).value; });
+  }
+
+  simpleFields.forEach(function (k) {
+    $(k).addEventListener("input", function () {
+      state[k] = $(k).value;
+      updatePreview();
+      saveState();
+    });
+  });
+
+  /* ---------- line items ---------- */
+  var itemsBody = $("itemsBody");
+
+  function itemRowHtml(item) {
+    return '<div class="item-row" data-id="' + escapeHtml(item.id) + '">' +
+      '<input type="text" data-field="description" placeholder="Service or product" value="' + escapeHtml(item.description) + '">' +
+      '<input type="number" data-field="qty" min="0" step="any" value="' + escapeHtml(item.qty) + '">' +
+      '<input type="number" data-field="price" min="0" step="0.01" placeholder="0.00" value="' + escapeHtml(item.price) + '">' +
+      '<button type="button" class="btn-icon" data-action="remove" title="Remove line" aria-label="Remove line item">✕</button>' +
+    '</div>';
+  }
+
+  function renderItems() {
+    if (!state.items.length) {
+      itemsBody.innerHTML = '<div class="items-empty">No line items yet — add one below.</div>';
+      return;
+    }
+    itemsBody.innerHTML = state.items.map(itemRowHtml).join("");
+  }
+
+  function findItem(id) {
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+    return null;
+  }
+
+  itemsBody.addEventListener("input", function (e) {
+    var input = e.target;
+    if (!input.matches("input[data-field]")) return;
+    var row = input.closest(".item-row");
+    if (!row) return;
+    var item = findItem(row.getAttribute("data-id"));
+    if (!item) return;
+    item[input.getAttribute("data-field")] = input.value;
+    updatePreview();
+    saveState();
+  });
+
+  itemsBody.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-action='remove']");
+    if (!btn) return;
+    var row = btn.closest(".item-row");
+    if (!row) return;
+    state.items = state.items.filter(function (it) { return it.id !== row.getAttribute("data-id"); });
+    renderItems();
+    updatePreview();
+    saveState();
+  });
+
+  $("addItemBtn").addEventListener("click", function () {
+    state.items.push(newItem());
+    renderItems();
+    updatePreview();
+    saveState();
+    var rows = itemsBody.querySelectorAll("input[data-field='description']");
+    if (rows.length) rows[rows.length - 1].focus();
+  });
+
+  /* ---------- preview ---------- */
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+
+  function updatePreview() {
+    $("pvNumber").textContent = state.invoiceNumber.trim() || "—";
+    $("pvIssue").textContent = fmtDate(state.issueDate);
+    $("pvDue").textContent = fmtDate(state.dueDate);
+
+    var client = $("pvClient");
+    if (state.clientName.trim()) {
+      client.innerHTML = escapeHtml(state.clientName);
+    } else {
+      client.innerHTML = '<span class="inv-placeholder">Client name</span>';
+    }
+
+    var email = $("pvEmail");
+    if (state.clientEmail.trim()) {
+      email.textContent = state.clientEmail.trim();
+    } else {
+      email.innerHTML = '<span class="inv-placeholder">client@email.com</span>';
+    }
+
+    var taxRate = num(state.taxRate);
+    if (taxRate < 0) taxRate = 0;
+    if (taxRate > 100) taxRate = 100;
+
+    var subtotal = 0;
+    var rowsHtml = "";
+    var itemCount = 0;
+    state.items.forEach(function (it) {
+      var qty = num(it.qty);
+      var price = num(it.price);
+      var amount = qty * price;
+      subtotal += amount;
+      if (it.description.trim() || qty || price) itemCount++;
+      rowsHtml +=
+        "<tr>" +
+          "<td>" + (it.description.trim() ? escapeHtml(it.description) : '<span class="inv-placeholder">Item description</span>') + "</td>" +
+          '<td class="num">' + (it.qty !== "" && it.qty !== null ? escapeHtml(String(it.qty)) : "—") + "</td>" +
+          '<td class="num">' + (it.price !== "" ? fmtMoney(price) : "—") + "</td>" +
+          '<td class="num">' + fmtMoney(amount) + "</td>" +
+        "</tr>";
+    });
+
+    if (!state.items.length) {
+      rowsHtml = '<tr class="row-empty"><td colspan="4">No line items</td></tr>';
+    }
+    $("pvItemsBody").innerHTML = rowsHtml;
+
+    var tax = subtotal * (taxRate / 100);
+    var total = subtotal + tax;
+
+    $("pvSubtotal").textContent = fmtMoney(subtotal);
+    $("pvTaxRate").textContent = (taxRate % 1 === 0) ? String(taxRate) : taxRate.toFixed(2);
+    $("pvTax").textContent = fmtMoney(tax);
+    $("pvTotal").textContent = fmtMoney(total);
+
+    $("pvSummary").innerHTML = escapeHtml(itemCount) + " " + (itemCount === 1 ? "line item" : "line items");
+  }
+
+  /* ---------- actions ---------- */
+  $("printBtn").addEventListener("click", function () {
+    window.print();
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    if (!confirm("Reset the invoice? All fields and line items will be cleared.")) return;
+    state = {
+      clientName: "",
+      clientEmail: "",
+      invoiceNumber: defaultInvoiceNumber(),
+      issueDate: todayISO(),
+      dueDate: "",
+      taxRate: "0",
+      items: [newItem()]
+    };
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    hydrateForm();
+    saveStatusEl.textContent = "Cleared";
+  });
+
+  /* ---------- init ---------- */
+  loadState();
+  hydrateForm();
+})();
+</script>
+</body>
+</html>

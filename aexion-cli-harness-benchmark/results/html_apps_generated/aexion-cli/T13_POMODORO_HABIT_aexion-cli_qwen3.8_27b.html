@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro &amp; Habit Tracker</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-input: #0d1117;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #3fb950;
+    --accent-hover: #2ea043;
+    --focus: #58a6ff;
+    --break: #d2a8ff;
+    --danger: #f85149;
+    --cell-0: #161b22;
+    --cell-1: #0e4429;
+    --cell-2: #006d32;
+    --cell-3: #26a641;
+    --cell-4: #39d353;
+    --radius: 14px;
+    --shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(88,166,255,.08), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(63,185,80,.07), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 48px;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    background: linear-gradient(90deg, var(--focus), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header p { color: var(--text-dim); margin-top: 6px; font-size: .95rem; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 420px) minmax(320px, 1fr);
+    gap: 20px;
+    width: 100%;
+    max-width: 1020px;
+    align-items: start;
+  }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+
+  /* ---------- Timer ---------- */
+  .mode-badge {
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    border: 1px solid;
+  }
+  .mode-focus { color: var(--focus); border-color: rgba(88,166,255,.4); background: rgba(88,166,255,.1); }
+  .mode-break { color: var(--break); border-color: rgba(210,168,255,.4); background: rgba(210,168,255,.1); }
+
+  .time-display {
+    font-variant-numeric: tabular-nums;
+    font-size: 3.4rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: .02em;
+    margin: 6px 0 4px;
+    transition: color .3s;
+  }
+  .time-focus { color: var(--focus); }
+  .time-break { color: var(--break); }
+  .time-label { text-align: center; color: var(--text-dim); font-size: .85rem; margin-bottom: 18px; }
+
+  .progress-wrap {
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--focus), var(--accent));
+    transition: width .4s linear, background .3s;
+  }
+  .progress-bar.break { background: linear-gradient(90deg, var(--break), var(--focus)); }
+
+  .settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .field label { display: block; font-size: .78rem; color: var(--text-dim); margin-bottom: 6px; }
+  .field input {
+    width: 100%;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(88,166,255,.15); }
+
+  .controls { display: flex; gap: 10px; }
+  button {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+    color: #fff;
+  }
+  button:active { transform: scale(.98); }
+  .btn-primary { background: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary.running { background: #bb8009; }
+  .btn-primary.running:hover { background: #9e6a06; }
+  .btn-secondary { background: #21262d; border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { background: #2d333b; }
+  .btn-skip { background: #21262d; border: 1px solid var(--border); color: var(--text); }
+  .btn-skip:hover { background: #2d333b; }
+
+  /* ---------- Habit ---------- */
+  .habit-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .streak {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .streak .flame { font-size: 1.3rem; }
+  .streak-num { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .streak small { color: var(--text-dim); font-weight: 400; font-size: .75rem; display: block; }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color .2s, background .2s;
+  }
+  .check-row:hover { border-color: var(--accent); }
+  .check-row input { display: none; }
+  .check-box {
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .2s;
+    font-size: 15px;
+    color: transparent;
+  }
+  .check-row input:checked ~ .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d1117;
+  }
+  .check-row .check-text { font-size: .92rem; }
+  .check-row .check-text small { display: block; color: var(--text-dim); font-size: .75rem; margin-top: 2px; }
+
+  /* ---------- Heatmap ---------- */
+  .heatmap-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .heatmap {
+    display: grid;
+    grid-template-rows: repeat(7, 13px);
+    grid-auto-flow: column;
+    grid-auto-columns: 13px;
+    gap: 3px;
+    width: max-content;
+    margin: 0 auto;
+  }
+  .cell {
+    width: 13px; height: 13px;
+    border-radius: 3px;
+    background: var(--cell-0);
+    border: 1px solid rgba(240,246,252,.06);
+  }
+  .cell.l0 { background: var(--cell-0); }
+  .cell.l1 { background: var(--cell-1); }
+  .cell.l2 { background: var(--cell-2); }
+  .cell.l3 { background: var(--cell-3); }
+  .cell.l4 { background: var(--cell-4); box-shadow: 0 0 6px rgba(57,211,83,.35); }
+  .cell.empty { background: transparent; border: none; }
+  .cell.today { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .cell.future { visibility: hidden; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: center;
+    margin-top: 14px;
+    font-size: .72rem;
+    color: var(--text-dim);
+  }
+  .legend .cell { border: none; }
+  .month-labels {
+    display: flex;
+    justify-content: space-between;
+    width: max-content;
+    margin: 0 auto 6px;
+    font-size: .68rem;
+    color: var(--text-dim);
+  }
+  footer { margin-top: 26px; color: var(--text-dim); font-size: .78rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍅 Pomodoro &amp; Habit Tracker</h1>
+  <p>Focus in intervals. Track your streak. Never lose momentum.</p>
+</header>
+
+<div class="layout">
+  <!-- Timer card -->
+  <section class="card" aria-label="Pomodoro timer">
+    <h2>Interval Timer</h2>
+    <div style="text-align:center"><span id="modeBadge" class="mode-badge mode-focus">FOCUS</span></div>
+    <div id="timeDisplay" class="time-display time-focus">25:00</div>
+    <div class="time-label" id="timeLabel">minutes of deep focus</div>
+    <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+
+    <div class="settings">
+      <div class="field">
+        <label for="focusInput">Focus (min)</label>
+        <input id="focusInput" type="number" min="1" max="180" value="25" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="breakInput">Break (min)</label>
+        <input id="breakInput" type="number" min="1" max="120" value="5" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn" class="btn-primary">▶ Start</button>
+      <button id="resetBtn" class="btn-secondary">↺ Reset</button>
+      <button id="skipBtn" class="btn-skip" title="Skip to next phase">⏭</button>
+    </div>
+  </section>
+
+  <!-- Habit card -->
+  <section class="card" aria-label="Habit tracking">
+    <h2>Today</h2>
+    <div class="habit-top">
+      <label class="check-row" for="doneCheck">
+        <input type="checkbox" id="doneCheck">
+        <span class="check-box">✓</span>
+        <span class="check-text">
+          Completed today
+          <small id="todayDateLabel"></small>
+        </span>
+      </label>
+      <div class="streak" title="Consecutive days completed">
+        <span class="flame">🔥</span>
+        <span><span class="streak-num" id="streakNum">0</span> day streak<small>consecutive</small></span>
+      </div>
+    </div>
+
+    <h2>Last 91 days</h2>
+    <div class="month-labels" id="monthLabels"></div>
+    <div class="heatmap-scroll">
+      <div class="heatmap" id="heatmap"></div>
+    </div>
+    <div class="legend">
+      Less
+      <span class="cell l0"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span>
+      More
+    </div>
+  </section>
+</div>
+
+<footer>All data is stored locally in your browser (localStorage). No accounts, no servers.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "pomodoro-habit-tracker-v1";
+
+  /* ---------------- State ---------------- */
+  var state = {
+    focusMin: 25,
+    breakMin: 5,
+    completed: {}   // { "YYYY-MM-DD": true }
+  };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state.focusMin = clampInt(parsed.focusMin, 1, 180, 25);
+          state.breakMin = clampInt(parsed.breakMin, 1, 120, 5);
+          if (parsed.completed && typeof parsed.completed === "object") {
+            state.completed = parsed.completed;
+          }
+        }
+      }
+    } catch (e) { /* corrupted storage -> start fresh */ }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function clampInt(v, min, max, fallback) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) return fallback;
+    return Math.min(max, Math.max(min, v));
+  }
+
+  /* ---------------- Date helpers ---------------- */
+  function dateKey(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function isCompleted(date) {
+    return !!state.completed[dateKey(date)];
+  }
+
+  function computeStreak() {
+    var streak = 0;
+    var cursor = new Date();
+    // If today isn't done yet, streak counts from yesterday.
+    if (!isCompleted(cursor)) cursor.setDate(cursor.getDate() - 1);
+    while (isCompleted(cursor)) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }
+
+  /* ---------------- Timer ---------------- */
+  var mode = "focus";            // "focus" | "break"
+  var running = false;
+  var remaining = 0;             // seconds
+  var totalForPhase = 0;         // seconds
+  var tickId = null;
+  var endTimestamp = 0;          // for drift-free ticking
+
+  var $time = document.getElementById("timeDisplay");
+  var $label = document.getElementById("timeLabel");
+  var $badge = document.getElementById("modeBadge");
+  var $progress = document.getElementById("progressBar");
+  var $start = document.getElementById("startBtn");
+  var $reset = document.getElementById("resetBtn");
+  var $skip = document.getElementById("skipBtn");
+  var $focusInput = document.getElementById("focusInput");
+  var $breakInput = document.getElementById("breakInput");
+
+  function phaseDuration(modeName) {
+    return (modeName === "focus" ? state.focusMin : state.breakMin) * 60;
+  }
+
+  function fmt(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  function render() {
+    $time.textContent = fmt(remaining);
+    $time.className = "time-display " + (mode === "focus" ? "time-focus" : "time-break");
+    $badge.textContent = mode === "focus" ? "FOCUS" : "BREAK";
+    $badge.className = "mode-badge " + (mode === "focus" ? "mode-focus" : "mode-break");
+    $label.textContent = mode === "focus" ? "minutes of deep focus" : "time to recharge";
+    $progress.className = "progress-bar" + (mode === "break" ? " break" : "");
+    var pct = totalForPhase > 0 ? (remaining / totalForPhase) * 100 : 0;
+    $progress.style.width = pct + "%";
+    $start.textContent = running ? "⏸ Pause" : "▶ Start";
+    $start.classList.toggle("running", running);
+    document.title = running ? fmt(remaining) + " · " + (mode === "focus" ? "Focus" : "Break") + " — Pomodoro" : "Pomodoro & Habit Tracker";
+  }
+
+  function beep() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var now = ctx.currentTime;
+      [0, 0.18, 0.36].forEach(function (offset, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = i === 2 ? 880 : 660;
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.25, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.15);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.16);
+      });
+    } catch (e) {}
+  }
+
+  function switchPhase(next) {
+    mode = next;
+    totalForPhase = phaseDuration(mode);
+    remaining = totalForPhase;
+    render();
+  }
+
+  function phaseFinished() {
+    running = false;
+    if (tickId) { clearInterval(tickId); tickId = null; }
+    beep();
+    var next = mode === "focus" ? "break" : "focus";
+    if (window.Notification && Notification.permission === "granted") {
+      try {
+        new Notification(next === "break" ? "Focus complete — take a break! 🍅" : "Break over — back to focus! 💪");
+      } catch (e) {}
+    }
+    switchPhase(next);
+    // Auto-start the next phase for a smooth flow.
+    startTimer();
+  }
+
+  function tick() {
+    remaining = (endTimestamp - Date.now()) / 1000;
+    if (remaining <= 0) {
+      remaining = 0;
+      render();
+      phaseFinished();
+      return;
+    }
+    render();
+  }
+
+  function startTimer() {
+    if (remaining <= 0) remaining = totalForPhase;
+    running = true;
+    endTimestamp = Date.now() + remaining * 1000;
+    if (tickId) clearInterval(tickId);
+    tickId = setInterval(tick, 250);
+    render();
+  }
+
+  function pauseTimer() {
+    running = false;
+    if (tickId) { clearInterval(tickId); tickId = null; }
+    remaining = Math.max(0, (endTimestamp - Date.now()) / 1000);
+    render();
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    switchPhase("focus");
+  }
+
+  $start.addEventListener("click", function () {
+    if (running) pauseTimer(); else startTimer();
+  });
+  $reset.addEventListener("click", resetTimer);
+  $skip.addEventListener("click", function () {
+    pauseTimer();
+    switchPhase(mode === "focus" ? "break" : "focus");
+  });
+
+  function onSettingChange(e) {
+    var min = clampInt(e.target.value, 1, e.target === $focusInput ? 180 : 120,
+                        e.target === $focusInput ? 25 : 5);
+    e.target.value = min;
+    if (e.target === $focusInput) state.focusMin = min; else state.breakMin = min;
+    saveState();
+    if (!running && mode === (e.target === $focusInput ? "focus" : "break")) {
+      totalForPhase = phaseDuration(mode);
+      remaining = totalForPhase;
+      render();
+    }
+  }
+  $focusInput.addEventListener("change", onSettingChange);
+  $breakInput.addEventListener("change", onSettingChange);
+
+  /* ---------------- Heatmap (last 91 days) ---------------- */
+  var $heatmap = document.getElementById("heatmap");
+  var $monthLabels = document.getElementById("monthLabels");
+  var DAYS = 91;
+
+  function buildHeatmap() {
+    $heatmap.innerHTML = "";
+    $monthLabels.innerHTML = "";
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Oldest day first.
+    var oldest = new Date(today);
+    oldest.setDate(oldest.getDate() - (DAYS - 1));
+
+    // Pad so the first column starts on a Sunday (GitHub-style).
+    var pad = oldest.getDay(); // 0 = Sunday
+    var cells = [];
+    for (var p = 0; p < pad; p++) cells.push(null);
+    for (var i = 0; i < DAYS; i++) {
+      var d = new Date(oldest);
+      d.setDate(oldest.getDate() + i);
+      cells.push(d);
+    }
+
+    // Intensity: completed + how long a streak it's part of (GitHub-style shading).
+    var monthMarks = []; // {index, label}
+    var lastMonth = -1;
+
+    cells.forEach(function (d, idx) {
+      if (!d) {
+        var blank = document.createElement("div");
+        blank.className = "cell empty";
+        $heatmap.appendChild(blank);
+        return;
+      }
+      var key = dateKey(d);
+      var done = !!state.completed[key];
+      var level = 0;
+      if (done) {
+        // streak length ending on this day (bounded, cheap over 91 days)
+        var run = 0;
+        var c = new Date(d);
+        while (state.completed[dateKey(c)] && run < 14) { run++; c.setDate(c.getDate() - 1); }
+        level = run >= 10 ? 4 : run >= 7 ? 3 : run >= 3 ? 2 : 1;
+      }
+      var el = document.createElement("div");
+      el.className = "cell l" + level + (dateKey(d) === dateKey(today) ? " today" : "");
+      el.title = d.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "short", day: "numeric" }) +
+                 (done ? " — completed ✓" : " — not completed");
+      $heatmap.appendChild(el);
+
+      var m = d.getMonth();
+      if (m !== lastMonth) {
+        if (lastMonth !== -1) {
+          monthMarks.push({ idx: idx, label: d.toLocaleDateString(undefined, { month: "short" }) });
+        }
+        lastMonth = m;
+      }
+    });
+
+    // Month labels spread across the top.
+    monthMarks.forEach(function (mark) {
+      var span = document.createElement("span");
+      span.textContent = mark.label;
+      $monthLabels.appendChild(span);
+    });
+  }
+
+  /* ---------------- Habit checkbox & streak ---------------- */
+  var $check = document.getElementById("doneCheck");
+  var $streakNum = document.getElementById("streakNum");
+  var $todayLabel = document.getElementById("todayDateLabel");
+
+  function renderHabit() {
+    var today = new Date();
+    $check.checked = isCompleted(today);
+    $todayLabel.textContent = today.toLocaleDateString(undefined, {
+      weekday: "long", month: "long", day: "numeric", year: "numeric"
+    });
+    $streakNum.textContent = computeStreak();
+  }
+
+  $check.addEventListener("change", function () {
+    var key = dateKey(new Date());
+    if ($check.checked) state.completed[key] = true;
+    else delete state.completed[key];
+    saveState();
+    renderHabit();
+    buildHeatmap();
+  });
+
+  /* ---------------- Init ---------------- */
+  loadState();
+  $focusInput.value = state.focusMin;
+  $breakInput.value = state.breakMin;
+  totalForPhase = phaseDuration("focus");
+  remaining = totalForPhase;
+  render();
+  renderHabit();
+  buildHeatmap();
+
+  // Refresh at midnight so "today" rolls over correctly.
+  setInterval(function () {
+    var now = new Date();
+    if (now.getHours() === 0 && now.getMinutes() === 0) {
+      renderHabit();
+      buildHeatmap();
+    }
+  }, 30000);
+})();
+</script>
+</body>
+</html>
