@@ -1,0 +1,49 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+I'll implement Kahn's algorithm with deterministic (sorted) node selection so output is stable.
+topo.py
+test_topo.py
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead topo.py 
+[0m→ [0mRead test_topo.py 
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite topo.py
+Wrote file successfully: topo.py
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T09_TOPOLOGICAL_SORT && python3 -m pytest -q test_topo.py 2>/dev/null || python3 test_topo.py
+PASS
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T09_TOPOLOGICAL_SORT && python3 -c "
+from topo import build_order
+print(build_order({'z': ['y', 'x'], 'y': ['x']}))
+print(build_order({'a': [], 'q': [], 'm': ['q', 'a']}))
+try:
+    build_order({'b': ['a'], 'a': ['b']})
+except ValueError as e:
+    print('cycle ->', e)
+try:
+    build_order({'b': ['c']})   # implicit cycle b->c->b? no: c implicit
+except ValueError as e:
+    print('unexpected', e)
+print(build_order({'b': ['c']}))
+"
+['x', 'y', 'z']
+['a', 'q', 'm']
+cycle -> dependency cycle detected
+['c', 'b']
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T09_TOPOLOGICAL_SORT && python3 -c "
+from topo import build_order
+print(build_order({'a': ['b', 'b']}))" && git diff --stat
+['b', 'a']
+ topo.py | 36 +++++++++++++++++++++++++++++++++++-
+ 1 file changed, 35 insertions(+), 1 deletion(-)
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS
+
+

@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice &amp; Receipt Generator</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#eef1f6;
+    --panel:#ffffff;
+    --ink:#0f172a;
+    --ink-soft:#334155;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --line-soft:#eef2f7;
+    --accent-ui:#1e293b;
+    --doc-accent:#2f5c9e;
+    --radius:12px;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;font-family:var(--sans);font-size:14px;line-height:1.45;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:14px;
+    padding:10px 18px;background:var(--panel);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:10;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{
+    width:30px;height:30px;border-radius:9px;flex:none;
+    background:linear-gradient(135deg,#111827,#4b5563);
+    color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;
+  }
+  .brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .brand-txt b{font-size:14px;letter-spacing:-.01em}
+  .brand-txt span{font-size:11.5px;color:var(--muted)}
+  .spacer{flex:1}
+  .saved{
+    display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);
+    white-space:nowrap;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex:none;
+    box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+  .saved.dirty .dot{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.16)}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 13px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-soft);cursor:pointer;
+    font-size:13px;font-weight:550;
+    transition:background .15s,border-color .15s,transform .05s,box-shadow .15s;
+  }
+  .btn:hover{background:#f8fafc;border-color:#cbd5e1}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
+  .btn-primary{
+    background:var(--accent-ui);border-color:var(--accent-ui);color:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.18);
+  }
+  .btn-primary:hover{background:#0f172a;border-color:#0f172a}
+  .btn svg{width:15px;height:15px;display:block}
+  kbd{
+    font:inherit;font-size:11px;color:#94a3b8;background:rgba(148,163,184,.16);
+    border-radius:5px;padding:1px 5px;
+  }
+  .btn-primary kbd{color:#cbd5e1;background:rgba(255,255,255,.14)}
+
+  /* ---------- workspace ---------- */
+  .workspace{display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr);height:calc(100vh - 53px)}
+  .editor{overflow:auto;padding:16px;background:#f7f9fc;border-right:1px solid var(--line)}
+  .preview{overflow:auto;padding:28px 24px 48px;background:#e5e9f1}
+  .preview-hint{
+    width:794px;max-width:100%;margin:0 auto 14px;
+    display:flex;align-items:center;gap:10px;
+    font-size:12px;color:#5b6b82;
+  }
+  .preview-hint .chip{
+    background:#fff;border:1px solid #d8e0ea;border-radius:999px;
+    padding:4px 10px;font-weight:550;
+  }
+
+  /* ---------- form ---------- */
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  .card h2{
+    margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:.09em;
+    text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .n{
+    width:18px;height:18px;border-radius:6px;background:#eef2f7;color:#475569;
+    display:grid;place-items:center;font-size:10.5px;letter-spacing:0;
+  }
+  .grid{display:grid;gap:10px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:11.5px;font-weight:600;color:#475569}
+  .field .req{color:#b91c1c}
+  input[type=text],input[type=email],input[type=number],input[type=date],textarea,select{
+    width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;font-size:13.5px;
+  }
+  input:hover,textarea:hover,select:hover{border-color:#cbd5e1}
+  input:focus,textarea:focus,select:focus{
+    outline:none;border-color:#7f9dd0;box-shadow:0 0 0 3px rgba(47,92,158,.13);
+  }
+  textarea{resize:vertical;min-height:64px;line-height:1.5}
+  .money-field{position:relative}
+  .money-field .sym{
+    position:absolute;left:9px;top:50%;transform:translateY(-50%);
+    font-size:12px;color:var(--muted);pointer-events:none;
+  }
+  .money-field input{padding-left:26px}
+  .seg{display:flex;background:#eef2f7;border-radius:9px;padding:3px;gap:3px}
+  .seg label{
+    flex:1;text-align:center;padding:7px 6px;border-radius:7px;cursor:pointer;
+    font-size:12.5px;font-weight:600;color:#475569;transition:background .15s,color .15s;
+  }
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label:has(input:checked){background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.1)}
+  .swatches{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .swatch{
+    width:24px;height:24px;border-radius:7px;border:2px solid #fff;
+    box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;
+  }
+  .swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+  input[type=color]{
+    width:34px;height:28px;padding:2px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;
+  }
+
+  /* ---------- line item editor ---------- */
+  .items-head,.item-row{
+    display:grid;grid-template-columns:minmax(0,1fr) 56px 92px 84px 30px;gap:8px;align-items:center;
+  }
+  .items-head{
+    font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted);padding:0 2px 6px;
+  }
+  .items-head .r{text-align:right}
+  .item-row{margin-bottom:8px}
+  .item-row input[type=number]{text-align:right;padding:8px 7px}
+  .it-amount{
+    text-align:right;font-size:13px;font-variant-numeric:tabular-nums;
+    color:#334155;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .it-del{
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;
+    color:#94a3b8;cursor:pointer;display:grid;place-items:center;padding:0;
+  }
+  .it-del:hover{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+  .row-tools{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .hint{font-size:11.5px;color:var(--muted);margin:10px 0 0}
+  .empty-note{
+    font-size:12.5px;color:var(--muted);background:#f8fafc;border:1px dashed var(--line);
+    border-radius:8px;padding:12px;text-align:center;margin-bottom:8px;
+  }
+
+  /* ---------- paper / preview ---------- */
+  .paper{
+    width:794px;max-width:100%;margin:0 auto;background:#fff;
+    border:1px solid #dbe1ea;border-radius:4px;
+    box-shadow:0 12px 30px rgba(15,23,42,.13),0 2px 6px rgba(15,23,42,.07);
+    padding:16mm 15mm 12mm;color:#111827;position:relative;overflow:hidden;
+  }
+  .paper::before{
+    content:"";position:absolute;left:0;top:0;height:4px;width:100%;
+    background:var(--doc-accent);
+  }
+  .p-top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+  .p-brand{display:flex;gap:11px;align-items:flex-start;min-width:0}
+  .p-mark{
+    width:40px;height:40px;border-radius:10px;flex:none;color:#fff;
+    background:var(--doc-accent);display:grid;place-items:center;
+    font-size:14px;font-weight:700;letter-spacing:.02em;
+  }
+  .p-biz{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .p-biz-meta{font-size:11.5px;color:#5b6b82;line-height:1.5;margin-top:2px}
+  .p-title-wrap{text-align:right;flex:none}
+  .p-title{
+    font-size:30px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    line-height:1;color:var(--doc-accent);
+  }
+  .p-stamp{
+    display:inline-block;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;padding:4px 9px;border-radius:999px;
+    background:#eef2f7;color:#334155;border:1px solid #dbe3ec;
+  }
+  .p-stamp[data-tone=overdue]{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+  .p-stamp[data-tone=soon]{background:#fffbeb;color:#92400e;border-color:#fde68a}
+  .p-stamp[data-tone=paid]{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+
+  .p-meta{
+    display:flex;flex-wrap:wrap;gap:26px;margin-top:22px;padding:11px 0;
+    border-top:1px solid #e8ecf2;border-bottom:1px solid #e8ecf2;
+  }
+  .p-meta .m span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.09em;
+    text-transform:uppercase;color:#7b8798;margin-bottom:3px}
+  .p-meta .m b{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+
+  .p-parties{display:flex;gap:32px;margin-top:20px}
+  .p-party{flex:1;min-width:0}
+  .p-party h3{
+    margin:0 0 6px;font-size:9.5px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:#7b8798;
+  }
+  .p-party .who{font-size:14px;font-weight:650}
+  .p-party .sub{font-size:12px;color:#4b5563;margin-top:2px;white-space:pre-wrap;word-break:break-word}
+
+  table.p-items{width:100%;border-collapse:collapse;margin-top:22px;font-size:12.5px}
+  .p-items thead th{
+    text-align:left;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    color:#4b5563;background:#f4f6fa;padding:8px 9px;border-top:1px solid #e5eaf1;border-bottom:1px solid #e5eaf1;
+  }
+  .p-items th.num,.p-items td.num{text-align:right}
+  .p-items td{padding:9px;border-bottom:1px solid #eef1f6;vertical-align:top}
+  .p-items td.c-n{color:#94a3b8;font-size:11px;width:30px;font-variant-numeric:tabular-nums}
+  .p-items td.c-q,.p-items td.c-p{width:66px;text-align:right;font-variant-numeric:tabular-nums}
+  .p-items td.c-a{width:96px;font-weight:650;font-variant-numeric:tabular-nums}
+  .p-items td.c-d{word-break:break-word}
+  .p-items tr.totals-row td{border-bottom:none;padding:0}
+  .p-items tr.totals-row{break-inside:avoid}
+  .p-empty td{color:#8d99a9;font-style:italic;text-align:center;padding:18px 9px}
+
+  .p-foot{display:flex;gap:34px;margin-top:22px;align-items:flex-start;break-inside:avoid}
+  .p-notes{flex:1;min-width:0}
+  .p-notes h3{margin:0 0 5px;font-size:9.5px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:#7b8798}
+  .p-notes p{margin:0;font-size:11.5px;color:#4b5563;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .p-totals{width:230px;flex:none;font-size:12.5px}
+  .p-totals .tr{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+  .p-totals .tr span:first-child{color:#5b6b82}
+  .p-totals .tr b{font-variant-numeric:tabular-nums;font-weight:600}
+  .p-totals .grand{
+    margin-top:6px;padding-top:11px;border-top:2px solid var(--doc-accent);
+    font-size:15px;font-weight:700;
+  }
+  .p-totals .grand span:first-child{color:var(--ink);font-weight:700}
+  .p-totals .grand b{color:var(--doc-accent)}
+  .p-sign{margin-top:26px;display:flex;justify-content:flex-end}
+  .p-sign .line{width:210px;border-top:1px solid #c8d1dc;padding-top:5px;font-size:10.5px;
+    color:#7b8798;text-align:center}
+  .p-end{
+    margin-top:26px;padding-top:11px;border-top:1px solid #e8ecf2;
+    display:flex;justify-content:space-between;gap:16px;font-size:11px;color:#7b8798;
+  }
+  .p-end p{margin:0}
+  .ph{color:#b6c0cd;font-style:italic;font-weight:400}
+
+  @media (max-width:1024px){
+    .workspace{grid-template-columns:1fr;height:auto}
+    .editor{border-right:none;border-bottom:1px solid var(--line)}
+    .preview{padding:20px 14px 40px}
+    .paper{padding:14mm 12mm 10mm}
+  }
+  @media (max-width:660px){
+    .p-parties,.p-foot{flex-direction:column;gap:18px}
+    .p-totals{width:100%}
+    .p-title{font-size:24px}
+    .items-head,.item-row{grid-template-columns:minmax(0,1fr) 48px 80px 30px}
+    .items-head .h-amount,.it-amount{display:none}
+    .preview-hint{width:100%}
+  }
+
+  /* ---------- print ---------- */
+  @page{size:A4;margin:14mm}
+  @media print{
+    html,body{height:auto;background:#fff;font-size:12px}
+    .topbar,.editor,.preview-hint,.it-del,.row-tools,.hint{display:none !important}
+    .workspace{display:block;height:auto}
+    .preview{overflow:visible;padding:0;background:#fff}
+    .paper{
+      width:auto;max-width:none;margin:0;padding:0;border:none;border-radius:0;
+      box-shadow:none;color:#000;
+    }
+    .paper::before{height:3px}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .p-items{page-break-inside:auto}
+    .p-items thead{display:table-header-group}
+    .p-items tr{page-break-inside:avoid;break-inside:avoid}
+    .p-foot,.p-sign,.p-end{page-break-inside:avoid;break-inside:avoid}
+    .p-title{font-size:28pt}
+    .p-items td,.p-items th{padding:6px 7px}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">IN</div>
+    <div class="brand-txt">
+      <b>Invoice &amp; Receipt Generator</b>
+      <span>Offline-first · autosaved in your browser</span>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="saved" id="savedFlag" aria-live="polite"><i class="dot"></i><span id="savedTxt">Saved</span></div>
+  <button class="btn" id="btnSample" type="button" title="Refill the form with example data">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+    Sample data
+  </button>
+  <button class="btn" id="btnReset" type="button" title="Clear everything and start over">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    Reset
+  </button>
+  <button class="btn btn-primary" id="btnPrint" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V4h12v5"/><path d="M6 18H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>
+    Print / Save as PDF <kbd>⌘P</kbd>
+  </button>
+</header>
+
+<main class="workspace">
+  <!-- ============ EDITOR ============ -->
+  <form class="editor" id="editor" autocomplete="off" onsubmit="return false">
+
+    <section class="card">
+      <h2><span class="n">1</span> Document</h2>
+      <div class="grid">
+        <div class="seg" role="radiogroup" aria-label="Document type">
+          <label><input type="radio" name="type" value="invoice" data-bind="type"> Invoice</label>
+          <label><input type="radio" name="type" value="receipt" data-bind="type"> Receipt</label>
+        </div>
+        <div class="grid g2">
+          <div class="field">
+            <label for="currency">Currency</label>
+            <select id="currency" data-bind="currency">
+              <option value="USD">USD — US Dollar</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — British Pound</option>
+              <option value="CAD">CAD — Canadian Dollar</option>
+              <option value="AUD">AUD — Australian Dollar</option>
+              <option value="INR">INR — Indian Rupee</option>
+              <option value="SGD">SGD — Singapore Dollar</option>
+              <option value="AED">AED — UAE Dirham</option>
+              <option value="CHF">CHF — Swiss Franc</option>
+              <option value="SEK">SEK — Swedish Krona</option>
+              <option value="PLN">PLN — Polish Złoty</option>
+              <option value="BRL">BRL — Brazilian Real</option>
+              <option value="MXN">MXN — Mexican Peso</option>
+              <option value="ZAR">ZAR — South African Rand</option>
+              <option value="JPY">JPY — Japanese Yen</option>
+              <option value="TRY">TRY — Turkish Lira</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Accent colour</label>
+            <div class="swatches" id="swatches">
+              <input type="color" id="accent" data-bind="accent" aria-label="Custom accent colour">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span> Your business</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="fromName">Business / your name</label>
+          <input type="text" id="fromName" data-bind="from.name" placeholder="Northwind Studio">
+        </div>
+        <div class="grid g2">
+          <div class="field">
+            <label for="fromEmail">Email</label>
+            <input type="email" id="fromEmail" data-bind="from.email" placeholder="billing@northwind.studio">
+          </div>
+          <div class="field">
+            <label for="fromPhone">Phone / tax ID <span style="font-weight:500;color:#94a3b8">(optional)</span></label>
+            <input type="text" id="fromPhone" data-bind="from.phone" placeholder="+1 555 0100 · VAT 123">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fromAddress">Address</label>
+          <input type="text" id="fromAddress" data-bind="from.address" placeholder="24 Garfield Ave, Brooklyn, NY 11201">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span> Client</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="clientName">Client name <span class="req">*</span></label>
+          <input type="text" id="clientName" data-bind="client.name" placeholder="Acme Corporation">
+        </div>
+        <div class="field">
+          <label for="clientEmail">Client email</label>
+          <input type="email" id="clientEmail" data-bind="client.email" placeholder="ap@acme.com">
+        </div>
+        <div class="field">
+          <label for="clientProject">Project / billing address <span style="font-weight:500;color:#94a3b8">(optional)</span></label>
+          <input type="text" id="clientProject" data-bind="client.project" placeholder="Website redesign — Acme Corp">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">4</span> Details</h2>
+      <div class="grid">
+        <div class="grid g2">
+          <div class="field">
+            <label for="number" id="lblNumber">Invoice number <span class="req">*</span></label>
+            <input type="text" id="number" data-bind="number" placeholder="INV-2026-001">
+          </div>
+          <div class="field">
+            <label for="tax">Tax rate (%)</label>
+            <input type="number" id="tax" data-bind="tax" min="0" max="100" step="0.01" placeholder="0">
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="field">
+            <label for="issue">Issue date</label>
+            <input type="date" id="issue" data-bind="issue">
+          </div>
+          <div class="field" id="grpDue">
+            <label for="due">Due date</label>
+            <input type="date" id="due" data-bind="due">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">5</span> Line items</h2>
+      <div class="items-head">
+        <div>Description</div><div class="r">Qty</div><div class="r">Unit price</div>
+        <div class="r h-amount">Amount</div><div></div>
+      </div>
+      <div id="itemRows"></div>
+      <div class="row-tools">
+        <button class="btn" id="btnAdd" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add item
+        </button>
+        <button class="btn" id="btnClearItems" type="button">Remove all</button>
+      </div>
+      <p class="hint">Press <kbd>Enter</kbd> inside a row to add the next one.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">6</span> Notes &amp; footer</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="notes">Notes, payment terms, bank details</label>
+          <textarea id="notes" data-bind="notes" placeholder="Payment due within 14 days by bank transfer."></textarea>
+        </div>
+        <div class="field">
+          <label for="footer">Closing line</label>
+          <input type="text" id="footer" data-bind="footer" placeholder="Thank you for your business.">
+        </div>
+      </div>
+    </section>
+  </form>
+
+  <!-- ============ LIVE PREVIEW ============ -->
+  <section class="preview" id="preview">
+    <div class="preview-hint">
+      <span class="chip">Live preview</span>
+      <span>A4 · updates as you type · use <b>Print / Save as PDF</b> to export (choose “Save as PDF” in the dialog).</span>
+    </div>
+
+    <article class="paper" id="paper">
+      <div class="p-top">
+        <div class="p-brand">
+          <div class="p-mark" id="pMark">—</div>
+          <div>
+            <div class="p-biz" id="pBiz"></div>
+            <div class="p-biz-meta" id="pBizMeta"></div>
+          </div>
+        </div>
+        <div class="p-title-wrap">
+          <div class="p-title" id="pTitle">Invoice</div>
+          <div class="p-stamp" id="pStamp"></div>
+        </div>
+      </div>
+
+      <div class="p-meta">
+        <div class="m"><span id="pLblNo">Invoice no.</span><b id="pNo"></b></div>
+        <div class="m"><span>Issue date</span><b id="pIssue"></b></div>
+        <div class="m" id="pGrpDue"><span>Due date</span><b id="pDue"></b></div>
+        <div class="m"><span>Items</span><b id="pCount"></b></div>
+      </div>
+
+      <div class="p-parties">
+        <div class="p-party">
+          <h3>Billed to</h3>
+          <div class="who" id="pClient"></div>
+          <div class="sub" id="pClientSub"></div>
+        </div>
+        <div class="p-party">
+          <h3>From</h3>
+          <div class="who" id="pFrom"></div>
+          <div class="sub" id="pFromSub"></div>
+        </div>
+      </div>
+
+      <table class="p-items">
+        <thead>
+          <tr>
+            <th class="c-n">#</th>
+            <th>Description</th>
+            <th class="c-q">Qty</th>
+            <th class="c-p">Unit price</th>
+            <th class="c-a num">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="pItems"></tbody>
+      </table>
+
+      <div class="p-foot">
+        <div class="p-notes">
+          <h3>Notes &amp; terms</h3>
+          <p id="pNotes"></p>
+        </div>
+        <div class="p-totals">
+          <div class="tr"><span id="pLblSub">Subtotal</span><b id="pSub"></b></div>
+          <div class="tr"><span id="pLblTax">Tax</span><b id="pTax"></b></div>
+          <div class="grand tr"><span id="pLblGrand">Total due</span><b id="pGrand"></b></div>
+        </div>
+      </div>
+
+      <div class="p-sign"><div class="line">Authorised signature</div></div>
+
+      <div class="p-end">
+        <p id="pFooter"></p>
+        <p id="pGen"></p>
+      </div>
+    </article>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "invoicegen:v1";
+  var PRESETS = ["#2f5c9e", "#0f766e", "#7c3aed", "#b91c1c", "#c2410c", "#111827"];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var paper = $("paper");
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function iso(d) {
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function shift(days) { var d = new Date(); d.setDate(d.getDate() + days); return iso(d); }
+  function num(v) {
+    if (typeof v === "number") return isFinite(v) ? v : 0;
+    var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+    return isFinite(n) ? n : 0;
+  }
+  function r2(n) { return Math.round((num(n) + Number.EPSILON) * 100) / 100; }
+  function fmtDate(v) {
+    if (!v) return "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return String(v);
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (isNaN(d)) return v;
+    try {
+      return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    } catch (e) {
+      return v;
+    }
+  }
+  var nfCache = {};
+  function money(n) {
+    var code = state.currency || "USD";
+    if (!nfCache[code]) {
+      try {
+        nfCache[code] = new Intl.NumberFormat("en-US", { style: "currency", currency: code, minimumFractionDigits: 2 });
+      } catch (e) {
+        nfCache[code] = { format: function (x) { return code + " " + r2(x).toFixed(2); } };
+      }
+    }
+    return nfCache[code].format(r2(n));
+  }
+  function uid() { return "i" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
+  function get(obj, path) {
+    return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+  }
+  function set(obj, path, v) {
+    var keys = path.split(".");
+    var last = keys.pop();
+    var t = obj;
+    keys.forEach(function (k) { if (!t[k] || typeof t[k] !== "object") t[k] = {}; t = t[k]; });
+    t[last] = v;
+  }
+
+  /* ---------------- state ---------------- */
+  function blank() {
+    return {
+      type: "invoice",
+      currency: "USD",
+      accent: "#2f5c9e",
+      from: { name: "", email: "", phone: "", address: "" },
+      client: { name: "", email: "", project: "" },
+      number: "", issue: iso(new Date()), due: shift(14), tax: "",
+      notes: "Payment due within 14 days by bank transfer.",
+      footer: "Thank you for your business.",
+      items: [{ id: uid(), desc: "", qty: "1", price: "" }]
+    };
+  }
+  function sample() {
+    return {
+      type: "invoice",
+      currency: "USD",
+      accent: "#2f5c9e",
+      from: {
+        name: "Northwind Studio",
+        email: "billing@northwind.studio",
+        phone: "+1 555 0100 · VAT US-8842",
+        address: "24 Garfield Ave, Brooklyn, NY 11201"
+      },
+      client: { name: "Acme Corporation", email: "ap@acme.com", project: "Website redesign — Q1 sprint" },
+      number: "INV-2026-014",
+      issue: iso(new Date()),
+      due: shift(14),
+      tax: "8.5",
+      notes: "Payment due within 14 days by bank transfer.\nIBAN 0011 2233 4455 6677 · Northwind Studio LLC",
+      footer: "Thank you for your business.",
+      items: [
+        { id: uid(), desc: "UX audit & information architecture", qty: "1", price: "1800" },
+        { id: uid(), desc: "Design system components (per component)", qty: "12", price: "145" },
+        { id: uid(), desc: "Front-end implementation", qty: "36", price: "95" },
+        { id: uid(), desc: "Retainer — hosting & maintenance", qty: "1", price: "240" }
+      ]
+    };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== "object") return null;
+      var base = blank();
+      Object.keys(base).forEach(function (k) {
+        if (d[k] === undefined) return;
+        if (k === "items") return;
+        if (k === "from" || k === "client") { base[k] = Object.assign(base[k], d[k] || {}); return; }
+        base[k] = d[k];
+      });
+      base.items = Array.isArray(d.items) ? d.items.map(function (it) {
+        return {
+          id: (it && it.id) || uid(),
+          desc: (it && it.desc) || "",
+          qty: it && it.qty !== undefined && it.qty !== null ? String(it.qty) : "1",
+          price: it && it.price !== undefined && it.price !== null ? String(it.price) : ""
+        };
+      }) : [];
+      if (base.accent && !/^#[0-9a-fA-F]{6}$/.test(base.accent)) base.accent = "#2f5c9e";
+      return base;
+    } catch (e) { return null; }
+  }
+
+  var state = load() || sample();
+  var savedTimer = null, savedAt = "";
+
+  function markDirty() {
+    var f = $("savedFlag");
+    f.classList.add("dirty");
+    $("savedTxt").textContent = "Saving…";
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(save, 300);
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      savedAt = new Date().toLocaleTimeString("en-US", { hour12: false });
+      var f = $("savedFlag");
+      f.classList.remove("dirty");
+      $("savedTxt").textContent = "Saved to this browser · " + savedAt;
+    } catch (e) {
+      $("savedTxt").textContent = "Autosave unavailable (storage blocked)";
+    }
+  }
+
+  /* ---------------- item rows (editor) ---------------- */
+  function itemRows() { return $("itemRows"); }
+  function renderItems() {
+    var host = itemRows();
+    if (!state.items.length) {
+      host.innerHTML = '<div class="empty-note">No line items yet — click “Add item”.</div>';
+      return;
+    }
+    host.innerHTML = state.items.map(function (it) {
+      return '<div class="item-row" data-id="' + esc(it.id) + '">' +
+        '<input type="text" class="it-desc" value="' + esc(it.desc) + '" placeholder="Description of work or product">' +
+        '<input type="number" class="it-qty" value="' + esc(it.qty) + '" min="0" step="any">' +
+        '<input type="number" class="it-price" value="' + esc(it.price) + '" min="0" step="any" placeholder="0.00">' +
+        '<div class="it-amount"></div>' +
+        '<button type="button" class="it-del" title="Remove row" aria-label="Remove row">' +
+          '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+        "</button></div>";
+    }).join("");
+    updateAmounts();
+  }
+  function updateAmounts() {
+    Array.prototype.forEach.call(itemRows().querySelectorAll(".item-row"), function (row) {
+      var it = state.items.filter(function (x) { return x.id === row.dataset.id; })[0];
+      if (!it) return;
+      var a = row.querySelector(".it-amount");
+      if (a) a.textContent = money(num(it.qty) * num(it.price));
+    });
+  }
+  function addItem(focus) {
+    var it = { id: uid(), desc: "", qty: "1", price: "" };
+    state.items.push(it);
+    renderItems();
+    renderPreview();
+    markDirty();
+    if (focus) {
+      var row = itemRows().querySelector('.item-row[data-id="' + it.id + '"]');
+      if (row) row.querySelector(".it-desc").focus();
+    }
+  }
+  function removeItem(id) {
+    state.items = state.items.filter(function (x) { return x.id !== id; });
+    renderItems(); renderPreview(); markDirty();
+  }
+  /* ---------------- preview ---------------- */
+  function ph(v, placeholder) {
+    var s = String(v == null ? "" : v).trim();
+    return s ? esc(s) : '<span class="ph">' + esc(placeholder) + "</span>";
+  }
+  function initials(s) {
+    var t = String(s || "").trim();
+    if (!t) return "—";
+    var w = t.split(/\s+/).filter(Boolean);
+    return ((w[0] || "")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
+  }
+  function totals() {
+    var sub = 0;
+    state.items.forEach(function (it) { sub += num(it.qty) * num(it.price); });
+    sub = r2(sub);
+    var rate = num(state.tax);
+    var tax = r2(sub * rate / 100);
+    return { sub: sub, rate: rate, tax: tax, total: r2(sub + tax), count: state.items.length };
+  }
+  function applyType() {
+    var isReceipt = state.type === "receipt";
+    $("lblNumber").innerHTML = (isReceipt ? "Receipt number" : "Invoice number") + ' <span class="req">*</span>';
+    $("grpDue").style.display = isReceipt ? "none" : "";
+    $("pGrpDue").style.display = isReceipt ? "none" : "";
+  }
+  function statusStamp(t) {
+    var stamp = $("pStamp");
+    if (state.type === "receipt") {
+      stamp.textContent = t.total > 0 ? "Paid in full" : "Receipt issued";
+      stamp.dataset.tone = "paid";
+      stamp.style.display = "";
+      return;
+    }
+    if (!state.due) { stamp.textContent = ""; stamp.style.display = "none"; return; }
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(state.due);
+    if (!m) { stamp.textContent = ""; stamp.style.display = "none"; return; }
+    var due = new Date(+m[1], +m[2] - 1, +m[3]);
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var days = Math.round((due - today) / 86400000);
+    if (isNaN(days)) { stamp.textContent = ""; stamp.style.display = "none"; return; }
+    stamp.style.display = "";
+    if (days < 0) { stamp.dataset.tone = "overdue"; stamp.textContent = "Overdue by " + Math.abs(days) + " day" + (Math.abs(days) === 1 ? "" : "s"); }
+    else if (days === 0) { stamp.dataset.tone = "overdue"; stamp.textContent = "Due today"; }
+    else if (days <= 7) { stamp.dataset.tone = "soon"; stamp.textContent = "Due in " + days + " day" + (days === 1 ? "" : "s"); }
+    else { stamp.dataset.tone = ""; stamp.textContent = "Due in " + days + " days"; }
+  }
+  function renderPreview() {
+    var t = totals();
+    var isReceipt = state.type === "receipt";
+    paper.style.setProperty("--doc-accent", state.accent || "#2f5c9e");
+    applyType();
+
+    $("pMark").textContent = initials(state.from.name || state.client.name);
+    $("pBiz").innerHTML = ph(state.from.name, "Your business name");
+    var meta = [];
+    if (state.from.email) meta.push(state.from.email);
+    if (state.from.phone) meta.push(state.from.phone);
+    if (state.from.address) meta.push(state.from.address);
+    $("pBizMeta").innerHTML = meta.length ? esc(meta.join("\n")).replace(/\n/g, "<br>")
+      : '<span class="ph">Add your business details</span>';
+
+    $("pTitle").textContent = isReceipt ? "Receipt" : "Invoice";
+    statusStamp(t);
+
+    $("pLblNo").textContent = isReceipt ? "Receipt no." : "Invoice no.";
+    $("pNo").innerHTML = ph(state.number, "ADD-001");
+    $("pIssue").innerHTML = state.issue ? esc(fmtDate(state.issue)) : '<span class="ph">—</span>';
+    $("pDue").innerHTML = state.due ? esc(fmtDate(state.due)) : '<span class="ph">—</span>';
+    $("pCount").textContent = t.count + (t.count === 1 ? " item" : " items");
+
+    $("pClient").innerHTML = ph(state.client.name, "Client name");
+    var csub = [];
+    if (state.client.email) csub.push(state.client.email);
+    if (state.client.project) csub.push(state.client.project);
+    $("pClientSub").innerHTML = csub.length ? esc(csub.join("\n")).replace(/\n/g, "<br>")
+      : '<span class="ph">client@example.com</span>';
+
+    var fsub = [];
+    if (state.from.address) fsub.push(state.from.address);
+    if (state.from.email) fsub.push(state.from.email);
+    if (state.from.phone) fsub.push(state.from.phone);
+    $("pFrom").innerHTML = ph(state.from.name, "Your business");
+    $("pFromSub").innerHTML = fsub.length ? esc(fsub.join("\n")).replace(/\n/g, "<br>") : "";
+
+    var rows = "";
+    if (!state.items.length) {
+      rows = '<tr class="p-empty"><td colspan="5">No line items yet</td></tr>';
+    } else {
+      state.items.forEach(function (it, i) {
+        rows += "<tr>" +
+          '<td class="c-n">' + String(i + 1).padStart(2, "0") + "</td>" +
+          '<td class="c-d">' + (String(it.desc).trim() ? esc(it.desc) : '<span class="ph">Untitled item</span>') + "</td>" +
+          '<td class="c-q">' + esc(String(num(it.qty))) + "</td>" +
+          '<td class="c-p">' + esc(money(num(it.price))) + "</td>" +
+          '<td class="c-a num">' + esc(money(num(it.qty) * num(it.price))) + "</td>" +
+          "</tr>";
+      });
+    }
+    $("pItems").innerHTML = rows;
+
+    $("pLblSub").textContent = "Subtotal (" + t.count + (t.count === 1 ? " item)" : " items)");
+    $("pLblTax").textContent = "Tax" + (t.rate ? " (" + String(t.rate) + "%)" : "");
+    $("pLblGrand").textContent = isReceipt ? "Total paid" : "Total due";
+    $("pSub").textContent = money(t.sub);
+    $("pTax").textContent = money(t.tax);
+    $("pGrand").textContent = money(t.total);
+
+    $("pNotes").innerHTML = state.notes && String(state.notes).trim()
+      ? esc(state.notes) : '<span class="ph">Payment terms, bank details or a friendly note…</span>';
+    $("pFooter").innerHTML = state.footer && String(state.footer).trim()
+      ? esc(state.footer) : '&nbsp;';
+    $("pGen").textContent = "Generated " + fmtDate(iso(new Date()));
+    updateAmounts();
+  }
+
+  /* ---------------- editor <-> state ---------------- */
+  function syncEditor() {
+    document.querySelectorAll('#editor [data-bind]').forEach(function (elx) {
+      var path = elx.dataset.bind, v = get(state, path);
+      if (elx.type === "radio") { elx.checked = String(v) === elx.value; return; }
+      elx.value = v == null ? "" : v;
+    });
+    Array.prototype.forEach.call($("swatches").querySelectorAll(".swatch"), function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.color.toLowerCase() === String(state.accent).toLowerCase()));
+    });
+  }
+  function buildSwatches() {
+    $("swatches").insertAdjacentHTML("afterbegin", PRESETS.map(function (c) {
+      return '<button type="button" class="swatch" data-color="' + c + '" style="background:' + c +
+        '" title="' + c + '" aria-pressed="false"></button>';
+    }).join(""));
+    $("swatches").addEventListener("click", function (e) {
+      var b = e.target.closest(".swatch");
+      if (!b) return;
+      state.accent = b.dataset.color;
+      $("accent").value = state.accent;
+      syncEditor(); renderPreview(); markDirty();
+    });
+  }
+
+  /* ---------------- events ---------------- */
+  $("editor").addEventListener("input", function (e) {
+    var elx = e.target.closest("[data-bind]");
+    if (!elx) return;
+    set(state, elx.dataset.bind, elx.value);
+    if (elx.dataset.bind === "type") syncEditor();
+    renderPreview();
+    markDirty();
+  });
+  $("editor").addEventListener("change", function (e) {
+    var elx = e.target.closest("[data-bind]");
+    if (elx) { set(state, elx.dataset.bind, elx.value); renderPreview(); markDirty(); }
+  });
+
+  itemRows().addEventListener("input", function (e) {
+    var row = e.target.closest(".item-row");
+    if (!row) return;
+    var it = state.items.filter(function (x) { return x.id === row.dataset.id; })[0];
+    if (!it) return;
+    if (e.target.classList.contains("it-desc")) it.desc = e.target.value;
+    if (e.target.classList.contains("it-qty")) it.qty = e.target.value;
+    if (e.target.classList.contains("it-price")) it.price = e.target.value;
+    renderPreview();
+    markDirty();
+  });
+  itemRows().addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var row = e.target.closest(".item-row");
+    if (!row) return;
+    e.preventDefault();
+    var rows = Array.prototype.slice.call(itemRows().querySelectorAll(".item-row"));
+    if (row === rows[rows.length - 1]) { addItem(true); return; }
+    var next = rows[rows.indexOf(row) + 1];
+    if (next) next.querySelector(".it-desc").focus();
+  });
+  itemRows().addEventListener("click", function (e) {
+    var b = e.target.closest(".it-del");
+    if (!b) return;
+    var row = b.closest(".item-row");
+    removeItem(row.dataset.id);
+  });
+
+  $("btnAdd").addEventListener("click", function () { addItem(true); });
+  $("btnClearItems").addEventListener("click", function () {
+    if (!state.items.length) return;
+    if (!confirm("Remove all line items?")) return;
+    state.items = [];
+    renderItems(); renderPreview(); markDirty();
+  });
+  $("btnPrint").addEventListener("click", function () {
+    save();
+    setTimeout(function () { window.print(); }, 60);
+  });
+  $("btnSample").addEventListener("click", function () {
+    if (!confirm("Replace the current invoice with example data?")) return;
+    state = sample();
+    syncEditor(); renderItems(); renderPreview(); save();
+  });
+  $("btnReset").addEventListener("click", function () {
+    if (!confirm("Clear all fields and start a new blank document?")) return;
+    state = blank();
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    syncEditor(); renderItems(); renderPreview(); save();
+  });
+  window.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+  });
+  window.addEventListener("beforeunload", save);
+
+  /* ---------------- boot ---------------- */
+  buildSwatches();
+  syncEditor();
+  renderItems();
+  renderPreview();
+  save();
+
+})();
+</script>
+</body>
+</html>

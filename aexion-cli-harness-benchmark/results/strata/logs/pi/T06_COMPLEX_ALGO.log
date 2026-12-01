@@ -1,0 +1,41 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+`fib.py` — implemented iteratively (no recursion limit), test passes:
+
+```python
+def fast_fib(n: int) -> int:
+    """Return the n-th Fibonacci number in O(log n) time using fast doubling."""
+    if not isinstance(n, int):
+        raise TypeError("n must be an integer")
+
+    if n < 0:
+        m = -n
+        value = fast_fib(m)
+        return value if m & 1 else -value
+
+    a, b = 0, 1  # F(0), F(1)
+    for bit in range(n.bit_length() - 1, -1, -1):
+        # Double: (F(m), F(m+1)) -> (F(2m), F(2m+1))
+        two_m = a * ((b << 1) - a)
+        two_m_plus_1 = a * a + b * b
+        if (n >> bit) & 1:
+            a, b = two_m_plus_1, two_m + two_m_plus_1
+        else:
+            a, b = two_m, two_m_plus_1
+    return a
+```
+
+Details:
+- **O(log n) steps** — scans n's bits MSB→LSB, keeping the pair `(F(m), F(m+1))` via the identities `F(2k) = F(k)(2F(k+1) − F(k))` and `F(2k+1) = F(k)² + F(k+1)²`.
+- Loop-based, so no recursion-depth issues; big-int arithmetic dominates for huge n.
+
+Verification:
+- `python3 test_fib.py` → `PASS` (test_fib.py untouched, `git diff --stat` shows only `fib.py`)
+- Matched a linear reference for n = 0..199; negative indices follow `F(-n) = (-1)^(n+1)F(n)`; `fast_fib(1_000_000)` (≈694k bits) in 0.065 s.
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

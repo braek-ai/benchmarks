@@ -1,0 +1,8 @@
+CMD exit=-9 timed_out=True
+--- STDOUT ---
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS (static HTML check)
+

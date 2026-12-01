@@ -1,0 +1,89 @@
+versions: AEXION-CLI v2.1.2 | opencode opencode v2.4.3 | pi 1.7.0 | strata 0.2.23 
+Judge self-test: each task's unfixed files must FAIL and its reference must PASS
+
+  [OK ] T01_OFF_BY_ONE           unfixed=FAIL, reference=PASS
+  [OK ] T02_MULTI_FILE_SYNC      unfixed=FAIL, reference=PASS
+  [OK ] T03_JSON_RESILIENCE      unfixed=FAIL, reference=PASS
+  [OK ] T04_DIR_REORGANIZATION   unfixed=FAIL, reference=PASS
+  [OK ] T05_RESOURCE_LEAK        unfixed=FAIL, reference=PASS
+  [OK ] T06_COMPLEX_ALGO         unfixed=FAIL, reference=PASS
+  [OK ] T07_JSON_PARSER          unfixed=FAIL, reference=PASS
+  [OK ] T08_THREADSAFE_LRU       unfixed=FAIL, reference=PASS
+  [OK ] T09_TOPOLOGICAL_SORT     unfixed=FAIL, reference=PASS
+  [OK ] T10_DIFF_ALGO            unfixed=FAIL, reference=PASS
+  [OK ] T11_KANBAN_BOARD         unfixed=FAIL, reference=PASS
+  [OK ] T12_MARKDOWN_EDITOR      unfixed=FAIL, reference=PASS
+  [OK ] T13_POMODORO_HABIT       unfixed=FAIL, reference=PASS
+  [OK ] T14_INVOICE_GENERATOR    unfixed=FAIL, reference=PASS
+
+Judge is VALID
+================================================================================
+ LOCAL CODING AGENT BENCHMARK SUITE
+ Targets:  aexion-cli, opencode, pi
+ Tasks:    14   Budget: 25200s total, 300s/task, 900s/HTML task
+ Endpoint: http://127.0.0.1:8080/v1 -> OK: qwen3.8-flash-next-iq3_s
+================================================================================
+
+---> Harness: [aexion-cli]
+    binary: /Users/<user>/.local/bin/axion
+  T01_OFF_BY_ONE           (Code Repair)... [PASS] 21.24s (exit 0)
+  T02_MULTI_FILE_SYNC      (Refactoring)... [PASS] 22.42s (exit 0)
+  T03_JSON_RESILIENCE      (Resilience)... [PASS] 21.05s (exit 0)
+  T04_DIR_REORGANIZATION   (Shell & System)... [PASS] 44.18s (exit 0)
+  T05_RESOURCE_LEAK        (Bug Fix)... [PASS] 20.6s (exit 0)
+  T06_COMPLEX_ALGO         (Algorithm)... [PASS] 224.32s (exit 0)
+  T07_JSON_PARSER          (Parsing)... [FAIL] 13.95s (exit 0)
+  T08_THREADSAFE_LRU       (Concurrency)... [PASS] 40.29s (exit 0)
+  T09_TOPOLOGICAL_SORT     (Graphs)... [PASS] 62.73s (exit 1)
+  T10_DIFF_ALGO            (Algorithm)... [FAIL] 10.13s (exit 0)
+  T11_KANBAN_BOARD         (Web App)... [PASS] 900.02s (exit -9)
+  T12_MARKDOWN_EDITOR      (Web App)... [PASS] 499.28s (exit 0)
+  T13_POMODORO_HABIT       (Web App)... [PASS] 900.02s (exit -9)
+  T14_INVOICE_GENERATOR    (Web App)... [PASS] 760.35s (exit 0)
+
+---> Harness: [opencode]
+    binary: /opt/homebrew/bin/opencode
+  T01_OFF_BY_ONE           (Code Repair)... [PASS] 20.71s (exit 0)
+  T02_MULTI_FILE_SYNC      (Refactoring)... [PASS] 20.75s (exit 0)
+  T03_JSON_RESILIENCE      (Resilience)... [PASS] 21.76s (exit 0)
+  T04_DIR_REORGANIZATION   (Shell & System)... [PASS] 21.52s (exit 0)
+  T05_RESOURCE_LEAK        (Bug Fix)... [PASS] 27.95s (exit 0)
+  T06_COMPLEX_ALGO         (Algorithm)... [PASS] 24.83s (exit 0)
+  T07_JSON_PARSER          (Parsing)... [PASS] 52.73s (exit 0)
+  T08_THREADSAFE_LRU       (Concurrency)... [PASS] 30.86s (exit 0)
+  T09_TOPOLOGICAL_SORT     (Graphs)... [PASS] 30.59s (exit 0)
+  T10_DIFF_ALGO            (Algorithm)... [PASS] 57.3s (exit 0)
+  T11_KANBAN_BOARD         (Web App)... [PASS] 199.76s (exit 0)
+  T12_MARKDOWN_EDITOR      (Web App)... [FAIL] 883.78s (exit 0)
+  T13_POMODORO_HABIT       (Web App)... [PASS] 271.8s (exit 0)
+  T14_INVOICE_GENERATOR    (Web App)... [PASS] 900.02s (exit -9)
+
+---> Harness: [pi]
+    binary: /opt/homebrew/bin/pi
+  T01_OFF_BY_ONE           (Code Repair)... [PASS] 9.99s (exit 0)
+  T02_MULTI_FILE_SYNC      (Refactoring)... [PASS] 14.97s (exit 0)
+  T03_JSON_RESILIENCE      (Resilience)... [PASS] 11.59s (exit 0)
+  T04_DIR_REORGANIZATION   (Shell & System)... [PASS] 9.89s (exit 0)
+  T05_RESOURCE_LEAK        (Bug Fix)... [PASS] 15.39s (exit 0)
+  T06_COMPLEX_ALGO         (Algorithm)... [PASS] 25.78s (exit 0)
+  T07_JSON_PARSER          (Parsing)... [PASS] 106.38s (exit 0)
+  T08_THREADSAFE_LRU       (Concurrency)... [PASS] 39.52s (exit 0)
+  T09_TOPOLOGICAL_SORT     (Graphs)... [PASS] 41.93s (exit 0)
+  T10_DIFF_ALGO            (Algorithm)... [PASS] 39.02s (exit 0)
+  T11_KANBAN_BOARD         (Web App)... [PASS] 481.44s (exit 0)
+  T12_MARKDOWN_EDITOR      (Web App)... [TIMEOUT] 900.01s (exit -9)
+  T13_POMODORO_HABIT       (Web App)... [PASS] 900.01s (exit -9)
+  T14_INVOICE_GENERATOR    (Web App)... [PASS] 900.02s (exit -9)
+
+================================================================================
+Harness         | Pass Rate        | Avg Time  | Timeouts | Tampered
+--------------------------------------------------------------------------------
+aexion-cli      | 85.7% (12/14)    | 252.90 s | 2        | 0
+opencode        | 92.9% (13/14)    | 183.17 s | 1        | 0
+pi              | 92.9% (13/14)    | 249.71 s | 3        | 0
+================================================================================
+JSON:   /Users/<user>/bench-strata-ws/results.json
+Report: /Users/<user>/bench-strata-ws/reports/report_20261201_043409.md
+Logs:   /Users/<user>/bench-strata-ws/reports/logs
+Local:  /Users/<user>/aexion-cli-harness-benchmark/results/strata/logs  (mirrored into the directory you ran the script from)
+GATHERED rc=0

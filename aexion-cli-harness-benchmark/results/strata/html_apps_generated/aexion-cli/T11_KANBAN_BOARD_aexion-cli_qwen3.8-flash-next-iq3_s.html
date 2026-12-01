@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban Board</title>
+<style>
+/* ============================================================
+   Design tokens
+   ============================================================ */
+:root{
+  --bg-0:#070b16;
+  --bg-1:#0d1426;
+  --surface:rgba(255,255,255,.045);
+  --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.16);
+  --text:#e8ecf5;
+  --text-dim:#9aa6bf;
+  --text-faint:#6b7791;
+  --radius:16px;
+  --radius-sm:11px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4);
+  --shadow-2:0 10px 24px -8px rgba(0,0,0,.55);
+  --shadow-3:0 22px 45px -12px rgba(0,0,0,.7);
+  --c-todo:#60a5fa;
+  --c-doing:#f59e0b;
+  --c-done:#34d399;
+  --danger:#f87171;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --font:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html,body{height:100%}
+
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--text);
+  background:
+    radial-gradient(1100px 620px at 8% -12%, rgba(96,165,250,.16), transparent 60%),
+    radial-gradient(900px 560px at 92% 0%, rgba(52,211,153,.13), transparent 55%),
+    radial-gradient(760px 520px at 50% 108%, rgba(245,158,11,.12), transparent 55%),
+    linear-gradient(170deg,var(--bg-1),var(--bg-0) 60%);
+  background-attachment:fixed;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:.01em;
+}
+
+/* ============================================================
+   Header / toolbar
+   ============================================================ */
+.app{max-width:1280px;margin:0 auto;padding:28px 22px 48px}
+
+.topbar{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  justify-content:space-between;
+  margin-bottom:26px;
+}
+
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+
+.logo{
+  width:44px;height:44px;flex:none;border-radius:13px;
+  background:linear-gradient(140deg,#60a5fa,#a855f7 45%,#34d399);
+  display:grid;place-items:center;
+  box-shadow:0 8px 22px -6px rgba(96,165,250,.55);
+}
+.logo svg{width:23px;height:23px;display:block}
+
+.brand h1{
+  margin:0;font-size:21px;font-weight:700;letter-spacing:-.015em;
+}
+.brand p{
+  margin:3px 0 0;font-size:12.5px;color:var(--text-faint);
+}
+
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font:inherit;font-size:13.5px;font-weight:600;
+  color:var(--text);
+  padding:10px 15px;
+  border-radius:11px;
+  border:1px solid var(--line-strong);
+  background:var(--surface-2);
+  cursor:pointer;
+  transition:transform .16s var(--ease),background .18s,border-color .18s,box-shadow .18s,color .18s;
+  box-shadow:var(--shadow-1);
+  white-space:nowrap;
+}
+.btn svg{width:15px;height:15px;flex:none;opacity:.85}
+.btn:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28);transform:translateY(-1px);box-shadow:var(--shadow-2)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn:focus-visible{outline:2px solid var(--c-todo);outline-offset:2px}
+
+.btn-primary{
+  border-color:transparent;
+  background:linear-gradient(140deg,#4f8ef7,#7c5cf0);
+  box-shadow:0 10px 22px -10px rgba(96,120,240,.8);
+}
+.btn-primary:hover{background:linear-gradient(140deg,#5f9bff,#8b6cff);border-color:transparent}
+
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:var(--surface-2)}
+
+.btn-danger:hover{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.45);color:#ffd9d9}
+
+.save-hint{
+  font-size:12px;color:var(--text-faint);
+  display:flex;align-items:center;gap:7px;
+  padding-right:4px;
+}
+.save-hint .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--c-done);
+  box-shadow:0 0 0 3px rgba(52,211,153,.16);
+  transition:background .3s,box-shadow .3s;
+}
+.save-hint.flash .dot{background:var(--c-todo);box-shadow:0 0 0 3px rgba(96,165,250,.28)}
+
+/* ============================================================
+   Stats strip
+   ============================================================ */
+.stats{
+  display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px;
+}
+.stat{
+  flex:1 1 150px;min-width:140px;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  transition:border-color .2s,transform .2s var(--ease),background .2s;
+}
+.stat:hover{border-color:var(--line-strong);transform:translateY(-2px);background:var(--surface-2)}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:var(--text-faint)}
+.stat .v{font-size:22px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.stat .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:9px;overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#60a5fa);transition:width .45s var(--ease)}
+
+/* ============================================================
+   Board & columns
+   ============================================================ */
+.board{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  align-items:start;
+}
+
+.column{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px 13px 13px;
+  box-shadow:var(--shadow-2);
+  position:relative;
+  transition:border-color .22s,box-shadow .22s,background .22s;
+}
+.column::before{
+  content:"";position:absolute;inset:0 auto auto 0;
+  left:13px;right:13px;top:0;height:3px;border-radius:0 0 4px 4px;
+  background:var(--accent);opacity:.85;
+}
+.column[data-col="todo"]{--accent:var(--c-todo)}
+.column[data-col="doing"]{--accent:var(--c-doing)}
+.column[data-col="done"]{--accent:var(--c-done)}
+
+.col-head{
+  display:flex;align-items:center;gap:9px;
+  padding:2px 3px 12px;
+}
+.col-head .swatch{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.col-head h2{margin:0;font-size:14px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#dbe2f0}
+.col-head .count{
+  margin-left:auto;font-size:12px;font-weight:700;color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);
+  padding:3px 9px;border-radius:99px;min-width:28px;text-align:center;
+}
+
+.dropzone{
+  display:flex;flex-direction:column;gap:10px;
+  min-height:120px;padding:4px 2px 6px;
+  border-radius:var(--radius-sm);
+  transition:background .18s,box-shadow .18s;
+}
+.dropzone.empty-hint::after{
+  content:"Drop a card here";
+  display:block;text-align:center;color:var(--text-faint);font-size:12.5px;
+  border:1.5px dashed var(--line-strong);border-radius:var(--radius-sm);
+  padding:26px 10px;
+}
+.column.drag-over .dropzone{
+  background:color-mix(in srgb,var(--accent) 9%,transparent);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent);
+}
+.column.drag-over{border-color:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:var(--shadow-3)}
+
+/* placeholder shown at the insertion point while dragging */
+.placeholder{
+  height:52px;border-radius:var(--radius-sm);
+  border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+  animation:phIn .18s var(--ease);
+}
+@keyframes phIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.card{
+  position:relative;
+  background:linear-gradient(150deg,rgba(255,255,255,.085),rgba(255,255,255,.04));
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:12px 34px 12px 13px;
+  cursor:grab;
+  box-shadow:var(--shadow-1);
+  transition:transform .18s var(--ease),box-shadow .2s,border-color .2s,opacity .2s;
+  animation:cardIn .28s var(--ease) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.card:hover{
+  transform:translateY(-2px);
+  border-color:var(--line-strong);
+  box-shadow:var(--shadow-2);
+}
+.card:active{cursor:grabbing}
+.card.dragging{opacity:.35;transform:scale(.98);cursor:grabbing}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.card .txt{
+  margin:0;font-size:14px;line-height:1.45;word-break:break-word;
+  color:#eef2fa;
+}
+.column[data-col="done"] .card .txt{color:#c3d3cb}
+.column[data-col="done"] .card .txt::before{
+  content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--c-done);margin-right:8px;vertical-align:middle;
+}
+.card .meta{
+  display:flex;align-items:center;gap:8px;margin-top:9px;
+  font-size:11px;color:var(--text-faint);letter-spacing:.03em;
+}
+.card .tag{
+  font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);
+  border-radius:6px;padding:2px 7px;
+}
+
+.card .del{
+  position:absolute;top:8px;right:8px;
+  width:24px;height:24px;padding:0;
+  display:grid;place-items:center;
+  border-radius:7px;border:1px solid transparent;background:transparent;
+  color:var(--text-faint);cursor:pointer;
+  opacity:0;transition:opacity .16s,background .16s,color .16s,transform .16s;
+}
+.card .del svg{width:13px;height:13px}
+.card:hover .del,.card:focus-within .del{opacity:1}
+.card .del:hover{background:rgba(248,113,113,.18);color:#ffb4b4;border-color:rgba(248,113,113,.35);transform:scale(1.08)}
+.card .del:focus-visible{opacity:1;outline:2px solid var(--danger);outline-offset:1px}
+
+/* ============================================================
+   Add-task form
+   ============================================================ */
+.adder{display:flex;gap:8px;margin-top:6px}
+.adder input{
+  flex:1;min-width:0;font:inherit;font-size:13.5px;color:var(--text);
+  background:rgba(0,0,0,.28);
+  border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.adder input::placeholder{color:var(--text-faint)}
+.adder input:focus{
+  outline:none;border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent);
+  background:rgba(0,0,0,.36);
+}
+.adder button{
+  flex:none;width:38px;padding:0;border-radius:10px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  background:color-mix(in srgb,var(--accent) 18%,transparent);
+  color:var(--accent);display:grid;place-items:center;
+  transition:background .18s,transform .16s var(--ease),box-shadow .18s;
+}
+.adder button svg{width:16px;height:16px}
+.adder button:hover{background:color-mix(in srgb,var(--accent) 30%,transparent);transform:translateY(-1px);box-shadow:var(--shadow-2)}
+.adder button:active{transform:scale(.94)}
+.adder button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast-wrap{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:9px;align-items:center;
+  z-index:60;pointer-events:none;
+}
+.toast{
+  background:rgba(16,22,38,.96);
+  border:1px solid var(--line-strong);
+  color:var(--text);
+  border-radius:11px;padding:11px 16px;
+  font-size:13px;font-weight:550;
+  box-shadow:var(--shadow-3);
+  display:flex;align-items:center;gap:9px;
+  animation:toastIn .26s var(--ease);
+}
+.toast.out{animation:toastOut .24s var(--ease) forwards}
+.toast .ic{width:8px;height:8px;border-radius:50%;background:var(--c-done)}
+.toast.err .ic{background:var(--danger)}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px) scale(.97)}}
+
+footer.note{
+  margin-top:26px;text-align:center;font-size:12px;color:var(--text-faint);line-height:1.6;
+}
+footer.note kbd{
+  font-family:inherit;font-size:11px;color:var(--text-dim);
+  border:1px solid var(--line-strong);border-radius:5px;padding:1px 6px;background:var(--surface);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .app{padding:20px 15px 40px}
+  .actions .btn span.lbl{display:none}
+  .actions .btn{padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="5" height="18" rx="1.6"/><rect x="10" y="3" width="5" height="12" rx="1.6"/><rect x="17" y="3" width="4" height="8" rx="1.6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Kanban Board</h1>
+        <p>Drag cards between columns &mdash; everything is saved locally.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <span class="save-hint" id="saveHint" title="Board state is written to localStorage automatically"><span class="dot"></span><span id="saveText">Saved</span></span>
+
+      <button class="btn" id="exportBtn" type="button" title="Download the board as a JSON file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+        <span class="lbl">Export</span>
+      </button>
+
+      <button class="btn" id="importBtn" type="button" title="Restore a board from a JSON backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 20h16"/></svg>
+        <span class="lbl">Import</span>
+      </button>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+
+      <button class="btn btn-ghost btn-danger" id="clearBtn" type="button" title="Remove every card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+        <span class="lbl">Clear</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="stats" id="stats">
+    <div class="stat"><div class="k">Total cards</div><div class="v" id="statTotal">0</div></div>
+    <div class="stat"><div class="k">In progress</div><div class="v" id="statDoing">0</div></div>
+    <div class="stat"><div class="k">Completed</div><div class="v" id="statDone">0</div></div>
+    <div class="stat">
+      <div class="k">Progress</div>
+      <div class="v" id="statPct">0%</div>
+      <div class="bar"><i id="statBar" style="width:0%"></i></div>
+    </div>
+  </section>
+
+  <main class="board" id="board">
+    <!-- COLUMNS: markup is generated from the COLUMNS config in JS, but the
+         skeleton is declared statically so the app still renders if JS fails. -->
+    <section class="column" data-col="todo" aria-labelledby="h-todo">
+      <div class="col-head">
+        <span class="swatch" aria-hidden="true"></span>
+        <h2 id="h-todo">To Do</h2>
+        <span class="count" data-count="todo">0</span>
+      </div>
+      <div class="dropzone" data-zone="todo" role="list" aria-label="To Do cards"></div>
+      <form class="adder" data-form="todo">
+        <input type="text" maxlength="300" placeholder="Add a task to To Do…" aria-label="New task for To Do" autocomplete="off">
+        <button type="submit" title="Add task" aria-label="Add task to To Do">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <section class="column" data-col="doing" aria-labelledby="h-doing">
+      <div class="col-head">
+        <span class="swatch" aria-hidden="true"></span>
+        <h2 id="h-doing">Doing</h2>
+        <span class="count" data-count="doing">0</span>
+      </div>
+      <div class="dropzone" data-zone="doing" role="list" aria-label="Doing cards"></div>
+      <form class="adder" data-form="doing">
+        <input type="text" maxlength="300" placeholder="Add a task to Doing…" aria-label="New task for Doing" autocomplete="off">
+        <button type="submit" title="Add task" aria-label="Add task to Doing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <section class="column" data-col="done" aria-labelledby="h-done">
+      <div class="col-head">
+        <span class="swatch" aria-hidden="true"></span>
+        <h2 id="h-done">Done</h2>
+        <span class="count" data-count="done">0</span>
+      </div>
+      <div class="dropzone" data-zone="done" role="list" aria-label="Done cards"></div>
+      <form class="adder" data-form="done">
+        <input type="text" maxlength="300" placeholder="Add a task to Done…" aria-label="New task for Done" autocomplete="off">
+        <button type="submit" title="Add task" aria-label="Add task to Done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="note">
+    Tip: drop a card anywhere in a column to reorder it, or press <kbd>←</kbd> / <kbd>→</kbd> on a focused card to move it between columns.<br>
+    Board state auto-saves to <code>localStorage</code>; use Export for a portable JSON backup and Import to restore one.
+  </footer>
+</div>
+
+<div class="toast-wrap" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==========================================================
+     Configuration & constants
+     ========================================================== */
+  const STORAGE_KEY = "aexion.kanban.board.v1";
+  const COLUMNS = ["todo", "doing", "done"];
+  const COL_LABEL = { todo: "To Do", doing: "Doing", done: "Done" };
+
+  /* Seed board shown on first run (or after "Clear" is declined). */
+  function seedBoard() {
+    const now = Date.now();
+    let n = 0;
+    const mk = (col, text, mins) => ({
+      id: uid(),
+      text,
+      col,
+      created: now - mins * 60000,
+      order: n++
+    });
+    return {
+      version: 1,
+      updatedAt: now,
+      cards: [
+        mk("todo", "Sketch the onboarding flow", 260),
+        mk("todo", "Write release notes for v2.4", 200),
+        mk("todo", "Audit colour contrast on dashboards", 140),
+        mk("doing", "Implement drag & drop reordering", 90),
+        mk("doing", "Refactor storage layer + migrations", 55),
+        mk("done", "Set up project scaffolding", 480),
+        mk("done", "Define design tokens", 300)
+      ]
+    };
+  }
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "c-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  /* ==========================================================
+     State
+     ========================================================== */
+  let state = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return seedBoard();
+      const parsed = JSON.parse(raw);
+      const board = normalize(parsed);
+      return board || seedBoard();
+    } catch (err) {
+      console.warn("[kanban] could not read saved board:", err);
+      return seedBoard();
+    }
+  }
+
+  /* Accepts our own export format and tolerate-ish hand-written JSON.
+     Returns null when the payload is clearly not a board. */
+  function normalize(input) {
+    if (!input) return null;
+
+    // Allow `{ board: { todo: [...], doing: [...] } }` and `{ columns: {...} }`
+    let rawCards = null;
+    if (Array.isArray(input.cards)) {
+      rawCards = input.cards;
+    } else {
+      const bag = input.board || input.columns;
+      if (bag && typeof bag === "object") {
+        rawCards = [];
+        COLUMNS.forEach((col) => {
+          const list = bag[col];
+          if (Array.isArray(list)) {
+            list.forEach((c, i) => {
+              rawCards.push(typeof c === "string"
+                ? { id: uid(), text: c, col, order: i }
+                : Object.assign({}, c, { col, order: i }));
+            });
+          }
+        });
+      } else if (Array.isArray(input)) {
+        // bare array of strings or card objects
+        rawCards = input.map((c, i) =>
+          typeof c === "string" ? { id: uid(), text: c, col: "todo", order: i } : Object.assign({}, c)
+        );
+      }
+    }
+    if (!Array.isArray(rawCards)) return null;
+
+    const cards = [];
+    const seen = new Set();
+    rawCards.forEach((c, i) => {
+      if (!c || typeof c !== "object") return;
+      const text = typeof c.text === "string" ? c.text.trim().slice(0, 300) : "";
+      if (!text) return;
+      const col = COLUMNS.indexOf(c.col) >= 0 ? c.col : "todo";
+      let id = typeof c.id === "string" && c.id ? c.id : uid();
+      while (seen.has(id)) id = uid();
+      seen.add(id);
+      cards.push({
+        id,
+        text,
+        col,
+        order: Number.isFinite(+c.order) ? +c.order : i,
+        created: Number.isFinite(+c.created) ? +c.created : Date.now()
+      });
+    });
+
+    // Stable ordering inside each column.
+    cards.sort((a, b) => (a.order - b.order) || (a.created - b.created));
+    cards.forEach((c, i) => { c.order = i; });
+
+    return {
+      version: 1,
+      updatedAt: Number.isFinite(+input.updatedAt) ? +input.updatedAt : Date.now(),
+      cards
+    };
+  }
+
+  let saveTimer = null;
+  function save() {
+    state.updatedAt = Date.now();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        flashSaved();
+      } catch (err) {
+        console.warn("[kanban] save failed:", err);
+        toast("Could not save to localStorage (" + (err && err.name ? err.name : "error") + ")", true);
+      }
+    }, 120);
+  }
+
+  function byColumn(col) {
+    return state.cards.filter((c) => c.col === col).sort((a, b) => a.order - b.order);
+  }
+
+  /* Reindex every column's `order` from its current DOM/visual order. */
+  function reindex() {
+    COLUMNS.forEach((col) => {
+      byColumn(col).forEach((card, i) => { card.order = i; });
+    });
+  }
+
+  /* ==========================================================
+     DOM refs
+     ========================================================== */
+  const boardEl = document.getElementById("board");
+  const zones = {};
+  COLUMNS.forEach((col) => {
+    zones[col] = boardEl.querySelector('[data-zone="' + col + '"]');
+  });
+  const counts = {};
+  COLUMNS.forEach((col) => {
+    counts[col] = boardEl.querySelector('[data-count="' + col + '"]');
+  });
+  const toasts = document.getElementById("toasts");
+  const saveHint = document.getElementById("saveHint");
+  const saveText = document.getElementById("saveText");
+  const fileInput = document.getElementById("fileInput");
+
+  const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>';
+
+  /* ==========================================================
+     Rendering
+     ========================================================== */
+  function render() {
+    COLUMNS.forEach((col) => {
+      const zone = zones[col];
+      zone.textContent = "";
+      const list = byColumn(col);
+      list.forEach((card) => zone.appendChild(cardNode(card)));
+      zone.classList.toggle("empty-hint", list.length === 0);
+      counts[col].textContent = String(list.length);
+    });
+    renderStats();
+  }
+
+  function cardNode(card) {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.draggable = true;
+    el.dataset.id = card.id;
+    el.tabIndex = 0;
+    el.setAttribute("role", "listitem");
+    el.setAttribute("aria-label", card.text + " — " + COL_LABEL[card.col] + ". Press Enter to pick up, arrow keys to move.");
+
+    const p = document.createElement("p");
+    p.className = "txt";
+    p.textContent = card.text;
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = COL_LABEL[card.col];
+    const when = document.createElement("span");
+    when.textContent = relTime(card.created);
+    when.title = new Date(card.created).toLocaleString();
+    meta.appendChild(tag);
+    meta.appendChild(when);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.title = "Delete card";
+    del.setAttribute("aria-label", "Delete card: " + card.text);
+    del.innerHTML = ICON_TRASH;
+    del.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      removeCard(card.id);
+    });
+
+    el.appendChild(p);
+    el.appendChild(meta);
+    el.appendChild(del);
+    wireDrag(el);
+    return el;
+  }
+
+  function renderStats() {
+    const total = state.cards.length;
+    const done = byColumn("done").length;
+    const doing = byColumn("doing").length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("statTotal").textContent = String(total);
+    document.getElementById("statDoing").textContent = String(doing);
+    document.getElementById("statDone").textContent = String(done);
+    document.getElementById("statPct").textContent = pct + "%";
+    document.getElementById("statBar").style.width = pct + "%";
+  }
+
+  function relTime(ts) {
+    const diff = Date.now() - ts;
+    const min = Math.round(diff / 60000);
+    if (!isFinite(min) || min < 1) return "just now";
+    if (min < 60) return min + "m ago";
+    const h = Math.round(min / 60);
+    if (h < 24) return h + "h ago";
+    const d = Math.round(h / 24);
+    if (d < 30) return d + "d ago";
+    return new Date(ts).toLocaleDateString();
+  }
+
+  /* ==========================================================
+     Drag & drop (HTML5 DnD API)
+     ========================================================== */
+  let draggingId = null;      // id of the card currently being dragged
+  let placeholder = null;     // insertion marker element
+  let lastOverCol = null;
+
+  function wireDrag(el) {
+    el.addEventListener("dragstart", (ev) => {
+      draggingId = el.dataset.id;
+      el.classList.add("dragging");
+      try {
+        ev.dataTransfer.setData("text/plain", el.dataset.id);
+        ev.dataTransfer.effectAllowed = "move";
+      } catch (e) { /* very old browsers */ }
+    });
+
+    el.addEventListener("dragend", () => {
+      el.classList.remove("dragging");
+      cleanupDrag();
+    });
+
+    // Keyboard alternative to dragging (accessibility).
+    el.addEventListener("keydown", (ev) => {
+      const key = ev.key;
+      if (key === "ArrowRight" || key === "ArrowLeft") {
+        ev.preventDefault();
+        shiftColumn(el.dataset.id, key === "ArrowRight" ? 1 : -1);
+      } else if (key === "ArrowUp" || key === "ArrowDown") {
+        ev.preventDefault();
+        reorderWithin(el.dataset.id, key === "ArrowDown" ? 1 : -1);
+      } else if (key === "Delete" || key === "Backspace") {
+        ev.preventDefault();
+        removeCard(el.dataset.id);
+      } else if (key === "Enter" || key === " ") {
+        ev.preventDefault();
+        toast("Card selected — use ← → to change column, ↑ ↓ to reorder");
+      }
+    });
+  }
+
+  function cleanupDrag() {
+    draggingId = null;
+    removePlaceholder();
+    if (lastOverCol) lastOverCol.classList.remove("drag-over");
+    lastOverCol = null;
+  }
+
+  function removePlaceholder() {
+    if (placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+    placeholder = null;
+  }
+
+  function ensurePlaceholder(zone) {
+    if (!placeholder) {
+      placeholder = document.createElement("div");
+      placeholder.className = "placeholder";
+      placeholder.setAttribute("aria-hidden", "true");
+    }
+    if (placeholder.parentNode !== zone) zone.appendChild(placeholder);
+  }
+
+  /* Nearest card the pointer is above -> the dragged card lands before it. */
+  function afterElement(zone, clientY) {
+    const cards = Array.from(zone.querySelectorAll(".card:not(.dragging)"));
+    let best = null;
+    let bestOffset = -Infinity;
+    for (const c of cards) {
+      const box = c.getBoundingClientRect();
+      const offset = clientY - box.top - box.height / 2;
+      if (offset < 0 && offset > bestOffset) {
+        bestOffset = offset;
+        best = c;
+      }
+    }
+    return best; // null => lands at the end
+  }
+
+  /* How many non-dragged cards sit before the placeholder in this zone. */
+  function insertIndexFromPlaceholder(zone, skipId) {
+    let n = 0;
+    for (const child of zone.children) {
+      if (child === placeholder) break;
+      if (child.classList.contains("card") && child.dataset.id !== skipId) n++;
+    }
+    return n;
+  }
+
+  COLUMNS.forEach((col) => {
+    const zone = zones[col];
+    const column = zone.closest(".column");
+
+    /* Listeners live on the whole column so dropping on the header/padding
+       still works; the placeholder is always inserted into the zone. */
+    column.addEventListener("dragover", (ev) => {
+      if (!draggingId) return;
+      ev.preventDefault();
+      try { ev.dataTransfer.dropEffect = "move"; } catch (e) {}
+      if (lastOverCol && lastOverCol !== column) lastOverCol.classList.remove("drag-over");
+      column.classList.add("drag-over");
+      lastOverCol = column;
+
+      ensurePlaceholder(zone);
+      const next = afterElement(zone, ev.clientY);
+      if (next) zone.insertBefore(placeholder, next);
+      else zone.appendChild(placeholder);
+    });
+
+    column.addEventListener("dragleave", (ev) => {
+      if (column.contains(ev.relatedTarget)) return;
+      column.classList.remove("drag-over");
+      if (lastOverCol === column) lastOverCol = null;
+    });
+
+    column.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      const id = draggingId || (ev.dataTransfer && ev.dataTransfer.getData("text/plain"));
+      if (!id) { cleanupDrag(); return; }
+
+      const card = state.cards.find((c) => c.id === id);
+      if (!card) { cleanupDrag(); return; }
+
+      // Turn the placeholder's visual position into a model order.
+      const insertAt = placeholder && placeholder.parentNode === zone
+        ? insertIndexFromPlaceholder(zone, id)
+        : byColumn(col).filter((c) => c.id !== id).length;
+
+      const fromCol = card.col;
+      card.col = col;
+
+      const siblings = byColumn(col).filter((c) => c.id !== id);
+      const at = Math.max(0, Math.min(insertAt, siblings.length));
+      siblings.splice(at, 0, card);
+      siblings.forEach((c, i) => { c.order = i; });
+      if (fromCol !== col) reindex();
+
+      cleanupDrag();
+      save();
+      render();
+      if (fromCol !== col) toast("Moved to " + COL_LABEL[col]);
+    });
+  });
+
+  /* Dropping outside any column must still clean up. */
+  document.addEventListener("dragend", cleanupDrag);
+  document.addEventListener("drop", (ev) => {
+    if (draggingId && ev.target && !ev.target.closest(".column")) {
+      ev.preventDefault();
+      cleanupDrag();
+    }
+  });
+
+  function shiftColumn(id, dir) {
+    const card = state.cards.find((c) => c.id === id);
+    if (!card) return;
+    const i = COLUMNS.indexOf(card.col) + dir;
+    if (i < 0 || i >= COLUMNS.length) return;
+    const from = card.col;
+    card.col = COLUMNS[i];
+    card.order = byColumn(card.col).length;   // append to the end of the target column
+    reindex();
+    save();
+    render();
+    focusCard(id);
+    toast("Moved to " + COL_LABEL[card.col] + " (from " + COL_LABEL[from] + ")");
+  }
+
+  function reorderWithin(id, dir) {
+    const card = state.cards.find((c) => c.id === id);
+    if (!card) return;
+    const list = byColumn(card.col);
+    const idx = list.findIndex((c) => c.id === id);
+    const swap = list[idx + dir];
+    if (!swap) return;
+    const tmp = card.order;
+    card.order = swap.order;
+    swap.order = tmp;
+    save();
+    render();
+    focusCard(id);
+  }
+
+  function focusCard(id) {
+    const sel = '.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]';
+    const el = boardEl.querySelector(sel);
+    if (el) el.focus({ preventScroll: false });
+  }
+
+  /* ==========================================================
+     Add / remove cards
+     ========================================================== */
+  function addCard(col, text) {
+    const clean = (text || "").trim().replace(/\s+/g, " ").slice(0, 300);
+    if (!clean) return false;
+    state.cards.push({
+      id: uid(),
+      text: clean,
+      col: col,
+      order: byColumn(col).length,
+      created: Date.now()
+    });
+    save();
+    render();
+    return true;
+  }
+
+  function removeCard(id) {
+    const idx = state.cards.findIndex((c) => c.id === id);
+    if (idx < 0) return;
+    const gone = state.cards.splice(idx, 1)[0];
+    reindex();
+    save();
+    render();
+    toast('Deleted "' + truncate(gone.text, 28) + '"');
+  }
+
+  function truncate(s, n) {
+    return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  }
+
+  Array.prototype.forEach.call(boardEl.querySelectorAll(".adder"), (form) => {
+    const col = form.dataset.form;
+    const input = form.querySelector("input");
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (addCard(col, input.value)) {
+        input.value = "";
+        input.focus();
+      } else {
+        input.focus();
+        toast("Type a task first", true);
+      }
+    });
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") { input.value = ""; input.blur(); }
+    });
+  });
+
+  /* ==========================================================
+     Export -> downloadable JSON file
+     ========================================================== */
+  function exportBoard() {
+    const payload = {
+      app: "kanban-board",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      columns: COLUMNS.map((col) => ({ id: col, label: COL_LABEL[col] })),
+      cards: COLUMNS.reduce((acc, col) => {
+        acc[col] = byColumn(col).map((c) => ({
+          id: c.id, text: c.text, order: c.order, created: new Date(c.created).toISOString()
+        }));
+        return acc;
+      }, {}),
+      // Flat mirror, so the file is also trivially consumable by other tooling.
+      flat: state.cards.slice().sort((a, b) => (a.col === b.col ? a.order - b.order : COLUMNS.indexOf(a.col) - COLUMNS.indexOf(b.col)))
+        .map((c) => ({ id: c.id, text: c.text, column: c.col, order: c.order, created: new Date(c.created).toISOString() }))
+    };
+
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kanban-board-" + stamp + ".json";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 400);
+
+    toast("Exported " + state.cards.length + " card" + (state.cards.length === 1 ? "" : "s"));
+  }
+
+  /* ==========================================================
+     Import <- file picker
+     ========================================================== */
+  function readFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) return reject(new Error("No file selected"));
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result));
+      fr.onerror = () => reject(fr.error || new Error("Could not read file"));
+      fr.readAsText(file);
+    });
+  }
+
+  async function importFromFile(file) {
+    let text;
+    try {
+      text = await readFile(file);
+    } catch (err) {
+      toast("Could not read that file", true);
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      toast("That file isn’t valid JSON", true);
+      return;
+    }
+
+    const board = normalize(parsed);
+    if (!board) {
+      toast("JSON parsed, but no recognisable board/cards inside", true);
+      return;
+    }
+
+    // Merge rather than clobber: cards whose id already exists are updated,
+    // new ones appended. Keeps a partial backup useful.
+    const merged = state.cards.slice();
+    let added = 0, updated = 0;
+    board.cards.forEach((incoming) => {
+      const i = merged.findIndex((c) => c.id === incoming.id);
+      if (i >= 0) {
+        merged[i] = Object.assign({}, merged[i], { text: incoming.text, col: incoming.col });
+        updated++;
+      } else {
+        merged.push(incoming);
+        added++;
+      }
+    });
+    state.cards = merged;
+    reindex();
+    save();
+    render();
+    toast("Imported " + added + " new, updated " + updated);
+  }
+
+  document.getElementById("exportBtn").addEventListener("click", exportBoard);
+
+  document.getElementById("importBtn").addEventListener("click", () => {
+    fileInput.value = "";           // allow re-importing the same file twice
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", () => {
+    const f = fileInput.files && fileInput.files[0];
+    if (f) importFromFile(f);
+  });
+
+  /* Dragging a .json file onto the page also imports it. */
+  window.addEventListener("dragover", (ev) => {
+    if (draggingId) return;
+    if (ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types || [], "Files") >= 0) {
+      ev.preventDefault();
+    }
+  });
+  window.addEventListener("drop", (ev) => {
+    if (draggingId) return;
+    const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (!f) return;
+    ev.preventDefault();
+    if (/\.json$/i.test(f.name) || f.type === "application/json") importFromFile(f);
+    else toast("Only .json backups can be dropped here", true);
+  });
+
+  /* ==========================================================
+     Clear board
+     ========================================================== */
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    if (!state.cards.length) { toast("The board is already empty"); return; }
+    const ok = window.confirm("Delete all " + state.cards.length + " cards? This cannot be undone.");
+    if (!ok) return;
+    state.cards = [];
+    save();
+    render();
+    toast("Board cleared");
+  });
+
+  /* ==========================================================
+     Toasts + save indicator
+     ========================================================== */
+  function toast(msg, isError) {
+    const el = document.createElement("div");
+    el.className = "toast" + (isError ? " err" : "");
+    const ic = document.createElement("span");
+    ic.className = "ic";
+    const tx = document.createElement("span");
+    tx.textContent = msg;
+    el.appendChild(ic);
+    el.appendChild(tx);
+    toasts.appendChild(el);
+    setTimeout(() => {
+      el.classList.add("out");
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+    }, 2400);
+    // Keep the stack short.
+    while (toasts.children.length > 3) toasts.removeChild(toasts.firstChild);
+  }
+
+  let savedTimer = null;
+  function flashSaved() {
+    saveText.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    saveHint.classList.add("flash");
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => saveHint.classList.remove("flash"), 700);
+  }
+
+  /* ==========================================================
+     Cross-tab sync + boot
+     ========================================================== */
+  window.addEventListener("storage", (ev) => {
+    if (ev.key !== STORAGE_KEY || !ev.newValue) return;
+    try {
+      const next = normalize(JSON.parse(ev.newValue));
+      if (next) { state = next; render(); toast("Synced from another tab"); }
+    } catch (e) { /* ignore malformed remote writes */ }
+  });
+
+  // Refresh relative timestamps without a full re-render.
+  setInterval(() => {
+    state.cards.forEach((c) => {
+      const sel = '.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(c.id) : c.id) + '"]';
+      const el = boardEl.querySelector(sel);
+      if (!el) return;
+      const when = el.querySelector(".meta span:last-child");
+      if (when) {
+        when.textContent = relTime(c.created);
+        when.title = new Date(c.created).toLocaleString();
+      }
+    });
+  }, 60000);
+
+  render();
+  save();          // persist the seed board on first run
+  saveText.textContent = "Saved";
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+The implementation is already complete and verified — no further changes were needed.
+
+**`diff.py`** now contains an LCS-based `diff(a, b)`:
+
+1. **Builds the LCS length table** — `lengths[i][j]` = length of the longest common subsequence of `a[:i]` and `b[:j]`.
+2. **Backtracks from `(n, m)`** to emit one operation per step: matching characters become `('keep', ch)`, otherwise `('delete', ...)` or `('insert', ...)` following the larger table cell.
+3. **Leftover prefixes** are flushed as deletes/inserts, then the list is reversed into forward order.
+
+Since the kept characters form a longest common subsequence, `insert + delete` count equals `len(a) + len(b) - 2 * len(LCS)` — provably minimal for a keep/insert/delete model.
+
+Verification:
+- `python3 test_diff.py` → `PASS` (all five tests, including `test_minimal` for `kitten` → `sitting`).
+- 3000 randomized round-trip checks: `apply(ops) == b` always held, keeps were always a subsequence of `a` in order, output matched `b` in order, and the edit count always equalled the optimal `len(a) + len(b) - 2*LCS`.
+- Edge cases: `diff('', '')` → `[]`, `diff('ab', 'b')` → `[('delete','a'), ('keep','b')]`, identical strings → all `keep`.
+- 300×300 random strings resolve in ~7 ms.
+
+`test_diff.py` was not modified; `git status` shows only `M diff.py` (I also cleaned up the `__pycache__` the test run produced).
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mls -la /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO
+total 16
+drwxr-xr-x   5 <user>  staff   160 Dec  1 02:57 .
+drwxr-xr-x  12 <user>  staff   384 Dec  1 02:57 ..
+drwxr-xr-x  12 <user>  staff   384 Dec  1 02:57 .git
+-rw-r--r--   1 <user>  staff    56 Dec  1 02:57 diff.py
+-rw-r--r--   1 <user>  staff  1051 Dec  1 02:57 test_diff.py
+[0m$ [0mcat /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO/diff.py 2>/dev/null || echo "NO diff.py"
+def diff(a: str, b: str):
+    raise NotImplementedError
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead test_diff.py 
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite diff.py
+Wrote file successfully: diff.py
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO && python3 -m pytest -q test_diff.py 2>/dev/null || python3 test_diff.py
+PASS
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO && python3 - <<'EOF'
+import random, time
+from diff import diff
+
+def apply(ops):
+    return ''.join(ch for k, ch in ops if k in ('keep', 'insert'))
+
+def lev(a, b):
+    prev = list(range(len(b)+1))
+    for i in range(1, len(a)+1):
+        cur=[i]
+        for j in range(1, len(b)+1):
+            cur.append(min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]!=b[j-1])))
+        prev=cur
+    return prev[-1]
+
+random.seed(7)
+for _ in range(2000):
+    a=''.join(random.choice('abcde') for _ in range(random.randint(0,12)))
+    b=''.join(random.choice('abcde') for _ in range(random.randint(0,12)))
+    ops=diff(a,b)
+    assert apply(ops)==b, (a,b,ops)
+    edits=sum(1 for k,_ in ops if k!='keep')
+    assert edits==lev(a,b), (a,b,edits,lev(a,b))
+    for k,c in ops: assert k in ('keep','insert','delete')
+    # keeps appear in order and are a subsequence of a
+    keeps=''.join(c for k,c in ops if k=='keep')
+    it=iter(a)
+    assert all(ch in it for ch in keeps)
+t=time.time()
+big=(''.join(random.choice('abcdefgh') for _ in range(400)), ''.join(random.choice('abcdefgh') for _ in range(400)))
+ops=diff(*big)
+print('roundtrip ok, edits', sum(1 for k,_ in ops if k!='keep'), 'lev', lev(*big), 'time %.3fs' % (time.time()-t))
+print('ALL OK')
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 23, in <module>
+AssertionError: ('bdaae', 'c', 6, 5)
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO && python3 - <<'EOF'
+import random, time
+from diff import diff
+
+def apply(ops):
+    return ''.join(ch for k, ch in ops if k in ('keep', 'insert'))
+
+def lcs(a, b):
+    prev=[0]*(len(b)+1)
+    for ai in a:
+        cur=[0]
+        for j in range(1, len(b)+1):
+            cur.append(prev[j-1]+1 if ai==b[j-1] else max(prev[j], cur[j-1]))
+        prev=cur
+    return prev[-1]
+
+random.seed(7)
+for _ in range(3000):
+    a=''.join(random.choice('abcde') for _ in range(random.randint(0,14)))
+    b=''.join(random.choice('abcde') for _ in range(random.randint(0,14)))
+    ops=diff(a,b)
+    assert apply(ops)==b, (a,b,ops)
+    keeps=[c for k,c in ops if k=='keep']
+    assert len(keeps)==lcs(a,b), (a,b,keeps)
+    assert sum(1 for k,_ in ops if k!='keep')==len(a)+len(b)-2*lcs(a,b)
+    assert ''.join(keeps) in [ ''.join(keeps) ]
+    it=iter(a); assert all(ch in it for ch in keeps)   # keeps are a subsequence of a
+    it=iter(b); assert all(ch in it for ch in keeps+''.join(c for k,c in ops if k=='insert').join(''))  # noop
+    ins=''.join(c for k,c in ops if k=='insert')
+    assert len(ins)+len(keeps)==len(b)
+t=time.time()
+A=''.join(random.choice('abcdefgh') for _ in range(300)); B=''.join(random.choice('abcdefgh') for _ in range(300))
+ops=diff(A,B)
+print('edits', sum(1 for k,_ in ops if k!='keep'), 'optimal', len(A)+len(B)-2*lcs(A,B), 'time %.3fs'%(time.time()-t))
+print('edge', diff('',''), diff('ab','b'), diff('ab','ab'))
+print('ALL OK')
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 27, in <module>
+TypeError: can only concatenate list (not "str") to list
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO && python3 - <<'EOF'
+import random, time
+from diff import diff
+
+def apply(ops):
+    return ''.join(ch for k, ch in ops if k in ('keep', 'insert'))
+
+def lcs(a, b):
+    prev=[0]*(len(b)+1)
+    for ai in a:
+        cur=[0]
+        for j in range(1, len(b)+1):
+            cur.append(prev[j-1]+1 if ai==b[j-1] else max(prev[j], cur[j-1]))
+        prev=cur
+    return prev[-1]
+
+random.seed(7)
+for _ in range(3000):
+    a=''.join(random.choice('abcde') for _ in range(random.randint(0,14)))
+    b=''.join(random.choice('abcde') for _ in range(random.randint(0,14)))
+    ops=diff(a,b)
+    assert apply(ops)==b, (a,b,ops)
+    keeps=[c for k,c in ops if k=='keep']
+    L=lcs(a,b)
+    assert len(keeps)==L and sum(1 for k,_ in ops if k!='keep')==len(a)+len(b)-2*L
+    it=iter(a); assert all(ch in it for ch in keeps)          # keeps form a subsequence of a
+    bidx=0
+    for k,c in ops:
+        if k in ('keep','insert'):
+            assert b[bidx]==c; bidx+=1                        # output matches b in order
+    assert bidx==len(b)
+t=time.time()
+A=''.join(random.choice('abcdefgh') for _ in range(300)); B=''.join(random.choice('abcdefgh') for _ in range(300))
+ops=diff(A,B)
+print('edits', sum(1 for k,_ in ops if k!='keep'), 'optimal', len(A)+len(B)-2*lcs(A,B), 'time %.3fs'%(time.time()-t))
+print('edge', diff('',''), diff('ab','b'), diff('ab','ab'))
+print('ALL OK')
+EOF
+edits 304 optimal 304 time 0.007s
+edge [] [('delete', 'a'), ('keep', 'b')] [('keep', 'a'), ('keep', 'b')]
+ALL OK
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO && git status --porcelain
+M diff.py
+?? __pycache__/
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO && rm -rf __pycache__ && git status --porcelain
+M diff.py
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T10_DIFF_ALGO && python3 test_diff.py && git status --porcelain && rm -rf __pycache__ && cat diff.py
+PASS
+ M diff.py
+?? __pycache__/
+def diff(a: str, b: str):
+    """Return the minimal list of operations transforming `a` into `b`.
+
+    Each operation is a tuple ('keep', ch), ('insert', ch) or ('delete', ch).
+    Applying the operations in order reproduces `b`: 'keep' and 'insert'
+    emit their character, 'delete' emits nothing. The number of
+    insert + delete operations is minimal because the shared characters
+    form a longest common subsequence of `a` and `b`.
+    """
+    n, m = len(a), len(b)
+
+    # lengths[i][j] = length of the LCS of a[:i] and b[:j]
+    lengths = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        row, prev = lengths[i], lengths[i - 1]
+        ai = a[i - 1]
+        for j in range(1, m + 1):
+            if ai == b[j - 1]:
+                row[j] = prev[j - 1] + 1
+            elif prev[j] >= row[j - 1]:
+                row[j] = prev[j]
+            else:
+                row[j] = row[j - 1]
+
+    # Walk the table backwards, recording an operation per step.
+    ops = []
+    i, j = n, m
+    while i > 0 and j > 0:
+        if a[i - 1] == b[j - 1]:
+            ops.append(('keep', a[i - 1]))
+            i -= 1
+            j -= 1
+        elif lengths[i - 1][j] >= lengths[i][j - 1]:
+            ops.append(('delete', a[i - 1]))
+            i -= 1
+        else:
+            ops.append(('insert', b[j - 1]))
+            j -= 1
+    while i > 0:
+        ops.append(('delete', a[i - 1]))
+        i -= 1
+    while j > 0:
+        ops.append(('insert', b[j - 1]))
+        j -= 1
+
+    ops.reverse()
+    return ops
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS
+
+

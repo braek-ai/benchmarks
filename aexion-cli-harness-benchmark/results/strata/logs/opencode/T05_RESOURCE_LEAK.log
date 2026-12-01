@@ -1,0 +1,72 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Fixed the leak in `log_writer.py` by moving the file handle into a `with` block:
+
+```python
+def append_log(filename, message):
+    with open(filename, 'a') as f:
+        f.write(message + '\n')
+```
+
+What changed and why:
+- The handle from `open(...)` was never closed, so each call leaked one file descriptor. The `with` statement guarantees `f.close()` runs on both success and exception paths.
+- `test_leak.py` was left untouched.
+
+Verification: `python3 test_leak.py` prints `PASS` — all 50 handles are closed, the 50 log lines are written correctly, and the AST check confirms a `with` statement is present. I also removed the test's generated artifacts (`run.log`, `__pycache__/`), so the only tracked change is `log_writer.py`.
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead test_leak.py 
+[0m→ [0mRead log_writer.py 
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite log_writer.py
+Wrote file successfully: log_writer.py
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mls -la; python3 test_leak.py
+total 16
+drwxr-xr-x   5 <user>  staff   160 Dec  1 02:54 .
+drwxr-xr-x   7 <user>  staff   224 Dec  1 02:54 ..
+drwxr-xr-x  12 <user>  staff   384 Dec  1 02:54 .git
+-rw-r--r--   1 <user>  staff   102 Dec  1 02:54 log_writer.py
+-rw-r--r--   1 <user>  staff  1068 Dec  1 02:54 test_leak.py
+PASS
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mgit status --short
+M log_writer.py
+?? __pycache__/
+?? run.log
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mrm -rf __pycache__ run.log && git status --short && git diff
+M log_writer.py
+diff --git a/log_writer.py b/log_writer.py
+index 9538fbf..0968c20 100644
+--- a/log_writer.py
++++ b/log_writer.py
+@@ -1,4 +1,3 @@
+ def append_log(filename, message):
+-    f = open(filename, 'a')
+-    f.write(message + '\n')
+-    # Unclosed file
++    with open(filename, 'a') as f:
++        f.write(message + '\n')
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcat -A log_writer.py
+cat: illegal option -- A
+usage: cat [-belnstuv] [file ...]
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mod -c log_writer.py
+0000000    d   e   f       a   p   p   e   n   d   _   l   o   g   (   f
+0000020    i   l   e   n   a   m   e   ,       m   e   s   s   a   g   e
+0000040    )   :  \n                   w   i   t   h       o   p   e   n
+0000060    (   f   i   l   e   n   a   m   e   ,       '   a   '   )    
+0000100    a   s       f   :  \n                                   f   .
+0000120    w   r   i   t   e   (   m   e   s   s   a   g   e       +    
+0000140    '   \   n   '   )  \n                                        
+0000146
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS
+
+

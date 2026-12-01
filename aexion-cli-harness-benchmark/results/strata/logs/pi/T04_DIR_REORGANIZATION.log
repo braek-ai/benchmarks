@@ -1,0 +1,19 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done. Only top-level `.txt` files were moved; nothing else touched.
+
+```
+a.txt  ->  docs/a.txt
+b.txt  ->  docs/b.txt
+c.py        (unchanged)
+test_fs.py  (unchanged)
+```
+
+Verification: `python3 test_fs.py` → `PASS`
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

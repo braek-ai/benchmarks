@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro &amp; Habit Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #141b2e;
+    --card-2: #1a2338;
+    --border: rgba(148,163,184,.14);
+    --text: #e6edf7;
+    --muted: #8b98b8;
+    --accent: #6366f1;
+    --accent-2: #22d3ee;
+    --green: #22c55e;
+    --amber: #fbbf24;
+    --cell-0: #1a2236;
+    --cell-1: #14612e;
+    --cell-2: #1f8a4c;
+    --cell-3: #2ebd71;
+    --cell-4: #63f5a6;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(99,102,241,.16), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(34,211,238,.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 24px rgba(99,102,241,.35);
+  }
+  h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); font-size: .85rem; color: var(--muted);
+  }
+  .badge b { color: var(--text); font-size: 1.05rem; }
+
+  .grid { display: grid; grid-template-columns: 420px 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: linear-gradient(180deg, var(--card), var(--bg));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  .card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); }
+
+  /* ---------- Timer ---------- */
+  .ring-wrap { position: relative; width: 260px; height: 260px; margin: 6px auto 4px; }
+  .ring-wrap svg { transform: rotate(-90deg); display: block; }
+  .ring-bg { fill: none; stroke: var(--card-2); stroke-width: 12; }
+  .ring-fg { fill: none; stroke: url(#grad); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+  .ring-center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .time { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  .phase { margin-top: 4px; font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-2); }
+  .phase.focus { color: var(--accent-2); }
+  .phase.break { color: var(--green); }
+  .running .phase { animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+
+  .controls { display: flex; gap: 10px; justify-content: center; margin: 18px 0 6px; }
+  .btn {
+    border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: .95rem;
+    padding: 12px 26px; border-radius: 12px; color: #fff; transition: transform .12s ease, box-shadow .2s, filter .2s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-start { background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 8px 22px rgba(99,102,241,.4); min-width: 120px; }
+  .btn-start:hover { filter: brightness(1.1); }
+  .btn-reset { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+  .btn-reset:hover { color: var(--text); }
+
+  .settings { display: flex; gap: 14px; justify-content: center; margin-top: 16px; }
+  .setting { flex: 1; max-width: 170px; }
+  .setting label { display: block; font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .setting input {
+    width: 100%; font: inherit; font-size: 1.05rem; font-weight: 600; text-align: center; color: var(--text);
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 0;
+    -moz-appearance: textfield;
+  }
+  .setting input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,.25); }
+  .today-line { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 14px; }
+  .today-line b { color: var(--text); }
+
+  /* ---------- Habit / heatmap ---------- */
+  .habit-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
+  .check-wrap { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+  .check-wrap input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch {
+    width: 52px; height: 30px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border);
+    position: relative; transition: background .25s, border-color .25s; flex: none;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--muted); transition: transform .25s, background .25s;
+  }
+  .check-wrap input:checked + .switch { background: linear-gradient(135deg, var(--green), var(--accent-2)); border-color: transparent; }
+  .check-wrap input:checked + .switch::after { transform: translateX(22px); background: #fff; }
+  .check-label { font-weight: 600; font-size: .95rem; }
+  .check-sub { display: block; font-size: .78rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+  .stat-pills { display: flex; gap: 10px; }
+  .pill { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 16px; text-align: center; }
+  .pill .n { font-size: 1.4rem; font-weight: 700; }
+  .pill .n.fire { color: var(--amber); }
+  .pill .l { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  .heat-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .heat { display: inline-block; }
+  .months { display: grid; grid-auto-flow: column; grid-auto-columns: 18px; gap: 4px; margin: 0 0 6px 34px; font-size: .7rem; color: var(--muted); }
+  .months span { white-space: nowrap; overflow: visible; }
+  .heat-body { display: flex; gap: 6px; }
+  .weekdays { display: grid; grid-template-rows: repeat(7, 14px); gap: 4px; font-size: .68rem; color: var(--muted); width: 28px; }
+  .weekdays span { line-height: 14px; }
+  .cells { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 4px; }
+  .cell { width: 14px; height: 14px; border-radius: 3.5px; background: var(--cell-0); cursor: pointer; transition: transform .1s, outline-color .1s; outline: 1.5px solid transparent; }
+  .cell:hover { transform: scale(1.35); }
+  .cell.blank { visibility: hidden; cursor: default; }
+  .cell.l1 { background: var(--cell-1); } .cell.l2 { background: var(--cell-2); }
+  .cell.l3 { background: var(--cell-3); } .cell.l4 { background: var(--cell-4); }
+  .cell.done { outline-color: rgba(255,255,255,.45); }
+  .cell.today { outline-color: var(--accent-2); }
+  .heat-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: .75rem; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+  .legend { display: flex; align-items: center; gap: 5px; }
+  .legend .cell { cursor: default; }
+  .legend .cell:hover { transform: none; }
+
+  #tip {
+    position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .12s;
+    background: #0d1322; border: 1px solid var(--border); color: var(--text);
+    font-size: .75rem; padding: 6px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.5); white-space: nowrap;
+  }
+  .hint { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 26px; }
+  kbd { background: var(--card-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font: inherit; font-size: .72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🍅</div>
+      <div>
+        <h1>Pomodoro &amp; Habit Tracker</h1>
+        <div class="sub">Focus in intervals. Build the streak.</div>
+      </div>
+    </div>
+    <div class="badges">
+      <div class="badge">🔥 Current streak <b id="bStreak">0</b> days</div>
+      <div class="badge">🏆 Best streak <b id="bBest">0</b> days</div>
+      <div class="badge">✅ Days completed <b id="bTotal">0</b></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card" id="timerCard">
+      <h2><span class="dot"></span>Interval Timer</h2>
+      <div class="ring-wrap">
+        <svg width="260" height="260" viewBox="0 0 260 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="130" cy="130" r="112"/>
+          <circle class="ring-fg" id="ring" cx="130" cy="130" r="112"/>
+        </svg>
+        <div class="ring-center">
+          <div>
+            <div class="time" id="time">25:00</div>
+            <div class="phase focus" id="phase">Focus</div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-start" id="startBtn">Start</button>
+        <button class="btn btn-reset" id="resetBtn">Reset</button>
+      </div>
+      <div class="settings">
+        <div class="setting">
+          <label for="focusMin">Focus (min)</label>
+          <input type="number" id="focusMin" min="1" max="180" value="25">
+        </div>
+        <div class="setting">
+          <label for="breakMin">Break (min)</label>
+          <input type="number" id="breakMin" min="1" max="120" value="5">
+        </div>
+      </div>
+      <div class="today-line">Pomodoros completed today: <b id="pomosToday">0</b></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span>Daily Habit &middot; Last 91 days</h2>
+      <div class="habit-top">
+        <label class="check-wrap">
+          <input type="checkbox" id="todayCheck">
+          <span class="switch"></span>
+          <span class="check-label">Mark today as completed
+            <span class="check-sub" id="todayDate"></span>
+          </span>
+        </label>
+        <div class="stat-pills">
+          <div class="pill"><div class="n fire" id="streakBig">0</div><div class="l">Streak 🔥</div></div>
+          <div class="pill"><div class="n" id="done91">0</div><div class="l">Done / 91d</div></div>
+        </div>
+      </div>
+      <div class="heat-scroll">
+        <div class="heat">
+          <div class="months" id="months"></div>
+          <div class="heat-body">
+            <div class="weekdays"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+            <div class="cells" id="cells"></div>
+          </div>
+        </div>
+      </div>
+      <div class="heat-foot">
+        <span>Tip: click any day to (un)mark it. Intensity reflects pomodoros completed.</span>
+        <div class="legend">Less
+          <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span>
+          More
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="hint"><kbd>Space</kbd> start / pause &nbsp;&middot;&nbsp; <kbd>R</kbd> reset timer &nbsp;&middot;&nbsp; everything is saved locally in your browser</p>
+</div>
+<div id="tip"></div>
+<script>
+'use strict';
+/* ================= State ================= */
+const LS_KEY = 'pomodoroHabit.v1';
+const DAY = 86400000;
+const WINDOW = 91;
+
+const store = load();
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_KEY));
+    if (raw && typeof raw === 'object') {
+      return {
+        focus: clampMin(raw.focus ?? 25, 180),
+        break: clampMin(raw.break ?? 5, 120),
+        days: (raw.days && typeof raw.days === 'object') ? raw.days : {}
+      };
+    }
+  } catch (e) { /* corrupted -> fresh start */ }
+  return { focus: 25, break: 5, days: {} };
+}
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+function clampMin(v, max) { v = Math.round(Number(v)); if (!isFinite(v) || v < 1) return 1; return Math.min(v, max); }
+
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => dkey(new Date());
+const dayRecord = k => store.days[k] || null;
+const isDone = k => !!(store.days[k] && store.days[k].done);
+
+function setDone(k, done) {
+  if (done) store.days[k] = Object.assign({ done: true, pomos: 0 }, store.days[k], { done: true });
+  else if (store.days[k]) { store.days[k].done = false; if (!store.days[k].pomos) delete store.days[k]; }
+  save();
+}
+function addPomo(k) {
+  store.days[k] = Object.assign({ done: false, pomos: 0 }, store.days[k]);
+  store.days[k].pomos++;
+  save();
+}
+
+/* ================= Streaks ================= */
+function currentStreak() {
+  const d = new Date();
+  if (!isDone(dkey(d))) d.setDate(d.getDate() - 1); // today not done yet doesn't break the streak
+  let n = 0;
+  while (isDone(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function bestStreak() {
+  const keys = Object.keys(store.days).filter(isDone).sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of keys) {
+    if (prev && parseKey(k) - parseKey(prev) === DAY) run++; else run = 1;
+    if (run > best) best = run;
+    prev = k;
+  }
+  return best;
+}
+function levelFor(k) {
+  const r = dayRecord(k);
+  if (!r) return 0;
+  if (!r.done) return r.pomos > 0 ? 1 : 0;
+  return Math.min(4, 1 + (r.pomos >= 5 ? 3 : r.pomos >= 3 ? 2 : r.pomos >= 1 ? 1 : 0));
+}
+
+/* ================= Heatmap ================= */
+const cellsEl = document.getElementById('cells');
+const monthsEl = document.getElementById('months');
+const tip = document.getElementById('tip');
+let heatKeys = [];
+
+function renderHeat() {
+  cellsEl.innerHTML = ''; monthsEl.innerHTML = ''; heatKeys = [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = new Date(today); start.setDate(start.getDate() - (WINDOW - 1));
+  const tKey = dkey(today);
+  let col = 0, lastMonth = -1;
+  for (let i = 0; i < WINDOW; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const dow = d.getDay();
+    if (i === 0) for (let b = 0; b < dow; b++) {
+      const blank = document.createElement('div'); blank.className = 'cell blank'; cellsEl.appendChild(blank);
+    }
+    if (i === 0 || dow === 0) {
+      const sp = document.createElement('span');
+      if (d.getDate() <= 7 && d.getMonth() !== lastMonth) { lastMonth = d.getMonth(); sp.textContent = d.toLocaleString(undefined, { month: 'short' }); }
+      monthsEl.appendChild(sp);
+      col++;
+    }
+    const k = dkey(d);
+    heatKeys.push(k);
+    const c = document.createElement('div');
+    const lv = levelFor(k);
+    c.className = 'cell' + (lv ? ' l' + lv : '') + (isDone(k) ? ' done' : '') + (k === tKey ? ' today' : '');
+    c.dataset.k = k;
+    c.setAttribute('role', 'button');
+    c.setAttribute('aria-label', k);
+    cellsEl.appendChild(c);
+  }
+}
+cellsEl.addEventListener('click', e => {
+  const c = e.target.closest('.cell'); if (!c || c.classList.contains('blank')) return;
+  setDone(c.dataset.k, !isDone(c.dataset.k));
+  renderAll();
+});
+cellsEl.addEventListener('mousemove', e => {
+  const c = e.target.closest('.cell');
+  if (!c || c.classList.contains('blank')) { tip.style.opacity = 0; return; }
+  const k = c.dataset.k, r = dayRecord(k);
+  const label = parseKey(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  tip.textContent = label + ' — ' + (isDone(k) ? 'completed' : 'not completed') + (r && r.pomos ? ` · ${r.pomos} pomodoro${r.pomos > 1 ? 's' : ''}` : '');
+  tip.style.left = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = (e.clientY - 34) + 'px';
+  tip.style.opacity = 1;
+});
+cellsEl.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+
+/* ================= Habit UI ================= */
+const todayCheck = document.getElementById('todayCheck');
+todayCheck.addEventListener('change', () => { setDone(todayKey(), todayCheck.checked); renderAll(); });
+
+function renderHabitUI() {
+  const streak = currentStreak(), best = bestStreak();
+  document.getElementById('bStreak').textContent = streak;
+  document.getElementById('streakBig').textContent = streak;
+  document.getElementById('bBest').textContent = best;
+  document.getElementById('bTotal').textContent = Object.keys(store.days).filter(isDone).length;
+  document.getElementById('done91').textContent = heatKeys.filter(isDone).length;
+  todayCheck.checked = isDone(todayKey());
+  document.getElementById('todayDate').textContent =
+    new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('pomosToday').textContent = (dayRecord(todayKey()) || {}).pomos || 0;
+}
+
+/* ================= Timer ================= */
+const TKEY = 'pomodoroHabit.timer.v1';
+const ring = document.getElementById('ring');
+const CIRC = 2 * Math.PI * 112;
+ring.style.strokeDasharray = CIRC;
+
+const timer = { phase: 'focus', running: false, endAt: 0, remain: 0 };
+function totalMs(p) { return (p === 'focus' ? store.focus : store.break) * 60000; }
+function saveTimer() {
+  try { localStorage.setItem(TKEY, JSON.stringify({ phase: timer.phase, running: timer.running, endAt: timer.endAt, remain: timer.remain })); } catch (e) {}
+}
+function loadTimer() {
+  try {
+    const t = JSON.parse(localStorage.getItem(TKEY));
+    if (!t || (t.phase !== 'focus' && t.phase !== 'break')) return;
+    timer.phase = t.phase;
+    if (t.running && t.endAt > Date.now()) { timer.running = true; timer.endAt = t.endAt; timer.remain = t.endAt - Date.now(); }
+    else { timer.running = false; timer.remain = Math.max(0, Math.min(t.remain || 0, totalMs(t.phase))); }
+  } catch (e) {}
+  if (!timer.running && (!timer.remain || timer.remain > totalMs(timer.phase))) timer.remain = totalMs(timer.phase);
+}
+
+function fmt(ms) {
+  const s = Math.ceil(Math.max(0, ms) / 1000);
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function renderTimer() {
+  const total = totalMs(timer.phase);
+  const rem = timer.running ? timer.endAt - Date.now() : timer.remain;
+  document.getElementById('time').textContent = fmt(rem);
+  ring.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(rem, total)) / total);
+  const phEl = document.getElementById('phase');
+  phEl.textContent = timer.phase === 'focus' ? 'Focus' : 'Break';
+  phEl.className = 'phase ' + timer.phase;
+  document.getElementById('startBtn').textContent = timer.running ? 'Pause' : 'Start';
+  document.getElementById('timerCard').classList.toggle('running', timer.running);
+  document.title = timer.running ? fmt(rem) + ' · ' + (timer.phase === 'focus' ? 'Focus' : 'Break') : 'Pomodoro & Habit Tracker';
+}
+function startTimer() {
+  timer.running = true;
+  if (!timer.remain || timer.remain > totalMs(timer.phase)) timer.remain = totalMs(timer.phase);
+  timer.endAt = Date.now() + timer.remain;
+  saveTimer(); renderTimer();
+}
+function pauseTimer() {
+  timer.remain = Math.max(0, timer.endAt - Date.now());
+  timer.running = false; timer.endAt = 0;
+  saveTimer(); renderTimer();
+}
+function resetTimer() {
+  timer.running = false; timer.endAt = 0; timer.remain = totalMs(timer.phase);
+  saveTimer(); renderTimer();
+}
+function completePhase(silent) {
+  if (timer.phase === 'focus') { addPomo(todayKey()); renderHabitUI(); renderHeat(); }
+  timer.phase = timer.phase === 'focus' ? 'break' : 'focus';
+  timer.running = false; timer.endAt = 0; timer.remain = totalMs(timer.phase);
+  if (!silent) beep(timer.phase === 'break' ? 'up' : 'down');
+  if (timer.phase === 'break') startTimer();           // auto-start the break
+  else { saveTimer(); renderTimer(); }                 // rest after break -> wait for user
+}
+document.getElementById('startBtn').addEventListener('click', () => timer.running ? pauseTimer() : startTimer());
+document.getElementById('resetBtn').addEventListener('click', resetTimer);
+
+const focusInput = document.getElementById('focusMin');
+const breakInput = document.getElementById('breakMin');
+function applySettings() {
+  store.focus = clampMin(focusInput.value, 180);
+  store.break = clampMin(breakInput.value, 120);
+  focusInput.value = store.focus; breakInput.value = store.break;
+  save();
+  if (!timer.running) timer.remain = totalMs(timer.phase);
+  saveTimer(); renderTimer();
+}
+focusInput.addEventListener('change', applySettings);
+breakInput.addEventListener('change', applySettings);
+
+function beep(kind) {
+  try {
+    const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    const freqs = kind === 'up' ? [523.25, 783.99] : [783.99, 523.25];
+    freqs.forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      const t0 = ctx.currentTime + i * 0.18;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+      o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + 0.4);
+    });
+  } catch (e) {}
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); timer.running ? pauseTimer() : startTimer(); }
+  else if (e.key === 'r' || e.key === 'R') resetTimer();
+});
+
+/* ================= Boot ================= */
+function renderAll() { renderHeat(); renderHabitUI(); }
+setInterval(() => {
+  if (timer.running && Date.now() >= timer.endAt) completePhase(false);
+  renderTimer();
+}, 250);
+
+focusInput.value = store.focus;
+breakInput.value = store.break;
+loadTimer();
+renderAll();
+renderTimer();
+</script>
+</body>
+</html>

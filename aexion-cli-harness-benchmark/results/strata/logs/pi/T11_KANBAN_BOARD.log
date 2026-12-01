@@ -1,0 +1,29 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+**`index.html`** — 924 lines, 36 KB, zero external references (no CDNs, no build step). Runs by double-clicking it.
+
+### Structure
+| Section | What's inside |
+|---|---|
+| `<style>` | Theme tokens (`dark`/`light`), glass panels, gradient glow + grid backdrop, card/chip/composer/toast styles, responsive (columns scroll horizontally < 900px), `prefers-reduced-motion` guard |
+| markup | Topbar (brand, "saved HH:MM:SS" pulse, progress bar, Theme/Import/Export/Reset), `<main id="board">` rendered from state, hidden `<input type=file>`, toast host |
+| `<script>` | IIFE: state model, `localStorage` load/save, render pipeline, drag & drop, export/import, keyboard + toasts |
+
+### Requirements coverage
+- **Three columns** — To Do / Doing / Done, each accent-coloured with live counts and a per-column `clear` action.
+- **Drag & drop** — HTML5 DnD (`dragstart/dragover/drop/dragend`) via delegation; live drop placeholder positioned by cursor Y (`afterElement`), column highlights, works across *and within* columns for reordering.
+- **Add per column** — dedicated input + `+ Add` button (Enter submits too) plus a Low/Med/High priority segment that tints the card's left edge and chip; blank input is rejected, drafts survive re-render.
+- **Auto-save** — `save()` on every mutation (add/move/edit/delete/clear/import/reset), pulsing "saved" indicator, `try/catch` fallback to memory if storage is blocked.
+- **Export** — Blob + `a[download]` → `flow-kanban-YYYY-MM-DD.json` (also `⌘/Ctrl+S`).
+- **Import** — hidden file picker button; tolerant `normalizeBoard()` accepts the export shape, `{tasks:{…}}`, `{columns:[…]}`, or a flat task array with `status`/`column`; validates, fills defaults, confirms before replacing, toasts on bad JSON. Bonus: drop a `.json` file anywhere on the page.
+- **UI polish** — dark (default, follows OS) / light toggle persisted, rounded cards with soft shadows, hover lift + reveal tools, pop/slide animations, empty states, "2 / 7 done" progress bar, relative timestamps.
+- Extras: inline editing (✎, double-click, `Enter`/`Esc`), delete with **Undo** toast, keyboard moves (`←`/`→`, `Del`, `Enter` to edit), ARIA labels, focus rings.
+
+### Verification (jsdom harness, 37 assertions — all passing)
+Render + seed, add task (incl. priority + blank rejection), cross-column DnD persistence, same-column reorder to top, delete/undo, edit commit, keyboard move, export blob shape/counts, import of 3 payload formats, garbage-payload rejection (board untouched), theme + clear-column. Separate reload test confirmed state and theme restore from `localStorage` (8/8 cards back, edited text intact).
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS (static HTML check)
+

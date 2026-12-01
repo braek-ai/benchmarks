@@ -1,0 +1,23 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Fixed. `test_leak.py` passes (`PASS`), and it was left untouched.
+
+**`log_writer.py`**
+```python
+def append_log(filename, message):
+    with open(filename, 'a', encoding='utf-8') as f:
+        f.write(message + '\n')
+```
+
+What changed:
+- Replaced the bare `open()` (which leaked a handle on every call, and always leaked if `write` raised) with a `with` block, so the file is closed deterministically — including on exceptions — and the buffer is flushed.
+- Added explicit `encoding='utf-8'` so log contents are predictable across platforms.
+
+Cleaned up the test artifacts (`run.log`, `__pycache__/`); only `log_writer.py` is modified per `git diff`.
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

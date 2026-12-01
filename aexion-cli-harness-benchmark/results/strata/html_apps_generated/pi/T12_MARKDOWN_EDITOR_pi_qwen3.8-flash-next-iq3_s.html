@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Scratchpad — Markdown Notes</title>
+<style>
+/* ============================== tokens ============================== */
+:root{
+  --bg:#f6f6f3;
+  --panel:#ffffff;
+  --panel-2:#fbfbf9;
+  --ink:#22252b;
+  --ink-soft:#4a4f58;
+  --muted:#8b909a;
+  --line:#e5e4df;
+  --line-soft:#eeedE8;
+  --accent:#0f766e;
+  --accent-soft:rgba(15,118,110,.12);
+  --code-bg:#f2f2ee;
+  --shadow:0 1px 2px rgba(24,24,27,.04),0 8px 24px -12px rgba(24,24,27,.10);
+  --radius:10px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+[data-theme="dark"]{
+  --bg:#14161a;
+  --panel:#1a1d22;
+  --panel-2:#171a1e;
+  --ink:#e7e9ee;
+  --ink-soft:#c2c7d0;
+  --muted:#868d99;
+  --line:#282c33;
+  --line-soft:#22262c;
+  --accent:#5eead4;
+  --accent-soft:rgba(94,234,212,.14);
+  --code-bg:#111317;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.5);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --bg:#14161a; --panel:#1a1d22; --panel-2:#171a1e;
+    --ink:#e7e9ee; --ink-soft:#c2c7d0; --muted:#868d99;
+    --line:#282c33; --line-soft:#22262c;
+    --accent:#5eead4; --accent-soft:rgba(94,234,212,.14);
+    --code-bg:#111317;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.5);
+  }
+}
+
+/* ============================== base ============================== */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ============================== header ============================== */
+header.bar{
+  display:flex;align-items:center;gap:14px;
+  padding:0 16px;height:52px;flex:none;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  backdrop-filter:saturate(1.4) blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{
+  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+}
+.mark svg{width:15px;height:15px}
+.wordmark{font-family:var(--serif);font-size:17px;letter-spacing:.2px;white-space:nowrap}
+
+.stats{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.stat strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stat em{font-style:normal;font-variant-numeric:tabular-nums}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--line);flex:none}
+.save{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.save .pip{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;
+  transition:background .25s ease,transform .25s ease}
+.save.pending .pip{background:#e0a10a;transform:scale(.85)}
+
+.actions{display:flex;align-items:center;gap:6px}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  height:32px;padding:0 11px;border-radius:8px;
+  color:var(--ink-soft);border:1px solid transparent;
+  transition:background .16s,color .16s,border-color .16s;
+}
+.btn:hover{background:var(--accent-soft);color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{color:var(--muted)}
+.btn.primary{
+  background:var(--accent);color:#fff;border-color:transparent;
+  box-shadow:0 1px 1px rgba(0,0,0,.08);
+}
+[data-theme="dark"] .btn.primary{color:#0b1220}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn .lbl{font-size:13.5px;font-weight:500}
+@media (max-width:1080px){.btn .lbl{display:none}.btn{padding:0 9px}}
+
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel-2)}
+.seg .btn{height:30px;padding:0 10px;border-radius:0}
+.seg .btn.on{background:var(--accent-soft);color:var(--ink)}
+
+/* ============================== panes ============================== */
+.panes{flex:1;min-height:0;display:flex;align-items:stretch;overflow:hidden}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;background:var(--panel)}
+.pane.editor{flex:0 0 var(--split,50%)}
+.pane.preview{flex:1 1 auto;border-left:1px solid var(--line);background:var(--panel-2)}
+
+.gutter{flex:0 0 7px;position:relative;cursor:col-resize;background:transparent;z-index:3}
+.gutter::after{content:"";position:absolute;inset:0 3px;background:transparent;transition:background .2s}
+.gutter:hover::after,.gutter.dragging::after{background:var(--accent)}
+body.resizing{cursor:col-resize;user-select:none}
+
+.pane-top{
+  display:flex;align-items:center;gap:10px;flex:none;
+  height:36px;padding:0 18px;border-bottom:1px solid var(--line-soft);
+  font-size:11px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);
+}
+.pane-top .right{margin-left:auto;letter-spacing:.04em;text-transform:none;font-weight:500;font-size:12px}
+
+/* -------- editor -------- */
+.editor-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 clamp(16px,3vw,34px)}
+#title{
+  flex:none;width:100%;margin-top:18px;
+  font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.01em;
+  background:none;border:0;padding:0 0 6px;color:var(--ink);
+  border-bottom:1px solid transparent;
+}
+#title:focus{outline:none;border-bottom-color:var(--line)}
+#title::placeholder{color:color-mix(in srgb,var(--muted) 65%,transparent)}
+#editor{
+  flex:1;min-height:0;width:100%;resize:none;border:0;background:none;padding:14px 0 30vh;
+  color:var(--ink);font-family:var(--mono);font-size:14.5px;line-height:1.72;
+  letter-spacing:0;tab-size:2;
+}
+#editor:focus{outline:none}
+#editor::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.editor-wrap ::selection{background:var(--accent-soft)}
+
+/* -------- preview -------- */
+.preview-scroll{flex:1;min-height:0;overflow:auto;padding:22px clamp(18px,3vw,34px) 40vh;scroll-behavior:auto}
+.markdown{max-width:70ch;margin:0 auto;color:var(--ink-soft);font-size:16px;line-height:1.7}
+.markdown :first-child{margin-top:0}
+.markdown h1,.markdown h2,.markdown h3,.markdown h4,.markdown h5,.markdown h6{
+  font-family:var(--serif);color:var(--ink);line-height:1.25;letter-spacing:-.01em;
+  margin:1.7em 0 .5em;font-weight:600;
+}
+.markdown h1{font-size:2.05em;margin-top:.2em}
+.markdown h2{font-size:1.55em;padding-bottom:.22em;border-bottom:1px solid var(--line)}
+.markdown h3{font-size:1.28em}
+.markdown h4{font-size:1.1em}
+.markdown h5,.markdown h6{font-size:1em;color:var(--ink-soft)}
+.markdown p{margin:0 0 1.05em}
+.markdown a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.markdown a:hover{border-bottom-color:var(--accent)}
+.markdown strong{color:var(--ink);font-weight:650}
+.markdown del{color:var(--muted)}
+.markdown ul,.markdown ol{margin:0 0 1.05em;padding-left:1.45em}
+.markdown li{margin:.28em 0}
+.markdown li>ul,.markdown li>ol{margin:.3em 0}
+.markdown ul.task{list-style:none;padding-left:1.15em}
+.markdown li.task{position:relative;list-style:none;margin-left:-1.15em}
+.markdown li.task input{
+  appearance:none;width:14px;height:14px;border:1.5px solid var(--line);border-radius:4px;
+  position:absolute;left:-1.15em;top:.35em;margin:0;background:var(--panel);
+}
+.markdown li.task input:checked{background:var(--accent);border-color:var(--accent)}
+.markdown li.task input:checked::after{
+  content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;
+  border:2px solid #fff;border-top:0;border-left:0;transform:rotate(40deg);
+}
+[data-theme="dark"] .markdown li.task input:checked::after{border-color:#0b1220}
+.markdown li.task.done{color:var(--muted);text-decoration:line-through}
+.markdown blockquote{
+  margin:0 0 1.05em;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid color-mix(in srgb,var(--accent) 55%,var(--line));
+  color:var(--ink-soft);font-family:var(--serif);font-size:1.03em;
+}
+.markdown blockquote p:last-child{margin-bottom:0}
+.markdown code{
+  font-family:var(--mono);font-size:.86em;background:var(--code-bg);
+  padding:.14em .38em;border-radius:5px;border:1px solid var(--line-soft);color:var(--ink)
+}
+.markdown pre{
+  margin:0 0 1.15em;padding:14px 16px;background:var(--code-bg);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:auto;position:relative;
+}
+.markdown pre code{background:none;border:0;padding:0;font-size:13.3px;line-height:1.65;color:var(--ink-soft)}
+.markdown pre[data-lang]::before{
+  content:attr(data-lang);position:absolute;top:6px;right:10px;
+  font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted)
+}
+.markdown hr{border:0;border-top:1px solid var(--line);margin:1.9em 0}
+.markdown img{max-width:100%;border-radius:var(--radius);border:1px solid var(--line)}
+.markdown table{border-collapse:collapse;width:100%;margin:0 0 1.15em;font-size:.94em;display:block;overflow:auto}
+.markdown th,.markdown td{border:1px solid var(--line);padding:.45em .7em;text-align:left}
+.markdown th{background:var(--code-bg);color:var(--ink);font-weight:600}
+.markdown tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--code-bg) 45%,transparent)}
+.markdown kbd{
+  font-family:var(--mono);font-size:.8em;border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:5px;padding:.1em .4em;background:var(--panel)
+}
+.markdown .placeholder{color:var(--muted);font-family:var(--serif);font-style:italic}
+
+/* ============================== footer ============================== */
+footer.status{
+  flex:none;display:flex;align-items:center;gap:12px;height:30px;padding:0 16px;
+  border-top:1px solid var(--line);background:var(--panel);
+  font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;
+}
+footer .kbd{
+  font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+  border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--panel-2)
+}
+footer .grow{margin-left:auto}
+.drop-hint{position:absolute;inset:12px;border:1.5px dashed var(--accent);border-radius:12px;
+  background:var(--accent-soft);display:none;pointer-events:none}
+.pane.drop .drop-hint{display:block}
+
+/* ============================== toast / popover ============================== */
+.toast{
+  position:fixed;left:50%;bottom:48px;transform:translate(-50%,14px);
+  background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;
+  padding:9px 14px;border-radius:999px;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.pop{
+  position:absolute;top:46px;right:14px;width:290px;z-index:40;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);padding:12px 14px;display:none;
+}
+.pop.open{display:block}
+.pop h4{margin:0 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pop dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0;font-size:13px}
+.pop dt{color:var(--ink-soft)}
+.pop dd{margin:0;text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+/* ============================== panes visibility ============================== */
+body[data-view="write"] .pane.preview{display:none}
+body[data-view="write"] .gutter{display:none}
+body[data-view="write"] .pane.editor{flex:1 1 auto}
+body[data-view="read"] .pane.editor,body[data-view="read"] .gutter{display:none}
+body[data-view="read"] .pane.preview{border-left:0}
+
+/* ============================== responsive ============================== */
+@media (max-width:860px){
+  .panes{flex-direction:column}
+  .pane.editor{flex:1 1 50%}
+  .pane.preview{border-left:0;border-top:1px solid var(--line)}
+  .gutter{display:none}
+  .wordmark{display:none}
+  footer .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-view="split">
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M4 20V4h10l6 6v10z"/><path d="M14 4v6h6"/></svg></span>
+      <span class="wordmark">Scratchpad</span>
+    </div>
+
+    <div class="stats" aria-live="polite">
+      <span class="stat"><strong id="words">0</strong> words</span>
+      <span class="dot"></span>
+      <span class="stat hide-sm"><em id="chars">0</em> chars</span>
+      <span class="dot hide-sm"></span>
+      <span class="stat hide-sm"><em id="lines">0</em> lines</span>
+      <span class="dot hide-sm"></span>
+      <span class="stat hide-sm"><em id="mins">0</em> min read</span>
+    </div>
+
+    <div class="actions">
+      <div class="seg" id="viewSeg" role="group" aria-label="Layout">
+        <button class="btn" data-view="write" title="Editor only (⌘1)">Write</button>
+        <button class="btn on" data-view="split" title="Split (⌘2)">Split</button>
+        <button class="btn" data-view="read" title="Preview only (⌘3)">Read</button>
+      </div>
+      <span class="save" id="saveState"><span class="pip"></span><span id="saveLabel">Saved</span></span>
+      <button class="btn ghost" id="newBtn" title="Start a new note"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="btn ghost" id="copyBtn" title="Copy markdown to clipboard"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg></button>
+      <button class="btn ghost" id="helpBtn" title="Keyboard shortcuts" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.5"/><path d="M12 17.2h.01"/></svg></button>
+      <button class="btn ghost" id="themeBtn" title="Toggle theme"><svg viewBox="0 0 24 24"><path d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1z"/></svg></button>
+      <button class="btn primary" id="downloadBtn" title="Download as .md (⌘S)"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 18h16"/></svg><span class="lbl">Download</span></button>
+
+      <div class="pop" id="helpPop">
+        <h4>Shortcuts</h4>
+        <dl>
+          <dt>Download .md</dt><dd>⌘S</dd>
+          <dt>Bold / Italic</dt><dd>⌘B / ⌘I</dd>
+          <dt>Inline code</dt><dd>⌘E</dd>
+          <dt>Link</dt><dd>⌘K</dd>
+          <dt>Indent</dt><dd>Tab</dd>
+          <dt>Continue list</dt><dd>Enter</dd>
+          <dt>Switch layout</dt><dd>⌘1 · ⌘2 · ⌘3</dd>
+          <dt>Markdown cheat sheet</dt><dd>⌘/</dd>
+        </dl>
+      </div>
+    </div>
+  </header>
+<!--PART2-->
+</div>
+</body>
+</html>

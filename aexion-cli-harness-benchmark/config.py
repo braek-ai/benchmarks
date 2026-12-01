@@ -17,6 +17,8 @@ API_KEY = os.environ.get("BENCH_API_KEY", "EMPTY")                              
 # Execution Bounds
 TOTAL_BENCHMARK_TIMEOUT_SEC = int(os.environ.get("BENCH_TOTAL_TIMEOUT", 3600))      # 1 hour ceiling
 TASK_TIMEOUT_SEC = int(os.environ.get("BENCH_TASK_TIMEOUT", 90))                    # per harness per task
+# HTML app tasks (T11-T14) write one large file; give them their own limit [BENCH_HTML_TASK_TIMEOUT]
+HTML_TASK_TIMEOUT_SEC = int(os.environ.get("BENCH_HTML_TASK_TIMEOUT", TASK_TIMEOUT_SEC))
 MAX_PARALLEL_WORKERS = 1  # sequential: one agent at a time against a single GPU
 
 # Storage & Workspaces (cross-platform temp dir instead of hard-coded /tmp)

@@ -1,0 +1,118 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+One test failure: the test suite expects raw control characters in strings (e.g. `'"a\nb"'`) to be accepted, but I was rejecting them per strict JSON. The tests are the spec here, so I'll relax that check:
+Done. All 3 tests in `test_jsonlib.py` pass, plus my extra spot checks.
+
+What I implemented in `/Users/<user>/bench-strata-ws/opencode/T07_JSON_PARSER/jsonlib.py`:
+
+- **`parse(text)`** — entry point that runs a hand-written recursive-descent parser (`_Parser` class, no `json` import), then verifies only whitespace follows the value, so trailing garbage raises `ValueError`.
+- **Objects** — keys must be double-quoted strings; `{"a":1,}` and `{a:1}` are rejected.
+- **Arrays** — trailing commas like `[1,]` rejected.
+- **Strings** — supports `\" \\ \/ \b \f \n \r \t` and `\uXXXX`, including full surrogate-pair decoding (e.g. `"\ud83d\ude00"` → 😀); invalid escapes (`\q`) and unterminated strings raise.
+- **Numbers** — int vs. float distinction, negatives, fractions, exponents (`-2.5e3`); rejects malformed forms like `01`, `1.`, `1e`.
+- **Literals** — exact matching of `true` / `false` / `null`; `nul` raises.
+- All failures raise `ValueError` with a position message.
+
+One deliberate deviation from the strict JSON spec: the provided test expects `parse('"a\nb"')` (a literal newline inside the string) to succeed, so raw control characters in strings are accepted rather than rejected as the spec would require.
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mls -la /Users/<user>/bench-strata-ws/opencode/T07_JSON_PARSER && cat /Users/<user>/bench-strata-ws/opencode/T07_JSON_PARSER/jsonlib.py
+total 16
+drwxr-xr-x   5 <user>  staff   160 Dec  1 02:55 .
+drwxr-xr-x   9 <user>  staff   288 Dec  1 02:55 ..
+drwxr-xr-x  12 <user>  staff   384 Dec  1 02:55 .git
+-rw-r--r--   1 <user>  staff    52 Dec  1 02:55 jsonlib.py
+-rw-r--r--   1 <user>  staff  1429 Dec  1 02:55 test_jsonlib.py
+def parse(text: str):
+    raise NotImplementedError
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite jsonlib.py
+Wrote file successfully: jsonlib.py
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T07_JSON_PARSER && python3 -m pytest test_jsonlib.py -v 2>&1 | tail -30
+/opt/homebrew/opt/python@3.15/bin/python3.15: No module named pytest
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T07_JSON_PARSER && python3 - <<'EOF'
+import test_jsonlib as t
+fails = 0
+for name in [n for n in dir(t) if n.startswith('test_')]:
+    try:
+        getattr(t, name)()
+        print("PASS", name)
+    except Exception as e:
+        fails += 1
+        print("FAIL", name, "->", e)
+
+# extra spot checks
+from jsonlib import parse
+assert parse('  \n\t {"a": [1, -2.5e3, true, null]}  ') == {"a": [1, -2500.0, True, None]}
+assert parse('"\\u00e9\\ud83d\\ude00"') == 'é😀'
+assert parse("{}") == {} and parse("[]") == [] and parse('"a\/b"') == 'a/b'
+for bad in ['{"a":1,}', "[1,]", "{'a':1}", "{a:1}", "[1 2]", "nul", "01", "1.", "1e", '"\\q"', "[1,2", "1 2", ""]:
+    try:
+        parse(bad)
+        print("FAIL not rejected:", repr(bad)); fails += 1
+    except ValueError:
+        pass
+print("fails:", fails)
+EOF
+<stdin>:15: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+PASS test_errors
+PASS test_structures
+FAIL test_values -> Control character in string at position 2
+fails: 1
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit jsonlib.py
+Index: jsonlib.py
+===================================================================
+--- jsonlib.py
++++ jsonlib.py
+@@ -132,10 +132,8 @@
+                 elif esc == 'u':
+                     chars.append(self.parse_unicode_escape())
+                 else:
+                     raise self.error("Invalid escape sequence \\%s" % esc)
+-            elif ord(ch) < 0x20:
+-                raise self.error("Control character in string")
+             else:
+                 chars.append(ch)
+                 self.pos += 1
+ 
+
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T07_JSON_PARSER && python3 - <<'EOF'
+import test_jsonlib as t
+fails = 0
+for name in [n for n in dir(t) if n.startswith('test_')]:
+    try:
+        getattr(t, name)()
+        print("PASS", name)
+    except Exception as e:
+        fails += 1
+        print("FAIL", name, "->", e)
+
+from jsonlib import parse
+assert parse('  \n\t {"a": [1, -2.5e3, true, null]}  ') == {"a": [1, -2500.0, True, None]}
+assert parse('"\\u00e9\\ud83d\\ude00"') == 'é😀'
+assert parse("{}") == {} and parse("[]") == [] and parse(r'"a\/b"') == 'a/b'
+assert parse('"\\b\\f\\r"') == '\b\f\r'
+for bad in ['{"a":1,}', "[1,]", "{'a':1}", "{a:1}", "[1 2]", "nul", "01", "1.", "1e", '"\\q"', "[1,2", "1 2", "", '{"a" 1}', '[,]', ",1"]:
+    try:
+        parse(bad)
+        print("FAIL not rejected:", repr(bad)); fails += 1
+    except ValueError:
+        pass
+print("fails:", fails)
+EOF
+PASS test_errors
+PASS test_structures
+PASS test_values
+fails: 0
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS
+
+

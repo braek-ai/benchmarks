@@ -1,0 +1,82 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+[>-] AEXION-CLI v2.1.2
+Agent Mode: Fix the resource leak in log_writer.py by using a proper context manager ('with' statement). Do not modify test_leak.py.
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     1.2 s
+
+
+> Using tool: list_directory
+  ok list_directory  Contents of /Users/<user>/bench-strata-ws/aexion-cli/T05_RESOURCE_LEAK:  5 entries
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     6.5 s
+
+
+> Using tool: read_file
+
+> Using tool: read_file
+  ok read_file       1 | def append_log(filename, message):  4 lines
+  ok read_file       1 | import ast  33 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     2.6 s
+
+
+> Using tool: write_file
+  ok write_file  Overwrote /Users/<user>/bench-strata-ws/aexion-cli/T05_RESOURCE_LEAK/log  +2 -3
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     2.6 s
+
+
+> Using tool: execute_command
+  ok execute_command  PASS  3 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The fix is complete and verified.
+
+**Summary:**
+
+`log_writer.py` had a resource leak — it opened a file with `open()` but never closed it (the `# Unclosed file` comment marked the bug):
+
+```python
+def append_log(filename, message):
+    f = open(filename, 'a')
+    f.write(message + '\n')
+    # Unclosed file
+```
+
+I replaced the manual `open()` with a `with` statement context manager, which guarantees the handle is closed even if an exception occurs during the write:
+
+```python
+def append_log(filename, message):
+    with open(filename, 'a') as f:
+        f.write(message + '\n')
+```
+
+`test_leak.py` was left untouched, and running it confirms the fix: **PASS** — all 50 file handles are closed, log content is correct (50 lines), and the AST check confirms a `with` statement is used.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     4.8 s
+[Verification GREEN] Completion checks passed.
+[syntax_parse: green]
+Parsed 2 Python source file(s) successfully.
+
+
+--- STDERR ---
+Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside /Users/<user>/bench-strata-ws/aexion-cli/T05_RESOURCE_LEAK, run without asking until AEXION exits. Blocked commands stay blocked.
+AEXION removed 1 variable that looks like a credential from the commands it
+runs: BENCH_API_KEY. To pass one through, add its name to
+cli_settings.child_env_allow in /Users/<user>/Library/Application
+Support/axion-cli/config.json.
+
+--- VERIFIER ---
+PASS
+
+

@@ -1,0 +1,33 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Implemented `diff` in **`diff.py`** (only that file changed; `test_diff.py` untouched).
+
+## Approach
+1. **Bottom-up LCS table** — `dp[i][j]` = LCS length of `a[:i]`, `b[:j]`, filled iteratively (no recursion limit issues on long inputs).
+2. **Backtrack** from `(len(a), len(b))`:
+   - `a[i-1] == b[j-1]` → `('keep', ch)`, move diagonally
+   - else `dp[i-1][j] >= dp[i][j-1]` → `('delete', a[i-1])`, move up
+   - else → `('insert', b[j-1])`, move left
+   - then drain any remaining prefix as deletes/inserts
+3. Reversed at the end so operations come out in forward order.
+
+Because the kept characters form a longest common subsequence, the edit count is provably minimal: `inserts + deletes == len(a) + len(b) - 2*LCS(a,b)`.
+
+## Verification
+```
+$ python3 test_diff.py
+PASS
+```
+Plus 5000 randomized cases (seeded, alphabets `abcd`/`abcde`, lengths 0–12):
+- applying the ops reproduces `b` exactly
+- kept chars are a subsequence of both `a` and `b`
+- edit count equals `len(a)+len(b)-2*LCS(a,b)` → minimal (note: Levenshtein distance is *not* the right bound here, since a substitution costs a delete + an insert in this model)
+
+Performance: 1500 × 1500 chars in 0.09 s.
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

@@ -1,0 +1,41 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done — `lru.py` now contains a complete thread-safe LRU cache and all tests pass (`PASS`).
+
+Implementation in `/Users/<user>/bench-strata-ws/opencode/T08_THREADSAFE_LRU/lru.py`:
+
+- **`__init__(capacity)`** — stores capacity, creates an `OrderedDict` (recency order: LRU first) and a `threading.Lock`.
+- **`get(key)`** — under the lock: returns `None` on a miss; on a hit, `move_to_end(key)` marks it most-recently-used, then returns the value.
+- **`put(key, value)`** — under the lock: updates recency if the key exists, inserts/updates the value, then evicts from the front (`popitem(last=False)`) while over capacity. An update doesn't change size (matches `test_update`).
+- **`size()`** — returns `len(self._data)` under the lock.
+
+A single lock covers every read and write, so concurrent `get`/`put`/`size` calls from multiple threads are safe — including the check-then-insert-then-evict sequence in `put`, which is the race that would otherwise let `size()` exceed capacity. `test_concurrent` (8 threads × 2000 ops) confirms `size() <= 1000`.
+
+`test_lru.py` was not modified.
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead lru.py 
+[0m$ [0mls -la /Users/<user>/bench-strata-ws/opencode/T08_THREADSAFE_LRU
+total 16
+drwxr-xr-x   5 <user>  staff   160 Dec  1 02:56 .
+drwxr-xr-x  10 <user>  staff   320 Dec  1 02:56 ..
+drwxr-xr-x  12 <user>  staff   384 Dec  1 02:56 .git
+-rw-r--r--   1 <user>  staff   273 Dec  1 02:56 lru.py
+-rw-r--r--   1 <user>  staff  1391 Dec  1 02:56 test_lru.py
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead test_lru.py 
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite lru.py
+Wrote file successfully: lru.py
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T08_THREADSAFE_LRU && python3 -m pytest test_lru.py -q 2>&1 || python3 test_lru.py
+/opt/homebrew/opt/python@3.15/bin/python3.15: No module named pytest
+PASS
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS
+
+

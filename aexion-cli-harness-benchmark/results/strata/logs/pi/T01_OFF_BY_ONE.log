@@ -1,0 +1,18 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Fixed in `search.py`:
+
+```python
+high = len(arr) - 1   # was: len(arr)
+```
+
+With `high = len(arr)`, the inclusive-bound loop `while low <= high` could evaluate `arr[mid]` at `mid == len(arr)`, raising `IndexError` instead of returning `-1` (e.g. target `10`). The empty-list case also now short-circuits cleanly (`low=0`, `high=-1`).
+
+Test run: `python3 test_search.py` → `PASS` (test_search.py unmodified).
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

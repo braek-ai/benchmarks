@@ -1,0 +1,1522 @@
+CMD exit=-9 timed_out=True
+--- STDOUT ---
+The directory has a placeholder stub — I'll replace it with the full app.
+I'll build the file in chunks (large payload). Starting with the document shell and core CSS:
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mls -la /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR
+total 8
+drwxr-xr-x   4 <user>  staff  128 Dec  1 03:20 .
+drwxr-xr-x  16 <user>  staff  512 Dec  1 03:20 ..
+drwxr-xr-x  12 <user>  staff  384 Dec  1 03:20 .git
+-rw-r--r--   1 <user>  staff  140 Dec  1 03:20 index.html
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead index.html 
+> build · qwen3.8-flash-next-iq3_s
+[0m✗ [0mWrite  failed
+[91m[1mError: [0mThe tool call was not executed because the output token limit (stop reason: length) was reached before you could complete the arguments. Break large payloads into smaller tool calls and reissue the call with complete arguments.
+
+Input excerpt (first 2048 of 20628 characters):
+{"path":"/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","content":"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Invoice &amp; Receipt Generator</title>\n<style>\n  /* ---------- Design tokens ---------- */\n  :root {\n    --bg: #eef1f6;\n    --panel: #ffffff;\n    --ink: #16202c;\n    --muted: #6b7787;\n    --line: #dfe4ec;\n    --accent: #1f5fbf;\n    --accent-soft: #eaf1fb;\n    --danger: #b3261e;\n    --radius: 10px;\n    --shadow: 0 1px 2px rgba(21, 34, 51, .06), 0 8px 24px rgba(21, 34, 51, .08);\n    --font: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n  }\n\n  * { box-sizing: border-box; }\n\n  html, body { height: 100%; }\n\n  body {\n    margin: 0;\n    background: var(--bg);\n    color: var(--ink);\n    font-family: var(--font);\n    font-size: 14px;\n    line-height: 1.45;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  /* ---------- App shell ---------- */\n  .app {\n    display: flex;\n    flex-direction: column;\n    min-height: 100%;\n  }\n\n  .topbar {\n    display: flex;\n    align-items: center;\n    gap: 16px;\n    padding: 12px 20px;\n    background: var(--panel);\n    border-bottom: 1px solid var(--line);\n    position: sticky;\n    top: 0;\n    z-index: 5;\n  }\n\n  .brand {\n    display: flex;\n    align-items: baseline;\n    gap: 10px;\n    margin-right: auto;\n  }\n\n  .brand h1 {\n    margin: 0;\n    font-size: 16px;\n    font-weight: 650;\n    letter-spacing: .01em;\n  }\n\n  .brand span { color: var(--muted); font-size: 12px; }\n\n  .status {\n    font-size: 12px;\n    color: var(--muted);\n    white-space: nowrap;\n  }\n\n  .status.saved { color: #1a7f4b; }\n\n  .btn {\n    font: inherit;\n    font-weight: 550;\n    padding: 8px 14px;\n    border-radius: 8px;\n    border: 1px solid var(--line);\n    background: #fff;\n    color: var(--ink);\n    cursor: pointer;\n  }\n\n  .btn:hover { backgro
+[truncated]
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite index.html
+Wrote file successfully: index.html
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcat >> '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html' <<'CHUNK_2_EOF'
+<style>
+/* ============================================================
+   Live preview sheet
+   ============================================================ */
+.preview-pane{
+  background:var(--pane);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:24px;
+  overflow:auto;
+  max-height:calc(100vh - 96px);
+  position:sticky;
+  top:76px;
+}
+.sheet{
+  width:210mm;
+  max-width:100%;
+  min-height:297mm;
+  margin:0 auto;
+  padding:16mm 15mm;
+  background:#fff;
+  border-radius:4px;
+  box-shadow:0 2px 4px rgba(21,34,51,.10),0 14px 40px rgba(21,34,51,.14);
+  color:#1b2430;
+  font-size:13px;
+}
+.inv-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:24px;
+  padding-bottom:14px;
+  border-bottom:2px solid #17212e;
+}
+.inv-brand strong{display:block;font-size:17px;letter-spacing:.01em}
+.inv-brand span{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:pre-wrap}
+.inv-title-wrap{text-align:right}
+.inv-title{margin:0;font-size:30px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.inv-no{margin-top:2px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.inv-meta{
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr;
+  gap:18px;
+  margin:20px 0 6px;
+}
+.inv-block .lbl{
+  display:block;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:4px;
+}
+.inv-block .val{font-size:13px}
+.inv-block .val strong{display:block}
+.inv-block .val span{display:block;color:var(--muted);font-size:12px}
+.inv-lines{width:100%;border-collapse:collapse;margin-top:18px}
+.inv-lines thead th{
+  background:#17212e;
+  color:#fff;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  text-align:left;
+  padding:8px 10px;
+}
+.inv-lines thead th.num{text-align:right}
+.inv-lines tbody td{padding:9px 10px;border-bottom:1px solid #e6eaf2;vertical-align:top}
+.inv-lines tbody td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv-lines tbody td.desc{white-space:pre-wrap}
+.inv-lines .empty{text-align:center;color:var(--muted);padding:18px 10px;font-style:italic}
+.totals{width:min(300px,60%);margin:14px 0 0 auto}
+.trow{
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  padding:7px 10px;
+  border-bottom:1px solid #edf0f5;
+}
+.trow .k{color:var(--muted)}
+.trow .v{font-variant-numeric:tabular-nums}
+.trow.grand{
+  margin-top:4px;
+  padding:10px;
+  border-top:2px solid #17212e;
+  border-bottom:none;
+  font-size:16px;
+  font-weight:700;
+}
+.trow.grand .k{color:inherit;text-transform:uppercase;font-size:11px;letter-spacing:.08em;align-self:center}
+.inv-notes{margin-top:26px}
+.inv-notes .lbl{
+  display:block;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:5px;
+}
+.inv-notes p{margin:0;white-space:pre-wrap;font-size:12px;color:var(--ink-soft)}
+.inv-foot{
+  margin-top:28px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width:1080px){
+  .workspace{grid-template-columns:1fr;padding:16px}
+  .preview-pane{position:static;max-height:none;padding:16px}
+  .sheet{width:100%;min-height:0;padding:10mm 9mm}
+}
+@media (max-width:520px){
+  .grid,.split{grid-template-columns:1fr}
+  .items .col-price{width:84px}
+  .items .col-qty{width:54px}
+}
+
+/* ============================================================
+   Print / Save as PDF
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff;font-size:12px}
+  .no-print{display:none !important}
+  .topbar{display:none !important}
+  .workspace{display:block;max-width:none;margin:0;padding:0}
+  .card,.card + .card{border:none;box-shadow:none;margin:0;padding:0}
+  .preview-pane{
+    display:block;
+    position:static;
+    max-height:none;
+    overflow:visible;
+    padding:0;
+    border:none;
+    box-shadow:none;
+    background:#fff;
+  }
+  .sheet{
+    width:auto;
+    max-width:none;
+    min-height:0;
+    margin:0;
+    padding:0;
+    border-radius:0;
+    box-shadow:none;
+    font-size:11.5px;
+  }
+  .inv-lines thead th,
+  .trow,
+  .inv-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .inv-lines tr,.inv-meta,.totals{break-inside:avoid}
+  .inv-lines thead{display:table-header-group}
+  .inv-notes{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1>Invoice &amp; Receipt Generator</h1>
+      <small>Offline &middot; autosaved locally</small>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite">Loading&hellip;</p>
+    <button class="btn ghost" id="btn-reset" type="button">New invoice</button>
+    <button class="btn primary" id="btn-print" type="button">Print / Save as PDF</button>
+  </header>
+
+  <main class="workspace">
+    <!-- ============ Editor column ============ -->
+    <form id="editor" class="editor" autocomplete="off" onsubmit="return false">
+
+      <section class="card">
+        <div class="card-head"><h2>Invoice details</h2></div>
+        <div class="card-body">
+          <div class="grid">
+            <div class="field">
+              <label for="f-invoice">Invoice number</label>
+              <input id="f-invoice" name="invoiceNumber" type="text" placeholder="INV-2026-001">
+            </div>
+            <div class="field">
+              <label for="f-currency">Currency</label>
+              <select id="f-currency" name="currency">
+                <option value="USD">USD &mdash; US Dollar</option>
+                <option value="EUR">EUR &mdash; Euro</option>
+                <option value="GBP">GBP &mdash; British Pound</option>
+                <option value="CAD">CAD &mdash; Canadian Dollar</option>
+                <option value="AUD">AUD &mdash; Australian Dollar</option>
+                <option value="INR">INR &mdash; Indian Rupee</option>
+                <option value="AED">AED &mdash; UAE Dirham</option>
+                <option value="SGD">SGD &mdash; Singapore Dollar</option>
+                <option value="JPY">JPY &mdash; Japanese Yen</option>
+                <option value="BRL">BRL &mdash; Brazilian Real</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-issue">Issue date</label>
+              <input id="f-issue" name="issueDate" type="date">
+            </div>
+            <div class="field">
+              <label for="f-due">Due date</label>
+              <input id="f-due" name="dueDate" type="date">
+            </div>
+            <div class="field">
+              <label for="f-tax">Tax rate (%)</label>
+              <input id="f-tax" name="taxRate" type="number" min="0" max="100" step="0.01">
+            </div>
+          </div>
+        </div>
+      </section>
+CHUNK_2_EOF
+echo appended
+appended
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcat >> '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html' <<'CHUNK_3_EOF'
+
+      <section class="card">
+        <div class="card-head"><h2>From / Bill to</h2></div>
+        <div class="card-body">
+          <div class="split">
+            <div>
+              <p class="subhead">From</p>
+              <div class="field">
+                <label for="f-from-name">Business name</label>
+                <input id="f-from-name" name="fromName" type="text" placeholder="Acme Studio LLC">
+              </div>
+              <div class="field">
+                <label for="f-from-email">Email / billing address</label>
+                <input id="f-from-email" name="fromEmail" type="text" placeholder="billing@acme.studio">
+              </div>
+            </div>
+            <div>
+              <p class="subhead">Bill to</p>
+              <div class="field">
+                <label for="f-client-name">Client name</label>
+                <input id="f-client-name" name="clientName" type="text" placeholder="Jordan Reyes">
+              </div>
+              <div class="field">
+                <label for="f-client-email">Client email</label>
+                <input id="f-client-email" name="clientEmail" type="email" placeholder="jordan@client.com">
+              </div>
+              <div class="field">
+                <label for="f-client-address">Client address <span style="text-transform:none;font-weight:500">(optional)</span></label>
+                <input id="f-client-address" name="clientAddress" type="text" placeholder="500 Market St, Springfield">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Line items</h2>
+          <button class="btn small no-print" id="btn-add" type="button">+ Add line item</button>
+        </div>
+        <div class="card-body">
+          <table class="items">
+            <thead>
+              <tr>
+                <th scope="col">Description</th>
+                <th scope="col" class="num">Qty</th>
+                <th scope="col" class="num">Unit price</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col" class="no-print"><span class="visually-hidden">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+            <tfoot>
+              <tr>
+                <td class="lbl" colspan="3">Subtotal</td>
+                <td class="val" id="editor-subtotal">&mdash;</td>
+                <td class="no-print"></td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="hint">Press <kbd>Enter</kbd> in a row to add the next one. Data is saved automatically in this browser.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Notes</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label for="f-notes">Notes / payment terms</label>
+            <textarea id="f-notes" name="notes" rows="3" placeholder="Payment due within 14 days by bank transfer."></textarea>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <!-- ============ Preview column ============ -->
+    <section class="preview-pane" id="preview-pane">
+      <article class="sheet" id="sheet" aria-live="polite"></article>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'invoice-generator:v1';
+  var meta = {};   // invoice meta fields
+  var items = [];  // line items
+  var saveTimer = null;
+  var storageOk = true;
+
+  function $(sel) { return document.querySelector(sel); }
+  function uid() {
+    return 'li-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+  function pad(n) { return String(n).length < 2 ? '0' + n : String(n); }
+  function toISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function shift(days) {
+    var d = new Date();
+    d.setDate(d.getDate() + days);
+    return toISO(d);
+  }
+  function toNum(v) {
+    var n = parseFloat(v);
+    return isFinite(n) ? n : 0;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- Currency + date formatting ---------- */
+  function money(value) {
+    var code = (meta.currency || 'USD').toUpperCase();
+    var amount = isFinite(value) ? value : 0;
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(amount);
+    } catch (err) {
+      return amount.toFixed(2) + ' ' + code;
+    }
+  }
+  function fmtDate(value) {
+    if (!value) return '\u2014';
+    var parts = String(value).split('-');
+    if (parts.length !== 3) return value;
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d.getTime())) return value;
+    try {
+      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch (err) {
+      return value;
+    }
+  }
+
+  /* ---------- Defaults ---------- */
+  function defaultMeta() {
+    var year = new Date().getFullYear();
+    return {
+      invoiceNumber: 'INV-' + year + '-001',
+      currency: 'USD',
+      issueDate: toISO(new Date()),
+      dueDate: shift(14),
+      taxRate: '10',
+      fromName: '',
+      fromEmail: '',
+      clientName: '',
+      clientEmail: '',
+      clientAddress: '',
+      notes: ''
+    };
+  }
+  function blankItem() {
+    return { id: uid(), description: '', qty: '1', price: '0' };
+  }
+CHUNK_3_EOF
+echo appended
+appended
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcat >> '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html' <<'CHUNK_4_EOF'
+
+  /* ---------- Persistence (localStorage autosave) ---------- */
+  function loadState() {
+    var raw = null;
+    try {
+      raw = window.localStorage.getItem(STORAGE_KEY);
+    } catch (err) {
+      storageOk = false;
+      return false;
+    }
+    if (!raw) return false;
+    try {
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return false;
+      var next = defaultMeta();
+      if (data.meta && typeof data.meta === 'object') {
+        Object.keys(next).forEach(function (key) {
+          if (data.meta[key] !== undefined && data.meta[key] !== null) {
+            next[key] = String(data.meta[key]);
+          }
+        });
+      }
+      meta = next;
+      if (Array.isArray(data.items)) {
+        items = data.items.map(function (it) {
+          it = it || {};
+          return {
+            id: uid(),
+            description: it.description != null ? String(it.description) : '',
+            qty: it.qty != null ? String(it.qty) : '1',
+            price: it.price != null ? String(it.price) : '0'
+          };
+        });
+      }
+      return true;
+    } catch (err) {
+      meta = defaultMeta();
+      items = [];
+      return false;
+    }
+  }
+
+  function saveState() {
+    if (!storageOk) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ meta: meta, items: items }));
+      var time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      setStatus('Saved to this browser at ' + time, 'ok');
+    } catch (err) {
+      storageOk = false;
+      setStatus('Autosave unavailable (browser storage blocked)', 'warn');
+    }
+  }
+
+  function scheduleSave() {
+    if (!storageOk) return;
+    setStatus('Saving\u2026');
+    if (saveTimer) window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(function () {
+      saveTimer = null;
+      saveState();
+    }, 350);
+  }
+
+  function flushSave() {
+    if (saveTimer) {
+      window.clearTimeout(saveTimer);
+      saveTimer = null;
+      saveState();
+    }
+  }
+
+  function setStatus(text, kind) {
+    var el = $('#status');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  /* ---------- Meta field binding ---------- */
+  var META_FIELDS = [
+    ['invoiceNumber', '#f-invoice'],
+    ['currency', '#f-currency'],
+    ['issueDate', '#f-issue'],
+    ['dueDate', '#f-due'],
+    ['taxRate', '#f-tax'],
+    ['fromName', '#f-from-name'],
+    ['fromEmail', '#f-from-email'],
+    ['clientName', '#f-client-name'],
+    ['clientEmail', '#f-client-email'],
+    ['clientAddress', '#f-client-address'],
+    ['notes', '#f-notes']
+  ];
+
+  function renderMetaInputs() {
+    META_FIELDS.forEach(function (pair) {
+      var el = $(pair[1]);
+      if (el) el.value = meta[pair[0]] == null ? '' : meta[pair[0]];
+    });
+  }
+
+  function bindMeta() {
+    META_FIELDS.forEach(function (pair) {
+      var el = $(pair[1]);
+      if (!el) return;
+      var handler = function () {
+        meta[pair[0]] = el.value;
+        update();
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+  }
+
+  /* ---------- Line item rows ---------- */
+  function findItem(id) {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) return items[i];
+    }
+    return null;
+  }
+
+  function itemRowHTML(it) {
+    return '<tr data-id="' + it.id + '">' +
+      '<td><input type="text" data-field="description" placeholder="Design work, consulting, hosting\u2026" value="' + esc(it.description) + '" aria-label="Item description"></td>' +
+      '<td class="col-qty"><input type="number" data-field="qty" min="0" step="1" value="' + esc(it.qty) + '" aria-label="Quantity"></td>' +
+      '<td class="col-price"><input type="number" data-field="price" min="0" step="0.01" value="' + esc(it.price) + '" aria-label="Unit price"></td>' +
+      '<td class="col-amt"><span class="row-amt"></span></td>' +
+      '<td class="col-rm no-print"><button type="button" class="rm" title="Remove line item" aria-label="Remove line item">&times;</button></td>' +
+      '</tr>';
+  }
+
+  function renderItems() {
+    var body = $('#items-body');
+    body.innerHTML = items.map(itemRowHTML).join('');
+  }
+
+  function updateAmounts() {
+    var rows = $('#items-body').querySelectorAll('tr');
+    for (var i = 0; i < rows.length; i++) {
+      var it = findItem(rows[i].getAttribute('data-id'));
+      var cell = rows[i].querySelector('.row-amt');
+      if (it && cell) cell.textContent = money(toNum(it.qty) * toNum(it.price));
+    }
+  }
+
+  function addItem(focus) {
+    items.push(blankItem());
+    renderItems();
+    if (focus) {
+      var rows = $('#items-body').querySelectorAll('tr');
+      var last = rows[rows.length - 1];
+      if (last) last.querySelector('input[data-field="description"]').focus();
+    }
+    update();
+  }
+
+  function removeItem(id) {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) { items.splice(i, 1); break; }
+    }
+    if (!items.length) items.push(blankItem());
+    renderItems();
+    update();
+  }
+
+  function bindItemEvents() {
+    var body = $('#items-body');
+    body.addEventListener('input', function (ev) {
+      var row = ev.target.closest ? ev.target.closest('tr') : null;
+      if (!row) return;
+      var it = findItem(row.getAttribute('data-id'));
+      var field = ev.target.getAttribute('data-field');
+      if (!it || !field) return;
+      it[field] = ev.target.value;
+      update();
+    });
+    body.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.rm') : null;
+      if (!btn) return;
+      var row = btn.closest('tr');
+      if (row) removeItem(row.getAttribute('data-id'));
+    });
+    body.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      addItem(true);
+    });
+  }
+CHUNK_4_EOF
+echo appended
+appended
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcat >> '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html' <<'CHUNK_5_EOF'
+
+  /* ---------- Totals ---------- */
+  function computeTotals() {
+    var subtotal = 0;
+    items.forEach(function (it) {
+      subtotal += toNum(it.qty) * toNum(it.price);
+    });
+    var rate = Math.max(0, toNum(meta.taxRate));
+    var tax = subtotal * rate / 100;
+    return {
+      subtotal: subtotal,
+      rate: rate,
+      tax: tax,
+      total: subtotal + tax
+    };
+  }
+
+  function fmtQty(n) {
+    var r = Math.round(n * 100) / 100;
+    return String(r);
+  }
+
+  /* ---------- Live preview ---------- */
+  function previewRows() {
+    return items.filter(function (it) {
+      return String(it.description).trim() !== '' || toNum(it.qty) !== 0 || toNum(it.price) !== 0;
+    });
+  }
+
+  function renderPreview(totals) {
+    var rows = previewRows();
+    var body;
+    if (!rows.length) {
+      body = '<tr><td class="empty" colspan="4">Add line items to see them here</td></tr>';
+    } else {
+      body = rows.map(function (it) {
+        return '<tr>' +
+          '<td class="desc">' + (String(it.description).trim() ? esc(it.description) : '<span style="color:#95a0b0">\u2014</span>') + '</td>' +
+          '<td class="num">' + esc(fmtQty(toNum(it.qty))) + '</td>' +
+          '<td class="num">' + esc(money(toNum(it.price))) + '</td>' +
+          '<td class="num">' + esc(money(toNum(it.qty) * toNum(it.price))) + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    var fromLines = [];
+    if (meta.fromName) fromLines.push('<strong>' + esc(meta.fromName) + '</strong>');
+    if (meta.fromEmail) fromLines.push('<span>' + esc(meta.fromEmail) + '</span>');
+    if (!fromLines.length) fromLines.push('<strong style="color:#95a0b0">Your business name</strong>');
+
+    var billTo = ['<strong>' + (meta.clientName ? esc(meta.clientName) : '<span style="color:#95a0b0">Client name</span>') + '</strong>'];
+    if (meta.clientEmail) billTo.push('<span>' + esc(meta.clientEmail) + '</span>');
+    if (meta.clientAddress) billTo.push('<span>' + esc(meta.clientAddress) + '</span>');
+
+    var html =
+      '<header class="inv-head">' +
+        '<div class="inv-brand">' + fromLines.join('') + '</div>' +
+        '<div class="inv-title-wrap">' +
+          '<h1 class="inv-title">Invoice</h1>' +
+          '<div class="inv-no">' + (meta.invoiceNumber ? '#' + esc(meta.invoiceNumber) : 'No number') + '</div>' +
+        '</div>' +
+      '</header>' +
+      '<section class="inv-meta">' +
+        '<div class="inv-block"><span class="lbl">Billed to</span><div class="val">' + billTo.join('') + '</div></div>' +
+        '<div class="inv-block"><span class="lbl">Issue date</span><div class="val">' + esc(fmtDate(meta.issueDate)) + '</div></div>' +
+        '<div class="inv-block"><span class="lbl">Due date</span><div class="val">' + esc(fmtDate(meta.dueDate)) + '</div></div>' +
+      '</section>' +
+      '<table class="inv-lines">' +
+        '<thead><tr>' +
+          '<th scope="col">Description</th>' +
+          '<th scope="col" class="num">Qty</th>' +
+          '<th scope="col" class="num">Unit price</th>' +
+          '<th scope="col" class="num">Amount</th>' +
+        '</tr></thead>' +
+        '<tbody>' + body + '</tbody>' +
+      '</table>' +
+      '<div class="totals">' +
+        '<div class="trow"><span class="k">Subtotal</span><span class="v">' + esc(money(totals.subtotal)) + '</span></div>' +
+        '<div class="trow"><span class="k">Tax (' + esc(fmtQty(totals.rate)) + '%)</span><span class="v">' + esc(money(totals.tax)) + '</span></div>' +
+        '<div class="trow grand"><span class="k">Total due</span><span class="v">' + esc(money(totals.total)) + '</span></div>' +
+      '</div>' +
+      (meta.notes && meta.notes.trim()
+        ? '<section class="inv-notes"><span class="lbl">Notes</span><p>' + esc(meta.notes) + '</p></section>'
+        : '') +
+      '<footer class="inv-foot">' +
+        '<span>Thank you for your business.</span>' +
+        '<span>' + (meta.invoiceNumber ? 'Invoice ' + esc(meta.invoiceNumber) : '') + '</span>' +
+      '</footer>';
+
+    $('#sheet').innerHTML = html;
+  }
+
+  /* ---------- Master update ---------- */
+  function update() {
+    var totals = computeTotals();
+    updateAmounts();
+    $('#editor-subtotal').textContent = money(totals.subtotal);
+    renderPreview(totals);
+    scheduleSave();
+  }
+
+  /* ---------- Actions ---------- */
+  function resetAll() {
+    var ok = window.confirm('Start a new invoice? This clears the saved draft in this browser.');
+    if (!ok) return;
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) { /* ignore */ }
+    meta = defaultMeta();
+    items = [blankItem()];
+    renderMetaInputs();
+    renderItems();
+    update();
+    setStatus('New invoice started', 'ok');
+    window.scrollTo(0, 0);
+  }
+
+  function wireActions() {
+    $('#btn-add').addEventListener('click', function () { addItem(true); });
+    $('#btn-reset').addEventListener('click', resetAll);
+    $('#btn-print').addEventListener('click', function () {
+      flushSave();
+      update();
+      window.print();
+    });
+    window.addEventListener('beforeunload', flushSave);
+    window.addEventListener('pagehide', flushSave);
+  }
+
+  /* ---------- Boot ---------- */
+  var restored = loadState();
+  if (!items.length) items.push(blankItem());
+  renderMetaInputs();
+  bindMeta();
+  bindItemEvents();
+  renderItems();
+  wireActions();
+
+  var totals = computeTotals();
+  updateAmounts();
+  $('#editor-subtotal').textContent = money(totals.subtotal);
+  renderPreview(totals);
+
+  if (!storageOk) {
+    setStatus('Autosave unavailable (browser storage blocked)', 'warn');
+  } else {
+    setStatus(restored ? 'Loaded your saved draft' : 'New invoice \u2014 edits save automatically', 'ok');
+  }
+})();
+</script>
+</body>
+</html>
+CHUNK_5_EOF
+echo appended; wc -l '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html'
+appended
+     923 /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit index.html
+Index: index.html
+===================================================================
+--- index.html
++++ index.html
+@@ -111,8 +111,27 @@
+   color:var(--muted);
+ }
+ .card-body{padding:16px}
+ .hint{margin:10px 0 0;font-size:12px;color:var(--muted)}
++kbd{
++  font-family:var(--font);
++  font-size:11px;
++  padding:1px 5px;
++  border:1px solid var(--line);
++  border-bottom-width:2px;
++  border-radius:4px;
++  background:#f4f6fa;
++}
++.visually-hidden{
++  position:absolute;
++  width:1px;height:1px;
++  margin:-1px;padding:0;
++  overflow:hidden;
++  clip:rect(0 0 0 0);
++  clip-path:inset(50%);
++  white-space:nowrap;
++  border:0;
++}
+ 
+ /* ============================================================
+    Form controls
+    ============================================================ */
+
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR' && grep -c "<style>" index.html && grep -c "</style>" index.html && grep -c "<script>" index.html && grep -c "</script>" index.html && grep -n "CHUNK_" index.html | head && node -v 2>/dev/null; npx --version 2>/dev/null; ls ~/.cache/puppeteer 2>/dev/null; ls /Applications | grep -i -E "chrome|safari" 
+2
+2
+1
+1
+v26.8.1
+11.19.0
+Chrome Remote Desktop Host Uninstaller.app
+Google Chrome.app
+Safari.app
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR' && node -e "
+const fs=require('fs');
+const html=fs.readFileSync('index.html','utf8');
+const m=html.match(/<script>([\s\S]*?)<\/script>/);
+fs.writeFileSync('/private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/app.js', m[1]);
+" && node --check /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/app.js && echo "JS SYNTAX OK"
+JS SYNTAX OK
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd '/private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode' && node -e '
+const fs=require("fs");
+const p="/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html";
+const html=fs.readFileSync(p,"utf8");
+const test=`
+<script>
+(function(){
+  function fire(el,val){ el.value=val; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
+  function txt(sel){ var e=document.querySelector(sel); return e?e.textContent.trim():"(missing "+sel+")"; }
+  function log(lines){ var d=document.createElement("pre"); d.id="test-output"; d.textContent=lines.join("\\n"); document.body.appendChild(d); document.title="TESTDONE"; }
+  var out=[];
+  out.push("invoice#="+txt("#f-invoice"));
+  out.push("issue="+txt("#f-issue")+" due="+txt("#f-due")+" tax="+txt("#f-tax"));
+  out.push("status="+txt("#status"));
+  out.push("empty-preview="+/Add line items/.test(document.querySelector("#sheet").innerHTML));
+  fire(document.querySelector("#f-client-name"),"Ada Lovelace");
+  fire(document.querySelector("#f-client-email"),"ada@example.com");
+  fire(document.querySelector("#f-from-name"),"Analytical Engines Ltd");
+  fire(document.querySelector("#f-invoice"),"INV-2026-042");
+  fire(document.querySelector("#f-tax"),"7.5");
+  fire(document.querySelector("#f-notes"),"Net 14. Bank transfer only.");
+  var rows=document.querySelectorAll("#items-body tr");
+  out.push("rows-initial="+rows.length);
+  function setRow(i,desc,qty,price){
+    var r=document.querySelectorAll("#items-body tr")[i];
+    fire(r.querySelector("[data-field=description]"),desc);
+    fire(r.querySelector("[data-field=qty]"),String(qty));
+    fire(r.querySelector("[data-field=price]"),String(price));
+  }
+  setRow(0,"Brand identity design",3,1200);
+  document.querySelector("#btn-add").click();
+  setRow(1,"Monthly hosting",12,49.5);
+  document.querySelector("#btn-add").click();
+  setRow(2,"to be removed",1,10);
+  var rows2=document.querySelectorAll("#items-body tr");
+  out.push("rows-after-add="+rows2.length);
+  rows2[2].querySelector(".rm").click();
+  out.push("rows-after-remove="+document.querySelectorAll("#items-body tr").length);
+  out.push("editor-subtotal="+txt("#editor-subtotal"));
+  var sheet=document.querySelector("#sheet").innerHTML;
+  var m=sheet.match(/Subtotal<\\/span><span class="v">([^<]*)/);
+  var t=sheet.match(/Tax \(([^)]*)\)<\\/span><span class="v">([^<]*)/);
+  var g=sheet.match(/Total due<\\/span><span class="v">([^<]*)/);
+  out.push("preview-subtotal="+(m?m[1]:"?")+" tax-rate="+(t?t[1]:"?")+" tax="+(t?t[2]:"?")+" grand="+(g?g[1]:"?"));
+  out.push("preview-has-client="+/Ada Lovelace/.test(sheet)+" preview-has-notes="+/Net 14/.test(sheet));
+  out.push("preview-escapes="+/&lt;script&gt;/.test(function(){ fire(document.querySelector("#f-client-name"),"<script>alert(1)<\/script>"); return document.querySelector("#sheet").innerHTML; }()));
+  fire(document.querySelector("#f-client-name"),"Ada Lovelace");
+  setTimeout(function(){
+    var saved=localStorage.getItem("invoice-generator:v1");
+    out.push("localStorage-bytes="+(saved?saved.length:0));
+    var parsed=saved?JSON.parse(saved):null;
+    out.push("saved-items="+(parsed?parsed.items.length:0)+" saved-client="+(parsed?parsed.meta.clientName:"?"));
+    var reloadable=false; try{ localStorage.setItem("probe","1"); reloadable=localStorage.getItem("probe")==="1"; localStorage.removeItem("probe"); }catch(e){}
+    out.push("storage-ok="+reloadable);
+    out.push("grand-recheck="+(function(){ var s=document.querySelector("#sheet").innerHTML.match(/Total due<\\/span><span class="v">([^<]*)/); return s?s[1]:"?"; })());
+    log(out);
+  },1200);
+})();
+<\/script>
+`;
+fs.writeFileSync("test.html", html.replace("</body>", test+"</body>"));
+console.log("wrote test.html");
+'
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --virtual-time-budget=6000 --allow-file-access-from-files --dump-dom "file:///private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/test.html" 2>/dev/null | node -e '
+let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=s.match(/<pre id="test-output">([\s\S]*?)<\/pre>/);console.log(m?m[1].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"):"NO TEST OUTPUT FOUND");});'
+wrote test.html
+NO TEST OUTPUT FOUND
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd '/private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --virtual-time-budget=4000 --dump-dom "file:///Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html" 2>&1 | grep -o -E 'id="status"[^<]*<|Total due|Add line items|id="sheet">.{0,120}' | head -20
+id="status" role="status" aria-live="polite">New invoice — edits save automatically<
+Total due
+Add line items
+Total due
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/harness.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/harness.js
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/inject.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/inject.js
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node inject.js && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --virtual-time-budget=8000 --dump-dom "file:///private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/test.html" 2>/dev/null > dom.html; node -e '
+const fs=require("fs");const s=fs.readFileSync("dom.html","utf8");
+const m=s.match(/<pre id="test-output">([\s\S]*?)<\/pre>/);
+if(!m){console.log("NO TEST OUTPUT"); } else {
+console.log(m[1].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/&quot;/g,\'"\'));
+}'
+/bin/bash: -c: line 4: unexpected EOF while looking for matching `"'
+/bin/bash: -c: line 6: syntax error: unexpected end of file
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/extract.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/extract.js
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node inject.js && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --virtual-time-budget=8000 --dump-dom "file://$PWD/test.html" 2>/dev/null > dom.html; node extract.js
+test.html written
+invoice#=
+issue= due= tax= ccy=USD — US Dollar
+                EUR — Euro
+                GBP — British Pound
+                CAD — Canadian Dollar
+                AUD — Australian Dollar
+                INR — Indian Rupee
+                AED — UAE Dirham
+                SGD — Singapore Dollar
+                JPY — Japanese Yen
+                BRL — Brazilian Real
+status=New invoice — edits save automatically
+empty-state=false
+rows-initial=1
+rows-after-add=3
+rows-after-remove=2
+editor-subtotal=$4,194.00
+row-amt-1=$3,600.00
+pv-subtotal=$4,194.00
+pv-tax=7.5% | $314.55
+pv-grand=$4,508.55
+pv-client=true pv-email=true pv-notes=true pv-qty=true
+pv-date=—
+escaped=true xss-fired=false
+rows-after-remove-all=1
+saved-bytes=297
+saved-items=1 saved-invoice=INV-2026-042 saved-tax=7.5
+status-after-save=Saved to this browser at 03:27 AM
+grand-recheck=$3,870.00
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && grep -o -E 'id="f-(invoice|issue|due|tax)"[^>]*' dom.html | head -5; grep -o -E 'Issue date</span><div class="val">[^<]*' dom.html | head -3; grep -o -E 'id="sheet">.{0,200}' dom.html | head -1
+id="f-invoice" name="invoiceNumber" type="text" placeholder="INV-2026-001"
+id="f-issue" name="issueDate" type="date"
+id="f-due" name="dueDate" type="date"
+id="f-tax" name="taxRate" type="number" min="0" max="100" step="0.01"
+Issue date</span><div class="val">—
+Issue date</span><div class="val">' + esc(fmtDate(meta.issueDate)) + '
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/probe.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/probe.js
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const p=fs.readFileSync("probe.js","utf8");
+fs.writeFileSync("probe.html", html.replace("</body>","<scr"+"ipt>"+p+"</scr"+"ipt>\n</body>"));
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --virtual-time-budget=3000 --dump-dom "file://$PWD/probe.html" 2>/dev/null > probe-dom.html; node -e '
+const fs=require("fs");const s=fs.readFileSync("probe-dom.html","utf8");
+const m=s.match(/<pre id="probe-output">([\s\S]*?)<\/pre>/);
+console.log(m?m[1].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"):"NO PROBE OUTPUT");'
+invoice=""
+issue=""
+due=""
+tax=""
+currency=""
+today=2026-12-01
+sheet-start=<header class="inv-head"><div class="inv-brand"><strong style="color:#95a0b0">Your business name</strong></div><div class="inv-title-wrap"><h1 class="inv-title"
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd '/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR' && grep -n -A6 "function loadState" index.html | head -20; grep -n -A8 "function previewRows" index.html
+606:  function loadState() {
+607-    var raw = null;
+608-    try {
+609-      raw = window.localStorage.getItem(STORAGE_KEY);
+610-    } catch (err) {
+611-      storageOk = false;
+612-      return false;
+816:  function previewRows() {
+817-    return items.filter(function (it) {
+818-      return String(it.description).trim() !== '' || toNum(it.qty) !== 0 || toNum(it.price) !== 0;
+819-    });
+820-  }
+821-
+822-  function renderPreview(totals) {
+823-    var rows = previewRows();
+824-    var body;
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit index.html
+Index: index.html
+===================================================================
+--- index.html
++++ index.html
+@@ -604,8 +604,10 @@
+ 
+   /* ---------- Persistence (localStorage autosave) ---------- */
+   function loadState() {
+     var raw = null;
++    meta = defaultMeta();
++    items = [];
+     try {
+       raw = window.localStorage.getItem(STORAGE_KEY);
+     } catch (err) {
+       storageOk = false;
+
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit index.html
+Index: index.html
+===================================================================
+--- index.html
++++ index.html
+@@ -816,9 +816,10 @@
+ 
+   /* ---------- Live preview ---------- */
+   function previewRows() {
+     return items.filter(function (it) {
+-      return String(it.description).trim() !== '' || toNum(it.qty) !== 0 || toNum(it.price) !== 0;
++      // Hide rows the user has not touched yet (no text and no price).
++      return String(it.description).trim() !== '' || String(it.price).trim() !== '';
+     });
+   }
+ 
+   function renderPreview(totals) {
+
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/harness.js
+Wrote file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/harness.js
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node inject.js && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --virtual-time-budget=12000 --dump-dom "file://$PWD/test.html" 2>/dev/null > dom.html; node extract.js
+test.html written
+boot invoice=INV-2026-001 issue=2026-12-01 due=2026-12-15 tax=10 ccy=USD
+boot status=New invoice — edits save automatically
+boot empty-state=false
+boot rows=1
+rows-after-add=3
+rows-after-remove=2
+editor-subtotal=€4,194.00
+row-amt-1=€3,600.00
+pv-subtotal=€4,194.00
+pv-tax-line=7.5% €314.55
+pv-grand=€4,508.55
+pv-client=true pv-email=true pv-address=true pv-notes=true
+pv-issue=December 1, 2026 pv-due=December 15, 2026
+pv-currency-symbol=true pv-qty12=true
+escaped=true xss-fired=false
+rows-kept-after-remove-all=1 clicks=20
+grand-with-no-items=€0.00
+empty-state-again=false
+saved-bytes=423
+saved-invoice=INV-2026-042 saved-tax=10 saved-items=1
+status-after-save=Saved to this browser at 03:29 AM
+final-grand=€660.00
+reload error: Cannot read properties of null (reading 'querySelector')
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit index.html
+Index: index.html
+===================================================================
+--- index.html
++++ index.html
+@@ -816,10 +816,12 @@
+ 
+   /* ---------- Live preview ---------- */
+   function previewRows() {
+     return items.filter(function (it) {
+-      // Hide rows the user has not touched yet (no text and no price).
+-      return String(it.description).trim() !== '' || String(it.price).trim() !== '';
++      // Hide rows the user has not touched yet (no text, no real price).
++      if (String(it.description).trim() !== '') return true;
++      var price = String(it.price).trim();
++      return price !== '' && toNum(it.price) !== 0;
+     });
+   }
+ 
+   function renderPreview(totals) {
+
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && rm -rf profile && node inject.js && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$PWD/profile" --virtual-time-budget=12000 --dump-dom "file://$PWD/test.html" 2>/dev/null > dom.html; node extract.js | head -12
+test.html written
+boot invoice=INV-2026-001 issue=2026-12-01 due=2026-12-15 tax=10 ccy=USD
+boot status=New invoice — edits save automatically
+boot empty-state=true
+boot rows=1
+rows-after-add=3
+rows-after-remove=2
+editor-subtotal=€4,194.00
+row-amt-1=€3,600.00
+pv-subtotal=€4,194.00
+pv-tax-line=7.5% €314.55
+pv-grand=€4,508.55
+pv-client=true pv-email=true pv-address=true pv-notes=true
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const p=fs.readFileSync("probe.js","utf8");
+fs.writeFileSync("probe.html", html.replace("</body>","<scr"+"ipt>"+p+"</scr"+"ipt>\n</body>"));
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$PWD/profile" --virtual-time-budget=4000 --dump-dom "file://$PWD/probe.html" 2>/dev/null > probe-dom.html; node -e '
+const fs=require("fs");const s=fs.readFileSync("probe-dom.html","utf8");
+const m=s.match(/<pre id="probe-output">([\s\S]*?)<\/pre>/);
+console.log(m?m[1].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"):"NO PROBE OUTPUT");'
+invoice="INV-2026-042"
+issue="2026-12-01"
+due="2026-12-15"
+tax="10"
+currency="EUR"
+today=2026-12-01
+sheet-start=<header class="inv-head"><div class="inv-brand"><strong>Analytical Engines Ltd</strong><span>billing@engines.io</span></div><div class="inv-title-wrap"><h1 clas
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && rm -rf profile && node inject.js && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --window-size=1440,1000 --hide-scrollbars --virtual-time-budget=2500 --screenshot=shot-top.png "file:///Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html" 2>/dev/null; "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --window-size=1440,1000 --hide-scrollbars --virtual-time-budget=9000 --screenshot=shot-demo.png "file://$PWD/test.html" 2>/dev/null; ls -la shot-*.png
+test.html written
+-rw-r--r--@ 1 <user>  staff  117390 Dec  1 03:30 shot-demo.png
+-rw-r--r--@ 1 <user>  staff  121029 Dec  1 03:30 shot-top.png
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/demo.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/demo.js
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/demo.js
+Index: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/demo.js
+===================================================================
+--- /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/demo.js
++++ /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/demo.js
+@@ -6,9 +6,9 @@
+   }
+   function setRow(i, desc, qty, price) {
+     var r = document.querySelectorAll('#items-body tr')[i];
+     fire(r.querySelector('[data-field=description]'), desc);
+-    fire(r.querySelector('[data-field=qty)'.replace(')', '') + ']'), String(qty));
++    fire(r.querySelector('[data-field=qty]'), String(qty));
+     fire(r.querySelector('[data-field=price]'), String(price));
+   }
+   fire(document.querySelector('#f-invoice'), 'INV-2026-042');
+   fire(document.querySelector('#f-currency'), 'EUR');
+
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const p=fs.readFileSync("demo.js","utf8");
+fs.writeFileSync("demo.html", html.replace("</body>","<scr"+"ipt>"+p+"</scr"+"ipt>\n</body>"));
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --window-size=1500,1150 --hide-scrollbars --virtual-time-budget=6000 --screenshot=shot-demo.png "file://$PWD/demo.html" 2>/dev/null; "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --virtual-time-budget=6000 --no-pdf-header-footer --print-to-pdf=demo.pdf "file://$PWD/demo.html" 2>/dev/null; ls -la shot-demo.png demo.pdf
+-rw-r--r--@ 1 <user>  staff  315280 Dec  1 03:30 demo.pdf
+-rw-r--r--@ 1 <user>  staff  181700 Dec  1 03:30 shot-demo.png
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/shot-demo.png 
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("zlib"),b=require("fs").readFileSync("demo.pdf");
+const s=b.toString("latin1");
+console.log("pages:", (s.match(/\/Type\s*\/Page[^s]/g)||[]).length);
+console.log("mediabox:", (s.match(/MediaBox\s*\[[^\]]*\]/)||[])[0]);
+let texts=[];
+const re=/stream\r?\n/g; let i=0,m;
+while((m=re.exec(s))){
+  const start=m.index+m[0].length;
+  const end=s.indexOf("endstream",start);
+  if(end<0)break;
+  try{ const out=zlib.inflateSync(b.subarray(start,end)).toString("latin1"); if(/[A-Za-z]{4}/.test(out)) texts.push(out); }catch(e){}
+  i++; if(i>40)break;
+}
+const joined=texts.join("\n");
+["Ada Lovelace","Analytical Engines","Total due","€7,570","Subtotal","Invoice"].forEach(k=>console.log(k+" in PDF text:", joined.includes(k)));
+console.log("sample:", (joined.match(/\((?:Ada|Total|Invoice|Subtotal|Tax|Hosting)[^)]{0,40}\)/g)||[]).slice(0,12).join(" | "));
+'
+pages: 2
+mediabox: MediaBox [0 0 594.95996 841.91998]
+Ada Lovelace in PDF text: false
+Analytical Engines in PDF text: false
+Total due in PDF text: false
+€7,570 in PDF text: false
+Subtotal in PDF text: false
+Invoice in PDF text: false
+sample:
+> build · qwen3.8-flash-next-iq3_s
+[0m✗ [0mEdit index.html failed
+[91m[1mError: [0mCould not find oldString in /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html. It must match exactly, including whitespace and indentation.
+> build · qwen3.8-flash-next-iq3_s
+[0m✱ [0mGrep "@media print" [90min index.html · 1 match[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead index.html [90m[offset=352, limit=60][0m
+> build · qwen3.8-flash-next-iq3_s
+[0m⚙ [0mexecute {"code":"const fs = require('fs');\nconst T = '/private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/';\nconst html = fs.readFileSync('/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html', 'utf8');\nconst demo = fs.readFileSync(T + 'demo.js', 'utf8');\nconst hacked = html.replace('@media print{', '@media all{');\nconst measure = `(function(){\n  function r(){\n    var s = document.querySelector('.sheet');\n    var out = ['sheet-h=' + s.getBoundingClientRect().height.toFixed(1) + 'px w=' + s.getBoundingClientRect().width.toFixed(1)];\n    ['.inv-head','.inv-meta','.inv-lines','.totals','.inv-notes'].forEach(function(sel){\n      var e = document.querySelector(sel);\n      if (e) out.push(sel + ' top=' + e.getBoundingClientRect().top.toFixed(0) + ' h=' + e.getBoundingClientRect().height.toFixed(0));\n    });\n    return out.join('\\\\n');\n  }\n  var pre = document.createElement('pre'); pre.id = 'measure-output'; pre.textContent = r();\n  document.body.appendChild(pre);\n})();`;\nfs.writeFileSync(T + 'printhack.html', hacked.replace('</body>', '<scr'+'ipt>'+demo+'</scr'+'ipt>\\n<scr'+'ipt>'+measure+'</scr'+'ipt>\\n</body>'));\nreturn 'written; print-block converted to @media all';\n"} 
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const demo=fs.readFileSync("demo.js","utf8");
+const hacked=html.replace("@media print{","@media all{");
+const measure=`(function(){
+  var s=document.querySelector(".sheet");
+  var b=s.getBoundingClientRect();
+  var out=["sheet-h="+b.height.toFixed(1)+"px  sheet-w="+b.width.toFixed(1)+"px  viewport-w="+window.innerWidth];
+  [".inv-head",".inv-meta",".inv-lines",".totals",".inv-notes"].forEach(function(sel){
+    var e=document.querySelector(sel);
+    if(e){var r=e.getBoundingClientRect();out.push(sel+" top="+(r.top-b.top).toFixed(0)+" h="+r.height.toFixed(0));}
+  });
+  var pre=document.createElement("pre");pre.id="measure-output";pre.textContent=out.join("\\n");
+  document.body.appendChild(pre);
+})();`;
+fs.writeFileSync("printhack.html", hacked.replace("</body>","<scr"+"ipt>"+demo+"</scr"+"ipt>\n<scr"+"ipt>"+measure+"</scr"+"ipt>\n</body>"));
+console.log("printhack.html written");
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --window-size=794,400 --hide-scrollbars --virtual-time-budget=6000 --dump-dom "file://$PWD/printhack.html" 2>/dev/null > printhack-dom.html; node -e '
+const fs=require("fs");const s=fs.readFileSync("printhack-dom.html","utf8");
+const m=s.match(/<pre id="measure-output">([\s\S]*?)<\/pre>/);
+console.log(m?m[1]:"NO OUTPUT");'
+printhack.html written
+sheet-h=645.7px  sheet-w=794.0px  viewport-w=794
+.inv-head top=0 h=80
+.inv-meta top=100 h=72
+.inv-lines top=190 h=209
+.totals top=413 h=113
+.inv-notes top=552 h=37
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR && grep -n 'no-print\|class="editor"\|id="editor"' index.html | head -20
+360:  .no-print{display:none !important}
+396:  <header class="topbar no-print">
+408:    <form id="editor" class="editor" autocomplete="off" onsubmit="return false">
+486:          <button class="btn small no-print" id="btn-add" type="button">+ Add line item</button>
+496:                <th scope="col" class="no-print"><span class="visually-hidden">Remove</span></th>
+504:                <td class="no-print"></td>
+734:      '<td class="col-rm no-print"><button type="button" class="rm" title="Remove line item" aria-label="Remove line item">&times;</button></td>' +
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR && grep -n 'preview-pane\|preview-head\|</form>\|<aside\|</aside>\|class="sheet"' index.html | head
+229:.preview-pane{
+345:  .preview-pane{position:static;max-height:none;padding:16px}
+364:  .preview-pane{
+521:    </form>
+524:    <section class="preview-pane" id="preview-pane">
+525:      <article class="sheet" id="sheet" aria-live="polite"></article>
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit index.html
+Index: index.html
+===================================================================
+--- index.html
++++ index.html
+@@ -354,14 +354,15 @@
+ /* ============================================================
+    Print / Save as PDF
+    ============================================================ */
+ @media print{
+-  @page{size:A4;margin:12mm}
++  @page{size:A4;margin:14mm}
+   html,body{background:#fff;font-size:12px}
+   .no-print{display:none !important}
+   .topbar{display:none !important}
++  /* Only the sheet goes on paper. */
++  #editor{display:none !important}
+   .workspace{display:block;max-width:none;margin:0;padding:0}
+-  .card,.card + .card{border:none;box-shadow:none;margin:0;padding:0}
+   .preview-pane{
+     display:block;
+     position:static;
+     max-height:none;
+
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const demo=fs.readFileSync("demo.js","utf8");
+fs.writeFileSync("demo.html", html.replace("</body>","<scr"+"ipt>"+demo+"</scr"+"ipt>\n</body>"));
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer --print-to-pdf=demo.pdf "file://$PWD/demo.html" 2>/dev/null; "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer --print-to-pdf=blank.pdf "file:///Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html" 2>/dev/null; node -e '
+const zlib=require("zlib"),fs=require("fs");
+for (const f of ["demo.pdf","blank.pdf"]) {
+  const b=fs.readFileSync(f), s=b.toString("latin1");
+  const pages=(s.match(/\/Type\s*\/Page[^s]/g)||[]).length;
+  let streams=0, ok=0, text="";
+  const re=/stream\r?\n/g; let m;
+  while((m=re.exec(s))){
+    const start=m.index+m[0].length, end=s.indexOf("endstream",start);
+    if(end<0) break;
+    streams++;
+    try{ const out=zlib.inflateSync(b.subarray(start,end)).toString("latin1"); ok++; if(/\(|Tj|TJ/.test(out)) text+=out; }catch(e){}
+  }
+  console.log(f, "pages="+pages, "streams="+streams, "inflated="+ok, "bytes-of-text-ops="+text.length);
+  ["Ada Lovelace","Analytical Engines","Total due","Subtotal","Invoice"].forEach(k=>console.log("   ", k, ":", text.includes(k)));
+  console.log("   TJ sample:", (text.match(/\[(?:\([^)]{0,14}\)\s*[-\d.]+\)?){1,6}\]/g)||[]).slice(0,3).join(" ~ ").slice(0,160));
+}'
+demo.pdf pages=1 streams=595 inflated=272 bytes-of-text-ops=38829
+    Ada Lovelace : false
+    Analytical Engines : false
+    Total due : false
+    Subtotal : false
+    Invoice : false
+   TJ sample: 
+blank.pdf pages=1 streams=441 inflated=201 bytes-of-text-ops=24114
+    Ada Lovelace : false
+    Analytical Engines : false
+    Total due : false
+    Subtotal : false
+    Invoice : false
+   TJ sample:
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const demo=fs.readFileSync("demo.js","utf8");
+fs.writeFileSync("printhack.html", html.replace("@media print{","@media all{").replace("</body>","<scr"+"ipt>"+demo+"</scr"+"ipt>\n</body>"));
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --window-size=794,960 --hide-scrollbars --virtual-time-budget=6000 --screenshot=shot-print.png "file://$PWD/printhack.html" 2>/dev/null; node -e '
+const fs=require("fs");const s=fs.readFileSync("demo.pdf","latin1" in {} ? "latin1":"latin1");
+console.log("ToUnicode maps:", (s.match(/\/ToUnicode/g)||[]).length, "| Fonts:", (s.match(/\/BaseFont/g)||[]).length);' ; ls -la shot-print.png
+ToUnicode maps: 39 | Fonts: 0
+-rw-r--r--@ 1 <user>  staff  66890 Dec  1 03:32 shot-print.png
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/shot-print.png 
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const demo=fs.readFileSync("demo.js","utf8");
+const measure=`(function(){
+  var out=[];
+  function disp(sel){var e=document.querySelector(sel);return sel+"="+(e?getComputedStyle(e).display:"(none)");}
+  ["#editor",".topbar",".preview-pane",".sheet","#items-body tr.col-rm, .col-rm"].forEach(function(s){out.push(disp(s));});
+  out.push("rm-cells-visible="+document.querySelectorAll("#items-body .col-rm:not(.no-print)").length);
+  var s=document.querySelector(".sheet"), b=s.getBoundingClientRect();
+  out.push("sheet-w="+b.width.toFixed(0)+" sheet-h="+b.height.toFixed(0)+" doc-h="+document.body.scrollHeight);
+  var pre=document.createElement("pre");pre.id="m2";pre.textContent=out.join("\\n");document.body.appendChild(pre);
+})();`;
+fs.writeFileSync("printhack.html", html.replace("@media print{","@media all{").replace("</body>","<scr"+"ipt>"+demo+"</scr"+"ipt>\n<scr"+"ipt>"+measure+"</scr"+"ipt>\n</body>"));
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --window-size=794,960 --virtual-time-budget=6000 --dump-dom "file://$PWD/printhack.html" 2>/dev/null > ph-dom.html; node -e '
+const fs=require("fs");const s=fs.readFileSync("ph-dom.html","utf8");
+const m=s.match(/<pre id="m2">([\s\S]*?)<\/pre>/);console.log(m?m[1]:"NO OUTPUT");'
+#editor=none
+.topbar=none
+.preview-pane=block
+.sheet=block
+#items-body tr.col-rm, .col-rm=none
+rm-cells-visible=0
+sheet-w=794 sheet-h=646 doc-h=646
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR && grep -n 'Add line items\|previewRows()\|function renderPreview\|empty' index.html
+298:.inv-lines .empty{text-align:center;color:var(--muted);padding:18px 10px;font-style:italic}
+819:  function previewRows() {
+828:  function renderPreview(totals) {
+829:    var rows = previewRows();
+832:      body = '<tr><td class="empty" colspan="4">Add line items to see them here</td></tr>';
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead index.html [90m[limit=50, offset=815][0m
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const html=fs.readFileSync("/Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html","utf8");
+const p=`(function(){
+  var out=[];
+  function fire(el,v){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));}
+  function rows(){return document.querySelectorAll("#items-body tr");}
+  function setRow(i,d,q,pr){var r=rows()[i];fire(r.querySelector("[data-field=description]"),d);fire(r.querySelector("[data-field=qty]"),String(q));fire(r.querySelector("[data-field=price]"),String(pr));}
+  var sh=function(){return document.querySelector("#sheet").innerHTML;};
+  setRow(0,"Widget",2,50);
+  out.push("A data row -> empty-state="+/Add line items/.test(sh())+" total="+(sh().match(/Total due<\\/span><span class="v">([^<]*)/)||[])[1]);
+  rows()[0].querySelector(".rm").click();
+  out.push("B after remove 1st -> rows="+rows()+" empty="+/Add line items/.test(sh())+" total="+(sh().match(/Total due<\\/span><span class="v">([^<]*)/)||[])[1]);
+  out.push("B input values after remove: desc="+JSON.stringify(rows()[0].querySelector("[data-field=description]").value)+" qty="+JSON.stringify(rows()[0].querySelector("[data-field=qty]").value)+" price="+JSON.stringify(rows()[0].querySelector("[data-field=price]").value));
+  setRow(0,"X",1,5); document.querySelector("#btn-add").click(); setRow(1,"Y",1,7);
+  rows()[1].querySelector(".rm").click();
+  out.push("C remove middle/last -> rows="+rows().length+" empty="+/Add line items/.test(sh()));
+  setRow(0,"Z",3,3);
+  out.push("D retype -> empty="+/Add line items/.test(sh())+" total="+(sh().match(/Total due<\\/span><span class="v">([^<]*)/)||[])[1]);
+  var pre=document.createElement("pre");pre.id="m3";pre.textContent=out.join("\\n");document.body.appendChild(pre);
+})();`;
+fs.writeFileSync("rm-test.html", html.replace("</body>","<scr"+"ipt>"+p+"</scr"+"ipt>\n</body>"));
+' && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$PWD/profile2" --virtual-time-budget=5000 --dump-dom "file://$PWD/rm-test.html" 2>/dev/null > rm-dom.html; node -e '
+const fs=require("fs");const s=fs.readFileSync("rm-dom.html","utf8");
+const m=s.match(/<pre id="m3">([\s\S]*?)<\/pre>/);console.log(m?m[1].replace(/&quot;/g,"\'"):"NO OUTPUT");'
+/bin/bash: -c: line 24: unexpected EOF while looking for matching `"'
+/bin/bash: -c: line 25: syntax error: unexpected end of file
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/rm-test.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/rm-test.js
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/inject2.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/inject2.js
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/extract2.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/extract2.js
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node inject2.js /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html rm-test.js rm-test.html && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$PWD/p3" --virtual-time-budget=5000 --dump-dom "file://$PWD/rm-test.html" 2>/dev/null > rm-dom.html; node extract2.js rm-dom.html m3
+rm-test.html written
+A data row: empty=false total=$110.00
+B after removing the only row: domRows=1 empty=true total=$0.00
+B inputs after remove: desc="" qty="1" price="0"
+C two rows: empty=false total=$13.20
+C after removing row 2: domRows=1 empty=false total=$5.50 | desc="X" qty="1" price="5"
+D retype into remaining row: empty=false total=$9.90
+E blanked row: empty=true total=$0.00
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR && grep -n "price: 0\|price:0\|qty: 1\|function blankItem\|function addItem\|function removeItem\|data-field=price" index.html | head -20
+602:  function blankItem() {
+753:  function addItem(focus) {
+764:  function removeItem(id) {
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead index.html [90m[limit=30, offset=596][0m
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit index.html
+Index: index.html
+===================================================================
+--- index.html
++++ index.html
+@@ -599,9 +599,11 @@
+       notes: ''
+     };
+   }
+   function blankItem() {
+-    return { id: uid(), description: '', qty: '1', price: '0' };
++    // qty defaults to 1; description/price stay blank so the preview can
++    // tell an untouched row from a real line item.
++    return { id: uid(), description: '', qty: '1', price: '' };
+   }
+ 
+   /* ---------- Persistence (localStorage autosave) ---------- */
+   function loadState() {
+
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && rm -rf p3 && node inject2.js /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html rm-test.js rm-test.html && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$PWD/p3" --virtual-time-budget=5000 --dump-dom "file://$PWD/rm-test.html" 2>/dev/null > rm-dom.html; node extract2.js rm-dom.html m3
+rm-test.html written
+A data row: empty=false total=$110.00
+B after removing the only row: domRows=1 empty=true total=$0.00
+B inputs after remove: desc="" qty="1" price=""
+C two rows: empty=false total=$13.20
+C after removing row 2: domRows=1 empty=false total=$5.50 | desc="X" qty="1" price="5"
+D retype into remaining row: empty=false total=$9.90
+E blanked row: empty=true total=$0.00
+> build · qwen3.8-flash-next-iq3_s
+[0m✗ [0mWrite /private/var/folders/fq/y91dnbw52pd0j6qtwc8c0000gn/T/opencode/long.js failed
+[91m[1mError: [0mUnable to write /private/var/folders/fq/y91dnbw52pd0j6qtwc8c0000gn/T/opencode/long.js
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/long.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/long.js
+> build · qwen3.8-flash-next-iq3_s
+[0m✗ [0mEdit /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/long.js failed
+[91m[1mError: [0mNo changes to apply: oldString and newString are identical.
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node inject2.js /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html long.js long.html && rm -rf p4 && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$PWD/p4" --print-to-pdf=long.pdf --no-pdf-header-footer --virtual-time-budget=8000 "file://$PWD/long.html" 2>/dev/null; ls -l long.pdf && node -e '
+const fs=require("fs");const s=fs.readFileSync("long.pdf","latin1");
+console.log("pages="+(s.match(/(\/Type\s*\/Page[^s])/g)||[]).length);
+console.log("mediabox="+(s.match(/MediaBox\s*\[[^\]]+\]/g)||[]).slice(0,3).join(" | "));
+console.log("tounicode="+(s.match(/\/ToUnicode/g)||[]).length);'
+long.html written
+-rw-r--r--@ 1 <user>  staff  210563 Dec  1 03:35 long.pdf
+pages=2
+mediabox=MediaBox [0 0 594.95996 841.91998] | MediaBox [0 0 594.95996 841.91998]
+tounicode=39
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && node -e '
+const fs=require("fs");
+const h=fs.readFileSync("long.html","utf8").replace("@media print{","@media all{");
+fs.writeFileSync("longprint.html",h);
+' && node write-measure.js 2>/dev/null; cat > mprint.js <<'EOF'
+(function () {
+  var out = [];
+  var s = document.querySelector('.sheet');
+  var b = s.getBoundingClientRect();
+  out.push('sheet-w=' + b.width.toFixed(0) + ' sheet-h=' + b.height.toFixed(0) + ' doc-h=' + document.body.scrollHeight);
+  var rows = document.querySelectorAll('.inv-lines tbody tr');
+  out.push('preview-rows=' + rows.length);
+  var last = rows[rows.length - 1].getBoundingClientRect();
+  out.push('last-row-bottom=' + last.bottom.toFixed(0));
+  var foot = document.querySelector('.inv-foot');
+  out.push('foot-h=' + foot.getBoundingClientRect().height.toFixed(0) + ' foot-display=' + getComputedStyle(foot).display);
+  out.push('usable-h-per-page=' + (269 / 25.4 * 96).toFixed(0));
+  var pre = document.createElement('pre'); pre.id = 'm4'; pre.textContent = out.join('\n'); document.body.appendChild(pre);
+})();
+EOF
+node inject2.js longprint.html mprint.js longmeasure.html && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --window-size=794,1400 --virtual-time-budget=6000 --dump-dom "file://$PWD/longmeasure.html" 2>/dev/null > lm.html; node extract2.js lm.html m4
+longmeasure.html written
+sheet-w=794 sheet-h=1431 doc-h=1431
+preview-rows=28
+last-row-bottom=1185
+foot-h=29 foot-display=flex
+usable-h-per-page=1017
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode && rm -rf p5 && node inject2.js /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR/index.html harness.js h2.html && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-sandbox --user-data-dir="$PWD/p5" --virtual-time-budget=12000 --dump-dom "file://$PWD/h2.html" > h2-dom.html 2>h2-err.log; node extract2.js h2-dom.html test-output; echo "--- console stderr (filtered) ---"; grep -iE "uncaught|syntaxerror|typeerror|ReferenceError" h2-err.log | head -5; echo "(end)"
+h2.html written
+boot invoice=INV-2026-001 issue=2026-12-01 due=2026-12-15 tax=10 ccy=USD
+boot status=New invoice — edits save automatically
+boot empty-state=true
+boot rows=1
+rows-after-add=3
+rows-after-remove=2
+editor-subtotal=€4,194.00
+row-amt-1=€3,600.00
+pv-subtotal=€4,194.00
+pv-tax-line=7.5% €314.55
+pv-grand=€4,508.55
+pv-client=true pv-email=true pv-address=true pv-notes=true
+pv-issue=December 1, 2026 pv-due=December 15, 2026
+pv-currency-symbol=true pv-qty12=true
+escaped=true xss-fired=false
+rows-kept-after-remove-all=1 clicks=20
+grand-with-no-items=€0.00
+empty-state-again=true
+saved-bytes=423
+saved-invoice=INV-2026-042 saved-tax=10 saved-items=1
+status-after-save=Saved to this browser at 03:35 AM
+final-grand=€660.00
+reload error: Cannot read properties of null (reading 'querySelector')
+--- console stderr (filtered) ---
+(end)
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T14_INVOICE_GENERATOR && sed -n '/function money/,/^  }/p' index.html | head -20 && grep -n "btn-reset\|btn-print" index.html | tail -6
+function money(value) {
+    var code = (meta.currency || 'USD').toUpperCase();
+    var amount = isFinite(value) ? value : 0;
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(amount);
+    } catch (err) {
+      return amount.toFixed(2) + ' ' + code;
+    }
+  }
+403:    <button class="btn ghost" id="btn-reset" type="button">New invoice</button>
+404:    <button class="btn primary" id="btn-print" type="button">Print / Save as PDF</button>
+918:    $('#btn-reset').addEventListener('click', resetAll);
+919:    $('#btn-print').addEventListener('click', function () {
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/final.js
+Created file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/final.js
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS (static HTML check)
+

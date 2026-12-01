@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro &amp; Habit Tracker</title>
+<style>
+:root{
+  --bg:#0b0f17; --bg-2:#111725; --card:#151d2e; --card-2:#1b2438;
+  --line:#243049; --line-soft:#1d2739;
+  --text:#e8edf7; --muted:#8b9ab5; --muted-2:#63718c;
+  --accent:#ff6b6b; --accent-2:#ffa94d; --break:#3ddc97; --ring:#4dabf7;
+  --heat-0:#182133; --heat-1:#17427a; --heat-2:#1f7a8c; --heat-3:#2fbf71; --heat-4:#79f2a0;
+  --radius-lg:20px; --radius:14px; --radius-sm:9px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  --mono:"SFMono-Regular",Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 620px at 12% -8%, rgba(255,107,107,.10), transparent 60%),
+    radial-gradient(900px 520px at 88% 6%, rgba(61,220,151,.09), transparent 62%),
+    var(--bg);
+  color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.5;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit;color:inherit}
+::selection{background:rgba(255,107,107,.35)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(145deg,rgba(255,107,107,.22),rgba(255,169,77,.14));
+  border:1px solid rgba(255,107,107,.34)}
+.brand h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px}
+.brand p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+.today-pill{font-size:12.5px;color:var(--muted);font-family:var(--mono);
+  padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card),var(--bg-2));
+  border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent)}
+.card h2{margin:0 0 3px;font-size:15.5px;font-weight:640;letter-spacing:.2px}
+.card .sub{margin:0 0 18px;font-size:12.5px;color:var(--muted)}
+
+/* ---------- TIMER ---------- */
+.statepill{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;
+  letter-spacing:.11em;text-transform:uppercase;padding:5px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card-2);color:var(--muted);margin-bottom:14px}
+.statepill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.statepill.focus{color:#ffb3b3;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.1)}
+.statepill.focus .dot{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.statepill.break{color:#9df0cd;border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.1)}
+.statepill.break .dot{background:var(--break);box-shadow:0 0 10px var(--break)}
+.statepill.paused .dot{background:var(--accent-2);box-shadow:none}
+
+.dial{display:grid;place-items:center;margin:4px 0 20px}
+.dial-holder{position:relative;display:grid;place-items:center}
+.ring{transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:var(--line-soft);stroke-width:9}
+.ring .prog{fill:none;stroke-width:9;stroke-linecap:round;
+  transition:stroke-dashoffset .35s linear,stroke .35s ease}
+.ring .prog.focus{stroke:#ff6b6b}
+.ring .prog.break{stroke:#3ddc97}
+.dial-inner{position:absolute;display:grid;place-items:center;text-align:center}
+.time{font-family:var(--mono);font-size:clamp(40px,8.5vw,56px);font-weight:600;
+  letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1}
+.time.done{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.time-cap{margin-top:8px;font-size:12px;color:var(--muted)}
+.time-cap b{color:var(--text);font-weight:600}
+
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card-2);border-radius:var(--radius);
+  padding:11px 17px;font-size:14px;font-weight:570;cursor:pointer;
+  transition:transform .12s ease,background .18s ease,border-color .18s ease,filter .18s}
+.btn:hover{transform:translateY(-1px);border-color:#33415e}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.btn.primary{background:linear-gradient(145deg,#ff6b6b,#ff8f5a);border-color:transparent;color:#2a1210;
+  box-shadow:0 10px 26px -12px rgba(255,107,107,.85);flex:1;min-width:118px}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.running{background:linear-gradient(145deg,#ffa94d,#ffd43b);color:#2b1c05}
+.btn.ghost{background:transparent}
+.btn.danger{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.4);color:#ffb3b3}
+
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;
+  padding:6px 13px;font-size:12.5px;color:var(--muted);cursor:pointer;transition:.18s}
+.chip:hover{color:var(--text);border-color:#33415e}
+.chip.on{background:rgba(77,171,247,.14);border-color:rgba(77,171,247,.5);color:#a5d8ff}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:420px){.fields{grid-template-columns:1fr}}
+.field{background:var(--bg-2);border:1px solid var(--line-soft);border-radius:var(--radius);padding:11px 13px}
+.field label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:5px}
+.field .row{display:flex;align-items:center;gap:10px}
+input[type=number]{width:100%;background:transparent;border:none;font-family:var(--mono);
+  font-size:19px;font-weight:600;padding:0;-moz-appearance:textfield}
+input[type=number]:focus{outline:none}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper{display:grid;gap:4px;flex:none}
+.stepper button{width:26px;height:19px;border-radius:6px;border:1px solid var(--line);
+  background:var(--card-2);cursor:pointer;font-size:9px;line-height:1;color:var(--muted);padding:0}
+.stepper button:hover{color:var(--text);border-color:#3a4a6b}
+.field .hint{font-size:11px;color:var(--muted-2);margin-top:4px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:var(--bg-2);border:1px solid var(--line-soft);border-radius:var(--radius);padding:12px 13px}
+.stat .v{font-family:var(--mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-top:3px}
+.stat.hot .v{color:var(--accent)}
+.stat.cool .v{color:var(--break)}
+
+/* ---------- HABIT / CHECKIN ---------- */
+.checkin{display:flex;align-items:center;gap:14px;background:var(--bg-2);
+  border:1px solid var(--line-soft);border-radius:var(--radius);padding:15px 16px;margin-bottom:16px}
+.cbox{position:relative;flex:none;width:26px;height:26px}
+.cbox input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;z-index:2}
+.cbox .box{width:26px;height:26px;border-radius:8px;border:1.5px solid #3a4a6b;background:var(--card-2);
+  display:grid;place-items:center;transition:.2s}
+.cbox .box svg{width:15px;height:15px;opacity:0;transform:scale(.5);transition:.2s}
+.cbox input:checked + .box{background:linear-gradient(145deg,#3ddc97,#2fbf71);border-color:#3ddc97}
+.cbox input:checked + .box svg{opacity:1;transform:scale(1)}
+.cbox input:focus-visible + .box{outline:2px solid var(--ring);outline-offset:3px}
+.checkin .txt{flex:1;min-width:0}
+.checkin .txt strong{display:block;font-size:14px;font-weight:600}
+.checkin .txt span{font-size:12px;color:var(--muted)}
+.checkin.on{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.07)}
+
+.streakbox{display:flex;align-items:center;gap:16px;padding:16px;border-radius:var(--radius);
+  border:1px solid var(--line-soft);background:linear-gradient(135deg,rgba(255,107,107,.10),rgba(255,169,77,.05));
+  margin-bottom:16px}
+.flame{width:54px;height:54px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:26px;
+  background:rgba(255,107,107,.13);border:1px solid rgba(255,107,107,.3)}
+.streakbox .num{font-family:var(--mono);font-size:31px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.streakbox .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:5px}
+.streakbox .meta{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);line-height:1.7}
+.streakbox .meta b{color:var(--text);font-family:var(--mono)}
+
+/* ---------- HEATMAP ---------- */
+.heat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.heat-scroll{overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.heat-scroll::-webkit-scrollbar{height:8px}
+.heat-scroll::-webkit-scrollbar-thumb{background:#2a3752;border-radius:99px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);
+  gap:4px;width:max-content;margin:0 auto}
+.cell{width:13px;height:13px;border-radius:3.5px;background:var(--heat-0);
+  border:1px solid rgba(255,255,255,.035);cursor:pointer;transition:transform .1s ease,box-shadow .15s ease}
+.cell:hover{transform:scale(1.32);box-shadow:0 0 0 1.5px rgba(255,255,255,.5);position:relative;z-index:3}
+.cell.l1{background:var(--heat-1)}
+.cell.l2{background:var(--heat-2)}
+.cell.l3{background:var(--heat-3)}
+.cell.l4{background:var(--heat-4)}
+.cell.today{box-shadow:0 0 0 1.5px #fff8}
+.cell.void{background:transparent;border-color:transparent;cursor:default;pointer-events:none}
+.cell.void:hover{transform:none;box-shadow:none}
+.wlabels{display:grid;grid-template-rows:repeat(7,13px);gap:4px;font-size:10px;color:var(--muted-2);
+  margin-right:8px;flex:none}
+.wlabels span{height:13px;line-height:13px}
+.heat-row{display:flex;align-items:flex-start}
+.legend{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);margin-top:14px;flex-wrap:wrap}
+.legend .sw{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid rgba(255,255,255,.05)}
+.legend .sep{width:1px;height:13px;background:var(--line);margin:0 5px}
+#tip{position:fixed;z-index:60;pointer-events:none;opacity:0;transform:translate(-50%,-115%);
+  background:#0a0e16;border:1px solid #33415e;border-radius:9px;padding:7px 11px;font-size:12px;
+  white-space:nowrap;box-shadow:0 12px 26px -10px rgba(0,0,0,.9);transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{font-family:var(--mono)}
+
+.foot{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted-2)}
+.foot .danger-btn{background:transparent;border:1px solid var(--line);color:var(--muted);
+  border-radius:var(--radius-sm);padding:7px 13px;cursor:pointer;font-size:12px}
+.foot .danger-btn:hover{border-color:rgba(255,107,107,.45);color:#ffb3b3}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:5px;
+  padding:1px 6px;background:var(--card);color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;
+  background:#0a0e16;border:1px solid #33415e;border-radius:12px;padding:11px 18px;font-size:13px;
+  box-shadow:var(--shadow);transition:.25s;z-index:70;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🍅</div>
+      <div>
+        <h1>Pomodoro &amp; Habit Tracker</h1>
+        <p>Focus in intervals &middot; keep the chain alive</p>
+      </div>
+    </div>
+    <div class="today-pill" id="todayPill">—</div>
+  </header>
+
+  <div class="grid">
+    <!-- ================= TIMER ================= -->
+    <section class="card">
+      <h2>Focus Timer</h2>
+      <p class="sub">Adjust the interval lengths, then start a session.</p>
+
+      <div class="statepill" id="statePill"><span class="dot"></span><span id="stateTxt">Ready</span></div>
+
+      <div class="dial">
+        <div class="dial-holder">
+          <svg class="ring" viewBox="0 0 200 200" width="212" height="212" aria-hidden="true">
+            <circle class="track" cx="100" cy="100" r="86"></circle>
+            <circle class="prog focus" id="prog" cx="100" cy="100" r="86"></circle>
+          </svg>
+          <div class="dial-inner">
+            <div class="time" id="time">25:00</div>
+            <div class="time-cap" id="cap">Focus &middot; <b>25</b> min</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="startBtn">Start</button>
+        <button class="btn ghost" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="presets" id="presets">
+        <button class="chip" data-f="25" data-b="5">25 / 5</button>
+        <button class="chip" data-f="50" data-b="10">50 / 10</button>
+        <button class="chip" data-f="15" data-b="3">15 / 3</button>
+        <button class="chip" data-f="90" data-b="20">90 / 20</button>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="focusMin">Focus (min)</label>
+          <div class="row">
+            <input type="number" id="focusMin" min="1" max="180" step="1" value="25" inputmode="numeric">
+            <div class="stepper">
+              <button type="button" data-step="focusMin" data-dir="1" aria-label="Increase focus">▲</button>
+              <button type="button" data-step="focusMin" data-dir="-1" aria-label="Decrease focus">▼</button>
+            </div>
+          </div>
+          <div class="hint">1 – 180 minutes</div>
+        </div>
+        <div class="field">
+          <label for="breakMin">Break (min)</label>
+          <div class="row">
+            <input type="number" id="breakMin" min="1" max="90" step="1" value="5" inputmode="numeric">
+            <div class="stepper">
+              <button type="button" data-step="breakMin" data-dir="1" aria-label="Increase break">▲</button>
+              <button type="button" data-step="breakMin" data-dir="-1" aria-label="Decrease break">▼</button>
+            </div>
+          </div>
+          <div class="hint">1 – 90 minutes</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat hot"><div class="v" id="sToday">0</div><div class="k">Sessions today</div></div>
+        <div class="stat"><div class="v" id="sMinutes">0</div><div class="k">Focus min today</div></div>
+        <div class="stat cool"><div class="v" id="sTotal">0</div><div class="k">All-time</div></div>
+      </div>
+    </section>
+
+    <!-- ================= HABIT ================= -->
+    <section class="card">
+      <h2>Daily Habit</h2>
+      <p class="sub">Tick the box once per day &mdash; that&rsquo;s what feeds the streak.</p>
+
+      <div class="checkin" id="checkinRow">
+        <label class="cbox">
+          <input type="checkbox" id="doneToday" aria-label="Mark today as completed">
+          <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0f17" stroke-width="3.4"
+            stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5"/></svg></span>
+        </label>
+        <div class="txt">
+          <strong id="checkLabel">Completed today?</strong>
+          <span id="checkSub">Not yet &mdash; tap to log it.</span>
+        </div>
+      </div>
+
+      <div class="streakbox">
+        <div class="flame" id="flame">🔥</div>
+        <div>
+          <div class="num" id="streakNum">0</div>
+          <div class="lbl">Current streak</div>
+        </div>
+        <div class="meta">
+          Best&nbsp;<b id="bestStreak">0</b> days<br>
+          Last logged&nbsp;<b id="lastLogged">—</b>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="v" id="sActive">0</div><div class="k">Active days</div></div>
+        <div class="stat"><div class="v" id="sRate">0%</div><div class="k">91-day rate</div></div>
+        <div class="stat"><div class="v" id="sThisWeek">0</div><div class="k">This week</div></div>
+      </div>
+    </section>
+
+    <!-- ================= HEATMAP ================= -->
+    <section class="card" style="grid-column:1/-1">
+      <div class="heat-head">
+        <div>
+          <h2>Contribution Heatmap</h2>
+          <p class="sub">Last 91 days &middot; darker green = more pomodoros &middot; click a day to toggle it</p>
+        </div>
+        <div class="legend" id="heatSummary"></div>
+      </div>
+      <div class="heat-row">
+        <div class="wlabels" id="wlabels" aria-hidden="true"></div>
+        <div class="heat-scroll">
+          <div class="heat" id="heat" role="grid" aria-label="Last 91 days of activity"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span>Less</span>
+        <span class="sw" style="background:var(--heat-0)"></span>
+        <span class="sw" style="background:var(--heat-1)"></span>
+        <span class="sw" style="background:var(--heat-2)"></span>
+        <span class="sw" style="background:var(--heat-3)"></span>
+        <span class="sw" style="background:var(--heat-4)"></span>
+        <span>More</span>
+        <span class="sep"></span>
+        <span>Intensity is driven by completed pomodoros; a ticked habit day always shows at least one level.</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <div>Press <span class="kbd">Space</span> to start/pause &middot; <span class="kbd">R</span> to reset &middot; everything is saved locally in your browser.</div>
+    <button class="danger-btn" id="wipeBtn">Erase all data</button>
+  </div>
+</div>
+
+<div id="tip" role="status"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- helpers ---------------- */
+const KEY = "pomo-habit-v1";
+const DAYMS = 86400000;
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const pad = n => String(n).padStart(2,"0");
+const keyOf = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const keyShift = (k,delta) => { const d = parseKey(k); d.setDate(d.getDate()+delta); return keyOf(d); };
+const parseKey = k => { const p = k.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); };
+const todayKey = () => keyOf(new Date());
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const pretty = k => { const d = parseKey(k); return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear(); };
+
+/* ---------------- state ---------------- */
+function defaults(){
+  return { settings:{focus:25, brk:5}, days:{}, total:0,
+           timer:{mode:"focus", running:false, endAt:null, remain:25*60000} };
+}
+let S = (function(){
+  const d = defaults();
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return d;
+    const o = JSON.parse(raw);
+    if(o.settings){
+      d.settings.focus = clamp(parseInt(o.settings.focus,10)||25, 1, 180);
+      d.settings.brk   = clamp(parseInt(o.settings.brk,10)||5,   1, 90);
+    }
+    if(o.days && typeof o.days === "object"){
+      for(const k in o.days){
+        const v = o.days[k] || {};
+        d.days[k] = { p:Math.max(0,+v.p||0), m:Math.max(0,+v.m||0), h:!!v.h };
+      }
+    }
+    d.total = Math.max(0, +o.total || 0);
+    if(o.timer && typeof o.timer === "object"){
+      d.timer.mode   = o.timer.mode === "break" ? "break" : "focus";
+      d.timer.running = !!o.timer.running;
+      d.timer.endAt  = +o.timer.endAt || null;
+      d.timer.remain = Math.max(0, +o.timer.remain || d.settings.focus*60000);
+    }
+    d.timer.remain = Math.min(d.timer.remain, phaseLen(d, d.timer.mode));
+  }catch(e){ return defaults(); }
+  return d;
+})();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function phaseLen(st, mode){ return (mode === "focus" ? st.settings.focus : st.settings.brk) * 60000; }
+function day(k){ return S.days[k] || (S.days[k] = {p:0,m:0,h:false}); }
+
+/* ---------------- dom ---------------- */
+const timeEl=$("time"), capEl=$("cap"), prog=$("prog"), pill=$("statePill"), stateTxt=$("stateTxt");
+const startBtn=$("startBtn"), resetBtn=$("resetBtn"), focusIn=$("focusMin"), brkIn=$("breakMin");
+const heat=$("heat"), tip=$("tip"), toastEl=$("toast");
+
+const R = 86, CIRC = 2*Math.PI*R;
+prog.style.strokeDasharray = CIRC + " " + CIRC;
+
+/* ---------------- audio ---------------- */
+let actx = null;
+function beep(up){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+    const t = actx.currentTime;
+    const notes = up ? [523.25, 659.25, 783.99] : [783.99, 659.25, 523.25];
+    notes.forEach((f,i)=>{
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t+i*0.13);
+      g.gain.linearRampToValueAtTime(0.16, t+i*0.13+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t+i*0.13+0.28);
+      o.connect(g); g.connect(actx.destination); o.start(t+i*0.13); o.stop(t+i*0.13+0.3);
+    });
+  }catch(e){}
+}
+let toastT = null;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove("on"), 2600);
+}
+
+/* ---------------- timer ---------------- */
+let iv = null;
+function fmt(ms){ const s = Math.ceil(ms/1000); return pad(Math.floor(s/60))+":"+pad(s%60); }
+
+function renderTimer(){
+  const len = phaseLen(S, S.timer.mode);
+  const rem = clamp(S.timer.remain, 0, len);
+  timeEl.textContent = fmt(rem);
+  prog.style.strokeDashoffset = CIRC * (1 - rem/len);
+  prog.classList.toggle("focus", S.timer.mode === "focus");
+  prog.classList.toggle("break", S.timer.mode === "break");
+  const label = S.timer.mode === "focus" ? "Focus" : "Break";
+  const mins = S.timer.mode === "focus" ? S.settings.focus : S.settings.brk;
+  capEl.innerHTML = label + " &middot; <b>" + mins + "</b> min";
+  pill.classList.toggle("focus", S.timer.mode === "focus" && S.timer.running);
+  pill.classList.toggle("break", S.timer.mode === "break" && S.timer.running);
+  stateTxt.textContent = S.timer.running ? (label + " in progress")
+                     : (rem < len ? label + " paused" : "Ready");
+  startBtn.textContent = S.timer.running ? "Pause" : (rem < len ? "Resume" : "Start");
+  startBtn.classList.toggle("running", S.timer.running);
+  document.title = S.timer.running
+    ? fmt(rem) + " · " + label + " · Pomodoro"
+    : "Pomodoro & Habit Tracker";
+}
+function tick(){
+  if(!S.timer.running) return;
+  S.timer.remain = S.timer.endAt - Date.now();
+  if(S.timer.remain <= 0) finishPhase();
+  else renderTimer();
+}
+function startTimer(){
+  const len = phaseLen(S, S.timer.mode);
+  if(S.timer.remain <= 0 || S.timer.remain > len) S.timer.remain = len;
+  S.timer.running = true;
+  S.timer.endAt = Date.now() + S.timer.remain;
+  save(); renderTimer();
+  clearInterval(iv); iv = setInterval(tick, 250);
+}
+function pauseTimer(){
+  S.timer.remain = Math.max(0, S.timer.endAt - Date.now());
+  S.timer.running = false; S.timer.endAt = null;
+  save(); renderTimer();
+}
+function resetTimer(){
+  clearInterval(iv);
+  S.timer = { mode:"focus", running:false, endAt:null, remain:S.settings.focus*60000 };
+  timeEl.classList.remove("done");
+  save(); renderTimer();
+}
+function finishPhase(){
+  clearInterval(iv);
+  const finished = S.timer.mode;
+  if(finished === "focus"){
+    const k = todayKey(), d = day(k);
+    d.p += 1; d.m += S.settings.focus; S.total += 1;
+    toast("Pomodoro #" + d.p + " logged — take a " + S.settings.brk + " min break 🍅");
+    beep(true);
+  }else{
+    toast("Break over — back to focus.");
+    beep(false);
+  }
+  S.timer.mode = finished === "focus" ? "break" : "focus";
+  S.timer.remain = phaseLen(S, S.timer.mode);
+  timeEl.classList.add("done"); setTimeout(()=>timeEl.classList.remove("done"), 520);
+  startTimer();               /* auto-continue into the next phase */
+  renderAll();
+}
+function resumeOnLoad(){
+  if(!S.timer.running || !S.timer.endAt) return;
+  const now = Date.now();
+  if(S.timer.endAt > now){
+    S.timer.remain = S.timer.endAt - now;
+    clearInterval(iv); iv = setInterval(tick, 250);
+  }else{
+    /* the timer expired while the tab was closed: credit at most one phase, then pause */
+    if(S.timer.mode === "focus"){
+      const k = todayKey(), d = day(k);
+      d.p += 1; d.m += S.settings.focus; S.total += 1;
+      toast("Recovered a completed pomodoro from your last session.");
+    }
+    S.timer.mode = S.timer.mode === "focus" ? "break" : "focus";
+    S.timer.remain = phaseLen(S, S.timer.mode);
+    S.timer.running = false; S.timer.endAt = null;
+    save();
+  }
+}
+
+/* ---------------- settings ---------------- */
+function syncInputs(){
+  focusIn.value = S.settings.focus;
+  brkIn.value = S.settings.brk;
+  document.querySelectorAll("#presets .chip").forEach(c=>{
+    c.classList.toggle("on", +c.dataset.f === S.settings.focus && +c.dataset.b === S.settings.brk);
+  });
+}
+const num = (v,def) => { const n = parseInt(v,10); return Number.isNaN(n) ? def : n; };
+function setSettings(focus, brk){
+  const wasIdle = !S.timer.running;
+  S.settings.focus = clamp(num(focus,25), 1, 180);
+  S.settings.brk   = clamp(num(brk,5),   1, 90);
+  if(wasIdle){
+    if(S.timer.mode === "focus") S.timer.remain = S.settings.focus*60000;
+    else S.timer.remain = S.settings.brk*60000;
+  }
+  save(); syncInputs(); renderTimer(); renderStats();
+}
+
+/* ---------------- habit / streak ---------------- */
+const isLogged = k => { const d = S.days[k]; return !!(d && (d.h || d.p > 0)); };
+function streakNow(){
+  let k = todayKey();
+  if(!isLogged(k)) k = keyShift(k, -1);
+  let n = 0;
+  while(isLogged(k)){ n++; k = keyShift(k, -1); }
+  return n;
+}
+function bestStreak(){
+  const keys = Object.keys(S.days).filter(isLogged).sort();
+  let best = 0, run = 0, prev = null;
+  for(const k of keys){
+    run = (prev && (parseKey(k) - parseKey(prev)) === DAYMS) ? run + 1 : 1;
+    if(run > best) best = run;
+    prev = k;
+  }
+  return best;
+}
+function lastLoggedKey(){
+  const keys = Object.keys(S.days).filter(isLogged).sort();
+  return keys.length ? keys[keys.length-1] : null;
+}
+
+/* ---------------- heatmap ---------------- */
+const WINDOW = 91;
+function windowKeys(){
+  const end = new Date(); end.setHours(0,0,0,0);
+  const first = new Date(end); first.setDate(first.getDate() - (WINDOW-1));
+  const gridStart = new Date(first); gridStart.setDate(gridStart.getDate() - gridStart.getDay());
+  const keys = [], real = [];
+  const d = new Date(gridStart);
+  while(d <= end){ keys.push(keyOf(d)); d.setDate(d.getDate()+1); }
+  let k = keyOf(first);
+  while(k <= keyOf(end)){ real.push(k); k = keyShift(k, 1); }
+  return { all:keys, real:real, first:keyOf(first) };
+}
+function level(k){
+  const d = S.days[k];
+  if(!d) return 0;
+  if(d.p >= 6) return 4;
+  if(d.p >= 4) return 3;
+  if(d.p >= 2) return 2;
+  if(d.p >= 1) return 1;
+  return d.h ? 1 : 0;
+}
+function renderHeat(){
+  const w = windowKeys();
+  heat.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  for(const k of w.all){
+    const c = document.createElement("div");
+    c.className = "cell" + (k < w.first ? " void" : " l" + level(k)) + (k === todayKey() ? " today" : "");
+    c.dataset.k = k;
+    if(k >= w.first && k <= todayKey()){
+      c.setAttribute("role","gridcell");
+      c.setAttribute("tabindex","0");
+      const d = S.days[k] || {p:0,h:false};
+      c.setAttribute("aria-label", pretty(k) + ": " + d.p + " pomodoros" + (d.h ? ", habit done" : ""));
+    }
+    frag.appendChild(c);
+  }
+  heat.appendChild(frag);
+
+  const logged = w.real.filter(isLogged).length;
+  const pomos = w.real.reduce((a,k)=> a + ((S.days[k]||{}).p||0), 0);
+  $("heatSummary").innerHTML = "<b style='font-family:var(--mono);color:var(--text)'>" + logged + "</b> / " + WINDOW +
+    " active days &nbsp;·&nbsp; <b style='font-family:var(--mono);color:var(--text)'>" + pomos +
+    "</b> pomodoros in the window";
+}
+function renderWeekLabels(){
+  const names = ["","Mon","","Wed","","Fri",""];
+  $("wlabels").innerHTML = names.map(n=>"<span>"+n+"</span>").join("");
+}
+
+/* ---------------- stats ---------------- */
+function renderStats(){
+  const tk = todayKey(), d = S.days[tk] || {p:0,m:0,h:false};
+  $("sToday").textContent = d.p;
+  $("sMinutes").textContent = d.m;
+  $("sTotal").textContent = S.total;
+
+  const st = streakNow();
+  $("streakNum").textContent = st;
+  $("flame").textContent = st > 0 ? "🔥" : "💤";
+  $("bestStreak").textContent = bestStreak();
+  const ll = lastLoggedKey();
+  $("lastLogged").textContent = ll ? (ll === tk ? "today" : pretty(ll)) : "—";
+
+  const w = windowKeys();
+  const active = w.real.filter(isLogged).length;
+  $("sActive").textContent = active;
+  $("sRate").textContent = Math.round(active / w.real.length * 100) + "%";
+  const sunday = new Date(); sunday.setHours(0,0,0,0); sunday.setDate(sunday.getDate() - sunday.getDay());
+  let wk = 0, cur = keyOf(sunday), t = todayKey();
+  while(cur <= t){ if(isLogged(cur)) wk++; cur = keyShift(cur, 1); }
+  $("sThisWeek").textContent = wk;
+
+  const done = !!d.h;
+  $("doneToday").checked = done;
+  $("checkinRow").classList.toggle("on", done);
+  $("checkSub").textContent = done
+    ? "Logged for " + pretty(tk) + ". Nice — chain kept."
+    : "Not yet — tap to log it.";
+}
+function renderAll(){ renderTimer(); renderStats(); renderHeat(); }
+
+/* ---------------- events ---------------- */
+startBtn.addEventListener("click", ()=>{
+  if(S.timer.running) pauseTimer(); else startTimer();
+});
+resetBtn.addEventListener("click", resetTimer);
+
+function bindNum(input){
+  input.addEventListener("change", ()=> setSettings(focusIn.value, brkIn.value));
+  input.addEventListener("input", ()=>{
+    const v = parseInt(input.value,10);
+    if(!isNaN(v)) setSettings(focusIn.value, brkIn.value);
+  });
+}
+bindNum(focusIn); bindNum(brkIn);
+document.querySelectorAll("[data-step]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    const inp = $(b.dataset.step);
+    inp.value = clamp((parseInt(inp.value,10)||0) + (+b.dataset.dir),
+      +inp.min, +inp.max);
+    setSettings(focusIn.value, brkIn.value);
+  });
+});
+$("presets").addEventListener("click", e=>{
+  const c = e.target.closest(".chip"); if(!c) return;
+  setSettings(c.dataset.f, c.dataset.b);
+  if(!S.timer.running) resetTimer();
+});
+
+function prune(k){ const d = S.days[k]; if(d && !d.h && !d.p && !d.m) delete S.days[k]; }
+$("doneToday").addEventListener("change", e=>{
+  const k = todayKey(), d = day(k);
+  d.h = e.target.checked;
+  prune(k);
+  save(); renderAll();
+  toast(d.h ? "Day logged. Streak: " + streakNow() + " 🔥" : "Today's log removed.");
+});
+
+function toggleCell(k){
+  const d = day(k);
+  d.h = !d.h;
+  if(!d.h && !d.p && !d.m) delete S.days[k];
+  save(); renderAll();
+}
+heat.addEventListener("click", e=>{
+  const c = e.target.closest(".cell");
+  if(!c || c.classList.contains("void") || !c.dataset.k) return;
+  if(c.dataset.k > todayKey()) return;
+  toggleCell(c.dataset.k);
+});
+heat.addEventListener("keydown", e=>{
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const c = document.activeElement;
+  if(!c || !c.classList.contains("cell") || c.classList.contains("void")) return;
+  e.preventDefault();
+  if(c.dataset.k <= todayKey()) toggleCell(c.dataset.k);
+});
+function showTip(c, x, y){
+  const d = S.days[c.dataset.k] || {p:0,h:false};
+  tip.innerHTML = "<b>" + d.p + " pomodoro" + (d.p === 1 ? "" : "s") + "</b> · " +
+    (d.h ? "habit ✓" : "habit —") + "<br>" + pretty(c.dataset.k);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+  tip.classList.add("on");
+}
+heat.addEventListener("mousemove", e=>{
+  const c = e.target.closest(".cell");
+  if(!c || c.classList.contains("void")){ tip.classList.remove("on"); return; }
+  const r = c.getBoundingClientRect();
+  showTip(c, r.left + r.width/2, r.top);
+});
+heat.addEventListener("mouseleave", ()=> tip.classList.remove("on"));
+
+$("wipeBtn").addEventListener("click", ()=>{
+  if(!confirm("Erase all pomodoro history, habit logs and settings?")) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S = defaults(); clearInterval(iv);
+  syncInputs(); renderAll(); toast("All data erased.");
+});
+
+document.addEventListener("keydown", e=>{
+  const t = (e.target.tagName || "").toLowerCase();
+  if(t === "input" || t === "textarea" || t === "select") return;
+  if(e.key === " "){ e.preventDefault(); S.timer.running ? pauseTimer() : startTimer(); }
+  else if(e.key === "r" || e.key === "R"){ resetTimer(); }
+});
+
+window.addEventListener("beforeunload", ()=>{
+  if(S.timer.running) S.timer.remain = Math.max(0, S.timer.endAt - Date.now());
+  save();
+});
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) tick(); });
+
+/* ---------------- boot ---------------- */
+$("todayPill").textContent = new Date().toLocaleDateString(undefined,
+  { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+renderWeekLabels();
+resumeOnLoad();
+syncInputs();
+renderAll();
+if(S.timer.running){ clearInterval(iv); iv = setInterval(tick, 250); }
+})();
+</script>
+</body>
+</html>

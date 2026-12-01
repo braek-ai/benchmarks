@@ -1,0 +1,836 @@
+{
+  "meta": {
+    "started": "2026-12-01T01:54:04",
+    "model": "qwen3.8-flash-next-iq3_s",
+    "api_base": "http://127.0.0.1:8080/v1",
+    "endpoint_ok": true,
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "task_timeout": 300,
+    "html_task_timeout": 900
+  },
+  "skipped": {},
+  "results": [
+    {
+      "harness": "aexion-cli",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 21.24,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py",
+        "__pycache__/search.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ut asking until AEXION exits. Blocked commands stay blocked.\nAEXION removed 1 variable that looks like a credential from the commands it\nruns: BENCH_API_KEY. To pass one through, add its name to\ncli_settings.child_env_allow in /Users/<user>/Library/Application\nSupport/axion-cli/config.json.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 22.42,
+      "exit_code": 0,
+      "changed_files": [
+        "finance.py",
+        "main.py",
+        "__pycache__/finance.cpython-315.pyc",
+        "__pycache__/main.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ut asking until AEXION exits. Blocked commands stay blocked.\nAEXION removed 1 variable that looks like a credential from the commands it\nruns: BENCH_API_KEY. To pass one through, add its name to\ncli_settings.child_env_allow in /Users/<user>/Library/Application\nSupport/axion-cli/config.json.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 21.05,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py",
+        "__pycache__/parser.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ut asking until AEXION exits. Blocked commands stay blocked.\nAEXION removed 1 variable that looks like a credential from the commands it\nruns: BENCH_API_KEY. To pass one through, add its name to\ncli_settings.child_env_allow in /Users/<user>/Library/Application\nSupport/axion-cli/config.json.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 44.18,
+      "exit_code": 0,
+      "changed_files": [
+        "a.txt",
+        "b.txt",
+        "docs/a.txt",
+        "docs/b.txt"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "gh, add its name to\ncli_settings.child_env_allow in /Users/<user>/Library/Application\nSupport/axion-cli/config.json.\nThe task finished, but safe mode blocked 2 commands (find . -type f -not\n-path './.git/*' | ...; python -m pytest -q test_fs.py). Blocked commands\ndon't change the exit code.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 20.6,
+      "exit_code": 0,
+      "changed_files": [
+        "log_writer.py",
+        "__pycache__/log_writer.cpython-315.pyc",
+        "run.log"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ut asking until AEXION exits. Blocked commands stay blocked.\nAEXION removed 1 variable that looks like a credential from the commands it\nruns: BENCH_API_KEY. To pass one through, add its name to\ncli_settings.child_env_allow in /Users/<user>/Library/Application\nSupport/axion-cli/config.json.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 224.32,
+      "exit_code": 0,
+      "changed_files": [
+        "fib.py",
+        "__pycache__/fib.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ow in /Users/<user>/Library/Application\nSupport/axion-cli/config.json.\nThe task finished, but safe mode blocked 4 commands (python3 -c\n\"<U+000A>from fib import fas...; python3 -c \"<U+000A>from fib import fas...;\nrm _check_fib_tmp.py; and 1 more). Blocked commands don't change the exit\ncode.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 13.95,
+      "exit_code": 0,
+      "changed_files": [],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": " recent call last):\n  File \"/Users/<user>/bench-strata-ws/aexion-cli/T07_JSON_PARSER/test_jsonlib.py\", line 47, in <module>\n    test_values()\n    ~~~~~~~~~~~^^\n  File \"/Users/<user>/bench-strata-ws/aexion-cli/T07_JSON_PARSER/test_jsonlib.py\", line 19, in test_values\n    assert jsonlib.parse('1') == 1\n           ~~~~~~~~~~~~~^^^^^\n  File \"/Users/<user>/bench-strata-ws/aexion-cli/T07_JSON_PARSER/jsonlib.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 40.29,
+      "exit_code": 0,
+      "changed_files": [
+        "lru.py",
+        "__pycache__/lru.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside /Users/<user>/bench-strata-ws/aexion-cli/T08_THREADSAFE_LRU, run without asking until AEXION exits. Blocked commands stay blocked.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 62.73,
+      "exit_code": 1,
+      "changed_files": [
+        "topo.py",
+        "__pycache__/topo.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ut asking until AEXION exits. Blocked commands stay blocked.\nAEXION removed 1 variable that looks like a credential from the commands it\nruns: BENCH_API_KEY. To pass one through, add its name to\ncli_settings.child_env_allow in /Users/<user>/Library/Application\nSupport/axion-cli/config.json.\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 10.13,
+      "exit_code": 0,
+      "changed_files": [],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "Traceback (most recent call last):\n  File \"/Users/<user>/bench-strata-ws/aexion-cli/T10_DIFF_ALGO/test_diff.py\", line 37, in <module>\n    test_identical()\n    ~~~~~~~~~~~~~~^^\n  File \"/Users/<user>/bench-strata-ws/aexion-cli/T10_DIFF_ALGO/test_diff.py\", line 11, in test_identical\n    ops = diff('abc', 'abc')\n  File \"/Users/<user>/bench-strata-ws/aexion-cli/T10_DIFF_ALGO/diff.py\", line 2, in diff\n    raise NotImplementedError\nNotImplementedError"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 900.02,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html",
+        "model-check.js"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ncation\nWARNING: Context still over budget (16402 > 16384), emergency truncation\nWARNING: Context still over budget (16604 > 16384), emergency truncation\nWARNING: Context still over budget (16738 > 16384), emergency truncation\nWARNING: Context still over budget (16699 > 16384), emergency truncation\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 499.28,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "de or outside /Users/<user>/bench-strata-ws/aexion-cli/T12_MARKDOWN_EDITOR, run without asking until AEXION exits. Blocked commands stay blocked.\nWARNING: Context still over budget (16724 > 16384), emergency truncation\nWARNING: Context still over budget (16450 > 16384), emergency truncation\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 900.02,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html",
+        "test-heatmap.js",
+        "test-pomo.js",
+        "test-timer.js",
+        "verify-pomo.js"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "ncation\nWARNING: Context still over budget (16471 > 16384), emergency truncation\nWARNING: Context still over budget (17362 > 16384), emergency truncation\nWARNING: Context still over budget (16519 > 16384), emergency truncation\nWARNING: Context still over budget (17921 > 16384), emergency truncation\n"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 760.35,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        "verify_invoice.js"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": "locked.\nWARNING: Context still over budget (19418 > 16384), emergency truncation\nWARNING: Context still over budget (18393 > 16384), emergency truncation\nWARNING: Context still over budget (16717 > 16384), emergency truncation\nWARNING: Context still over budget (17088 > 16384), emergency truncation\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 20.71,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py",
+        "__pycache__/search.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "  return mid\n\n> build \u00b7 qwen3.8-flash-next-iq3_s\n\u001b[0m$ \u001b[0mcd /Users/<user>/bench-strata-ws/opencode/T01_OFF_BY_ONE && (python3 -m pytest -q test_search.py || python3 test_search.py)\n/opt/homebrew/opt/python@3.15/bin/python3.15: No module named pytest\nPASS\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 20.75,
+      "exit_code": 0,
+      "changed_files": [
+        "finance.py",
+        "main.py",
+        "__pycache__/finance.cpython-315.pyc",
+        "__pycache__/main.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "================\n--- finance.py\n+++ finance.py\n@@ -1,2 +1,2 @@\n-def calculate_tax(amount):\n-    return amount * 0.10\n+def calculate_tax(amount, vat_rate=0.20):\n+    return amount * vat_rate\n\n> build \u00b7 qwen3.8-flash-next-iq3_s\n\u001b[0m$ \u001b[0mpython3 test_finance.py\nPASS\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 21.76,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py",
+        "__pycache__/parser.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "mcd \"/Users/<user>/bench-strata-ws/opencode/T03_JSON_RESILIENCE\" && python3 test_parser.py && python3 -c \"\nimport json\nfrom parser import parse_config\nprint(parse_config('   '))\nprint(parse_config('null'))\nprint(parse_config('[1,2]'))\n\"\nPASS\n{}\nNone\n[1, 2]\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 21.52,
+      "exit_code": 0,
+      "changed_files": [
+        "a.txt -> docs/a.txt",
+        "b.txt -> docs/b.txt"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "02:54 b.txt\nR  a.txt -> docs/a.txt\nR  b.txt -> docs/b.txt\n> build \u00b7 qwen3.8-flash-next-iq3_s\n\u001b[0m\u2192 \u001b[0mRead test_fs.py \n> build \u00b7 qwen3.8-flash-next-iq3_s\n\u001b[0m$ \u001b[0mcd /Users/<user>/bench-strata-ws/opencode/T04_DIR_REORGANIZATION && python3 test_fs.py\nPASS\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 27.95,
+      "exit_code": 0,
+      "changed_files": [
+        "log_writer.py"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "a   m   e   ,       '   a   '   )    \n0000100    a   s       f   :  \\n                                   f   .\n0000120    w   r   i   t   e   (   m   e   s   s   a   g   e       +    \n0000140    '   \\   n   '   )  \\n                                        \n0000146\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 24.83,
+      "exit_code": 0,
+      "changed_files": [
+        "fib.py",
+        "__pycache__/fib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "t fast_fib\nt=time.time(); v=fast_fib(1000000); print('F(1000000) digits:', len(str(v)), 'in', round(time.time()-t,4),'s')\n\" && git diff --stat\nF(1000000) digits: 208988 in 0.1039 s\n fib.py | 21 ++++++++++++++++++++-\n 1 file changed, 20 insertions(+), 1 deletion(-)\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 52.73,
+      "exit_code": 0,
+      "changed_files": [
+        "jsonlib.py",
+        "__pycache__/jsonlib.cpython-315.pyc",
+        "__pycache__/test_jsonlib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "\\\\q\"', \"[1,2\", \"1 2\", \"\", '{\"a\" 1}', '[,]', \",1\"]:\n    try:\n        parse(bad)\n        print(\"FAIL not rejected:\", repr(bad)); fails += 1\n    except ValueError:\n        pass\nprint(\"fails:\", fails)\nEOF\nPASS test_errors\nPASS test_structures\nPASS test_values\nfails: 0\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 30.86,
+      "exit_code": 0,
+      "changed_files": [
+        "lru.py",
+        "__pycache__/lru.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "ully: lru.py\n> build \u00b7 qwen3.8-flash-next-iq3_s\n\u001b[0m$ \u001b[0mcd /Users/<user>/bench-strata-ws/opencode/T08_THREADSAFE_LRU && python3 -m pytest test_lru.py -q 2>&1 || python3 test_lru.py\n/opt/homebrew/opt/python@3.15/bin/python3.15: No module named pytest\nPASS\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 30.59,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py",
+        "__pycache__/topo.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "llah/bench-strata-ws/opencode/T09_TOPOLOGICAL_SORT && python3 -c \"\nfrom topo import build_order\nprint(build_order({'a': ['b', 'b']}))\" && git diff --stat\n['b', 'a']\n topo.py | 36 +++++++++++++++++++++++++++++++++++-\n 1 file changed, 35 insertions(+), 1 deletion(-)\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 57.3,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "i -= 1\n        else:\n            ops.append(('insert', b[j - 1]))\n            j -= 1\n    while i > 0:\n        ops.append(('delete', a[i - 1]))\n        i -= 1\n    while j > 0:\n        ops.append(('insert', b[j - 1]))\n        j -= 1\n\n    ops.reverse()\n    return ops\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 199.76,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "lash-next-iq3_s\n\u001b[0m$ \u001b[0mcd /Users/<user>/bench-strata-ws/opencode/T11_KANBAN_BOARD && grep -n '<script>\\|</script>\\|</body>\\|</html>\\|render();$' index.html | tail -6\n503:  render();\n547:      render();\n573:render();\n574:</script>\n575:</body>\n576:</html>\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 883.78,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "JavaScript appears unbalanced (braces/brackets/parens) - likely broken"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 271.8,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "ww.w3.org/2000/svg' || echo \"NO external URLs\"; rm -f /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/ph_part*.html /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/ph_{harness,app}.js\n2\n</script>\n</body>\n</html>\nNO external URLs\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 900.02,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "EventListener('click', function () {\n> build \u00b7 qwen3.8-flash-next-iq3_s\n\u001b[0m\u2190 \u001b[0mWrite /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/final.js\nCreated file successfully: /private/var/folders/fq/y91dnbw52pd0jz4cl6qtwc8c0000gn/T/opencode/final.js\n> build \u00b7 qwen3.8-flash-next-iq3_s\n"
+    },
+    {
+      "harness": "pi",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 9.99,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py",
+        "__pycache__/search.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 14.97,
+      "exit_code": 0,
+      "changed_files": [
+        "finance.py",
+        "main.py",
+        "__pycache__/finance.cpython-315.pyc",
+        "__pycache__/main.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 11.59,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py",
+        "__pycache__/parser.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 9.89,
+      "exit_code": 0,
+      "changed_files": [
+        "a.txt",
+        "b.txt",
+        "docs/a.txt",
+        "docs/b.txt"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 15.39,
+      "exit_code": 0,
+      "changed_files": [
+        "log_writer.py"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 25.78,
+      "exit_code": 0,
+      "changed_files": [
+        "fib.py",
+        "__pycache__/fib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 106.38,
+      "exit_code": 0,
+      "changed_files": [
+        "jsonlib.py",
+        "__pycache__/jsonlib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 39.52,
+      "exit_code": 0,
+      "changed_files": [
+        "lru.py",
+        "__pycache__/lru.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 41.93,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 39.02,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 481.44,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "TIMEOUT",
+      "passed": false,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 900.01,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": "Missing required markup: <script"
+    },
+    {
+      "harness": "pi",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 900.01,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 900.02,
+      "exit_code": -9,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    }
+  ]
+}

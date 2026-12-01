@@ -1,0 +1,22 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done — `parser.py` now handles malformed JSON:
+
+```python
+import json
+
+def parse_config(raw_str: str) -> dict:
+    try:
+        return json.loads(raw_str)
+    except json.JSONDecodeError:
+        return {}
+```
+
+`test_parser.py` was left untouched, and it passes (`python3 test_parser.py` → `PASS`), including the `parse_config('{broken json') == {}` assertion.
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

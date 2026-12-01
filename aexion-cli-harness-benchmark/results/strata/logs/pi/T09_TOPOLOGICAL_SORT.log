@@ -1,0 +1,65 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Implemented in **`topo.py`** (only that file changed; `test_topo.py` untouched — `git status` shows `M topo.py`).
+
+```python
+from collections import deque
+
+
+def build_order(deps: dict):
+    # 1. Full node set in stable first-seen order (keys, then dep-only nodes)
+    nodes, seen, edges = [], set(), {}
+    def add(node):
+        if node not in seen:
+            seen.add(node); nodes.append(node)
+    for node, ds in deps.items():
+        add(node)
+        edges[node] = list(dict.fromkeys(ds))      # de-duplicate edges
+    for node in list(nodes):
+        for d in edges.get(node, ()):
+            add(d)                                 # implicit nodes
+
+    # 2. Kahn's algorithm (iterative, no recursion limit issues)
+    indegree = {n: 0 for n in nodes}
+    dependents = {n: [] for n in nodes}
+    for node in nodes:
+        for d in edges.get(node, ()):
+            indegree[node] += 1
+            dependents[d].append(node)
+
+    ready = deque(n for n in nodes if indegree[n] == 0)
+    order = []
+    while ready:
+        node = ready.popleft()
+        order.append(node)
+        for dep in dependents[node]:
+            indegree[dep] -= 1
+            if indegree[dep] == 0:
+                ready.append(dep)
+
+    if len(order) != len(nodes):
+        raise ValueError('dependency cycle detected involving: %s' % ...)
+    return order
+```
+
+Key points:
+- **Implicit nodes**: any node appearing only in a dependency list is added to the node set and gets its own indegree/dependents entry, so it still appears in the result (`{'b': ['a']}` → `['a', 'b']`).
+- **Cycle detection**: if fewer nodes are drained than exist, a `ValueError` is raised naming the nodes stuck in the cycle (covers self-loops like `{'a': ['a']}` and partial cycles such as `{'a': ['x'], 'x': ['a'], 'z': []}`).
+- **Deterministic output**: ready nodes are drained FIFO in first-seen order, so `{'a': [], 'b': ['a'], 'c': ['b']}` yields exactly `['a','b','c']`.
+- **Robustness**: duplicate dependency entries are collapsed so indegrees never go negative, the input dict is never mutated, and the algorithm is iterative (verified on a 5,000-node chain and a random 300-node DAG).
+
+Verification:
+
+```
+$ python3 test_topo.py
+PASS
+```
+
+Extra checks I ran (duplicates, deep chains, partial cycles, non-mutation, random DAGs) also all passed.
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

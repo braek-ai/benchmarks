@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkwell — Markdown Notes &amp; Scratchpad</title>
+<style>
+/* ============================== tokens ============================== */
+:root{
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --bg:        #f6f5f1;
+  --panel:     #fffefb;
+  --panel-2:   #faf9f5;
+  --ink:       #1d2129;
+  --ink-soft:  #3d434e;
+  --muted:     #7c828d;
+  --line:      #e6e3db;
+  --line-2:    #d8d4ca;
+  --hover:     #f1efe9;
+  --accent:    #3f5c9e;
+  --accent-bg: #eef2fa;
+  --code-bg:   #f3f1eb;
+  --mark:      #fff3bf;
+  --shadow:    0 1px 2px rgba(20,24,31,.05), 0 8px 24px -18px rgba(20,24,31,.25);
+  --radius:    9px;
+}
+[data-theme="dark"]{
+  --bg:        #14171c;
+  --panel:     #1a1e24;
+  --panel-2:   #171b21;
+  --ink:       #e7eaef;
+  --ink-soft:  #c4c9d2;
+  --muted:     #8b93a0;
+  --line:      #272d36;
+  --line-2:    #333b46;
+  --hover:     #22272f;
+  --accent:    #93b0f5;
+  --accent-bg: #1f2836;
+  --code-bg:   #20252d;
+  --mark:      #4a441f;
+  --shadow:    0 1px 2px rgba(0,0,0,.3), 0 10px 30px -20px rgba(0,0,0,.6);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; height:100dvh; overflow:hidden;
+  display:flex; flex-direction:column;
+  background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent-bg); color:var(--ink)}
+button{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+
+/* ============================== header ============================== */
+header{
+  flex:0 0 auto; display:flex; align-items:center; gap:18px;
+  padding:11px 18px; background:var(--panel);
+  border-bottom:1px solid var(--line);
+  transition:transform .35s cubic-bezier(.4,0,.2,1), opacity .25s;
+}
+.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.brand .glyph{
+  width:22px;height:22px;flex:0 0 auto;border-radius:6px;
+  background:linear-gradient(150deg,var(--accent),#8d6bd0);
+  display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;
+  font-family:var(--serif);
+}
+.brand .name{font-size:13.5px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.doc-name{
+  font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:34ch;padding-left:14px;position:relative;
+}
+.doc-name::before{
+  content:"";position:absolute;left:0;top:50%;width:1px;height:13px;
+  transform:translateY(-50%);background:var(--line-2);
+}
+.stats{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:12.5px;color:var(--muted)}
+.stat{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b{color:var(--ink);font-weight:600;font-size:13px}
+.stat.flash b{animation:pop .35s ease}
+@keyframes pop{0%{transform:translateY(2px);opacity:.55}100%{transform:none;opacity:1}}
+.saved{
+  display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+  white-space:nowrap;transition:opacity .4s;
+}
+.saved .pip{width:6px;height:6px;border-radius:50%;background:#57a86b;box-shadow:0 0 0 3px rgba(87,168,107,.16)}
+.saved.pending .pip{background:#d9a441;box-shadow:0 0 0 3px rgba(217,164,65,.16)}
+.saved.hidden{opacity:0}
+.actions{display:flex;align-items:center;gap:8px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border:1px solid var(--line-2);border-radius:var(--radius);
+  background:var(--panel);font-size:12.5px;font-weight:520;cursor:pointer;
+  transition:background .16s,border-color .16s,transform .12s,box-shadow .16s;
+}
+.btn:hover{background:var(--hover);border-color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff;box-shadow:var(--shadow)}
+[data-theme="dark"] .btn.primary{color:#131922}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--hover)}
+.icon-btn{width:32px;padding:6px 0;justify-content:center;font-size:14px}
+
+/* ============================== split ============================== */
+main{flex:1 1 auto;display:flex;min-height:0;position:relative}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel)}
+.pane-editor{flex:0 0 var(--split,50%)}
+.pane-preview{flex:1 1 0;background:var(--panel-2)}
+.pane-bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:4px;
+  padding:6px 12px;border-bottom:1px solid var(--line);
+  background:var(--panel);min-height:38px;
+}
+.pane-preview .pane-bar{background:var(--panel-2)}
+.pane-label{
+  font-size:10.5px;font-weight:650;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);margin-right:6px;white-space:nowrap;
+}
+.tool{
+  min-width:28px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:7px;
+  background:transparent;cursor:pointer;color:var(--ink-soft);
+  font-size:12.5px;line-height:1;display:grid;place-items:center;
+  transition:background .14s,color .14s,border-color .14s;
+}
+.tool:hover{background:var(--hover);border-color:var(--line);color:var(--ink)}
+.tool.b{font-weight:800}
+.tool.i{font-style:italic;font-family:var(--serif);font-size:14px}
+.tool.mono{font-family:var(--mono);font-size:11.5px}
+.tool.serif{font-family:var(--serif);font-size:15px}
+.sep{width:1px;height:16px;background:var(--line);margin:0 5px}
+.spacer{flex:1 1 auto}
+
+#editor{
+  flex:1 1 auto;width:100%;height:100%;resize:none;border:0;
+  background:transparent;color:var(--ink);
+  font-family:var(--mono);font-size:14.5px;line-height:1.75;letter-spacing:.002em;
+  padding:26px 30px 45vh; tab-size:4; caret-color:var(--accent);
+}
+#editor:focus{outline:none}
+#editor::placeholder{color:var(--muted);opacity:.75}
+
+.divider{
+  flex:0 0 8px;cursor:col-resize;position:relative;background:transparent;
+  border-left:1px solid var(--line);border-right:1px solid var(--line);
+}
+.divider::after{
+  content:"";position:absolute;top:50%;left:50%;width:2px;height:34px;
+  transform:translate(-50%,-50%);border-radius:2px;background:var(--line-2);
+  transition:background .18s,height .18s;
+}
+.divider:hover::after,.divider.drag::after{background:var(--accent);height:60px}
+body.dragging{cursor:col-resize;user-select:none}
+body.dragging .divider::after{background:var(--accent);height:70px}
+
+/* ============================== preview ============================== */
+#preview{
+  flex:1 1 auto;overflow:auto;padding:30px 34px 45vh;
+  font-family:var(--serif);color:var(--ink-soft);
+  font-size:16.5px;line-height:1.72;
+}
+#preview > .inner{max-width:70ch;margin:0 auto}
+#preview h1,#preview h2,#preview h3,#preview h4,#preview h5,#preview h6{
+  font-family:var(--sans);color:var(--ink);line-height:1.28;
+  margin:1.7em 0 .55em;letter-spacing:-.012em;font-weight:650;
+}
+#preview > .inner > :first-child{margin-top:0}
+#preview h1{font-size:1.95em;font-weight:700}
+#preview h2{font-size:1.45em;padding-bottom:.28em;border-bottom:1px solid var(--line)}
+#preview h3{font-size:1.2em}
+#preview h4{font-size:1.05em}
+#preview h5,#preview h6{font-size:.95em;color:var(--muted)}
+#preview p{margin:0 0 1.05em}
+#preview a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(63,92,158,.32)}
+#preview a:hover{border-bottom-color:var(--accent)}
+#preview strong{color:var(--ink);font-weight:700}
+#preview em{font-style:italic}
+#preview del{color:var(--muted)}
+#preview mark{background:var(--mark);color:inherit;padding:.05em .25em;border-radius:3px}
+#preview ul,#preview ol{margin:0 0 1.05em;padding-left:1.5em}
+#preview li{margin:.28em 0}
+#preview li > ul,#preview li > ol{margin:.3em 0}
+#preview ul li::marker{color:var(--muted)}
+#preview ol li::marker{color:var(--muted);font-family:var(--sans);font-size:.85em}
+#preview li.task{list-style:none;margin-left:-1.25em;display:flex;gap:.55em;align-items:flex-start}
+#preview li.task input{margin-top:.42em;accent-color:var(--accent);width:14px;height:14px;flex:0 0 auto}
+#preview li.task.done{color:var(--muted)}
+#preview blockquote{
+  margin:0 0 1.05em;padding:.15em 0 .15em 1.1em;
+  border-left:3px solid var(--line-2);color:var(--muted);font-style:italic;
+}
+#preview blockquote p:last-child{margin-bottom:0}
+#preview code{
+  font-family:var(--mono);font-size:.855em;
+  background:var(--code-bg);border:1px solid var(--line);
+  padding:.12em .35em;border-radius:5px;color:var(--ink);
+}
+#preview pre{
+  margin:0 0 1.15em;padding:14px 16px;overflow-x:auto;
+  background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius);
+}
+#preview pre code{background:none;border:0;padding:0;font-size:13.2px;line-height:1.62;color:var(--ink);display:block}
+#preview hr{border:0;border-top:1px solid var(--line-2);margin:2em 0}
+#preview img{max-width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line);display:block;margin:.4em 0}
+#preview table{border-collapse:collapse;margin:0 0 1.15em;font-family:var(--sans);font-size:.92em;width:100%}
+#preview th,#preview td{border:1px solid var(--line);padding:7px 11px;text-align:left}
+#preview th{background:var(--code-bg);color:var(--ink);font-weight:650}
+#preview tbody tr:nth-child(even){background:var(--panel)}
+.empty{color:var(--muted);font-style:italic;font-size:15px}
+.empty kbd{
+  font-family:var(--mono);font-size:11.5px;font-style:normal;
+  border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;
+  padding:1px 6px;background:var(--panel);color:var(--ink);
+}
+
+/* ============================== footer ============================== */
+footer{
+  flex:0 0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:7px 18px;background:var(--panel);border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+}
+footer .hint{display:flex;align-items:center;gap:6px;white-space:nowrap}
+footer kbd{
+  font-family:var(--mono);font-size:10.5px;border:1px solid var(--line-2);
+  border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--panel-2);color:var(--ink-soft);
+}
+footer .right{margin-left:auto;display:flex;gap:14px;align-items:center}
+#cursorPos{white-space:nowrap}
+
+/* ============================== focus mode ============================== */
+body.focus header{transform:translateY(-100%);opacity:0;pointer-events:none}
+body.focus main{margin-top:calc(-1 * var(--headh,58px))}
+body.focus footer .hint{opacity:.35}
+header{position:relative;z-index:2}
+body.focus header:hover{transform:none;opacity:1;pointer-events:auto}
+
+/* ============================== responsive / print ============================== */
+@media (max-width:860px){
+  header{flex-wrap:wrap;gap:10px;padding:9px 12px}
+  .doc-name{display:none}
+  .stats{width:100%;order:3;margin-left:0;justify-content:space-between;gap:10px}
+  main{flex-direction:column}
+  .pane-editor{flex:1 1 50%}
+  .divider{display:none}
+  #editor,#preview{padding-left:16px;padding-right:16px}
+  body.split-toggle .pane-preview{display:none}
+}
+@media (max-width:520px){
+  .brand .name{display:none}
+  footer .hint{display:none}
+}
+@media print{
+  header,footer,.divider,.pane-editor,.pane-bar{display:none !important}
+  body{overflow:visible;height:auto;background:#fff}
+  main{display:block}
+  .pane-preview{background:#fff;display:block}
+  #preview{overflow:visible;padding:0;font-size:12pt}
+}
+</style>
+</head>
+
+<body>
+<header id="topbar">
+  <div class="brand">
+    <span class="glyph" aria-hidden="true">I</span>
+    <span class="name">Inkwell</span>
+  </div>
+  <span class="doc-name" id="docName">untitled.md</span>
+
+  <div class="stats" role="status" aria-live="polite">
+    <span class="stat" id="statWords"><b>0</b> words</span>
+    <span class="stat" id="statChars"><b>0</b> chars</span>
+    <span class="stat" id="statRead"><b>0</b> min read</span>
+    <span class="saved hidden" id="savedFlag"><span class="pip"></span><span id="savedText">Saved</span></span>
+  </div>
+
+  <div class="actions">
+    <button class="btn ghost icon-btn" id="btnTheme" title="Toggle light / dark theme" aria-label="Toggle theme">◐</button>
+    <button class="btn ghost icon-btn" id="btnFocus" title="Focus mode (Ctrl+Shift+F)" aria-label="Toggle focus mode">⤢</button>
+    <button class="btn ghost" id="btnClear" title="Clear the editor">Clear</button>
+    <button class="btn ghost" id="btnSample" title="Load a sample note">Sample</button>
+    <button class="btn" id="btnCopy" title="Copy the markdown source">Copy</button>
+    <button class="btn primary" id="btnDownload" title="Download as .md (Ctrl+S)">↓ .md</button>
+  </div>
+</header>
+
+<main id="split">
+  <section class="pane pane-editor">
+    <div class="pane-bar">
+      <span class="pane-label">Markdown</span>
+      <button class="tool" data-md="h" title="Heading">H1</button>
+      <button class="tool b" data-md="bold" title="Bold (Ctrl+B)">B</button>
+      <button class="tool i" data-md="italic" title="Italic (Ctrl+I)">I</button>
+      <button class="tool mono" data-md="code" title="Inline code">&lt;/&gt;</button>
+      <button class="tool mono" data-md="link" title="Link (Ctrl+K)">↗</button>
+      <button class="tool" data-md="ul" title="Bulleted list">•—</button>
+      <button class="tool" data-md="quote" title="Blockquote">❝</button>
+      <span class="sep"></span>
+      <button class="tool serif" data-md="hr" title="Horizontal rule">—</button>
+      <span class="spacer"></span>
+      <span class="pane-label" id="lineCount">0 lines</span>
+    </div>
+    <textarea id="editor" spellcheck="true" autocomplete="off" autocapitalize="off"
+      placeholder="Start typing markdown…
+
+# A heading
+**bold**, *italic*, `code`
+- a list item
+> a quote
+[a link](https://example.com)"></textarea>
+  </section>
+
+  <div class="divider" id="divider" role="separator" aria-orientation="vertical"
+       aria-label="Resize panes" tabindex="0"></div>
+
+  <section class="pane pane-preview">
+    <div class="pane-bar">
+      <span class="pane-label">Preview</span>
+      <span class="spacer"></span>
+      <button class="tool" id="btnSync" title="Scroll preview with editor" aria-pressed="true">Sync</button>
+      <button class="tool" id="btnPrint" title="Print / save as PDF">Print</button>
+    </div>
+    <div id="preview"><div class="inner" id="previewInner"></div></div>
+  </section>
+</main>
+
+<footer>
+  <span class="hint"><kbd>Ctrl</kbd><kbd>S</kbd> download</span>
+  <span class="hint"><kbd>Ctrl</kbd><kbd>B</kbd>/<kbd>I</kbd> bold / italic</span>
+  <span class="hint"><kbd>Tab</kbd> indent</span>
+  <span class="hint"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd> focus</span>
+  <span class="right">
+    <span id="cursorPos">Ln 1, Col 1</span>
+    <span id="saveInfo">auto-saves locally</span>
+  </span>
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   Inkwell — a self-contained markdown note & scratchpad.
+   No dependencies: hand-written markdown parser, localStorage persistence,
+   split-pane layout, live stats.
+   ===================================================================== */
+
+/* ------------------------------ markdown parser ------------------------------ */
+const MD = (() => {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  const safeUrl = raw => {
+    const u = String(raw).trim();
+    if (/^(?:javascript|vbscript|data)\s*:/i.test(u)) return "#";
+    return esc(u.replace(/\s+/g, "%20"));
+  };
+
+  /* ---- inline pass: operates on a single logical line (already escaped-safe
+          regions are protected with \u0000 placeholders) ---- */
+  function inline(text) {
+    const store = [];
+    const keep = html => { store.push(html); return "\u0000" + (store.length - 1) + "\u0000"; };
+
+    let s = esc(text);
+
+    // code spans first so their contents are never touched
+    s = s.replace(/(`+)([\s\S]*?)\1/g, (_, ticks, body) =>
+      keep("<code>" + body.replace(/^ | $/g, "") + "</code>"));
+
+    // images then links
+    s = s.replace(/!\[([^\]]*)\]\(\s*(\S+?)(?:\s+["']([^"']*)["'])?\s*\)/g,
+      (_, alt, url, title) => keep('<img src="' + safeUrl(url) + '" alt="' + alt + '"' +
+        (title ? ' title="' + title + '"' : "") + " loading=\"lazy\">"));
+
+    s = s.replace(/\[([^\]]+)\]\(\s*(\S+?)(?:\s+["']([^"']*)["'])?\s*\)/g,
+      (_, label, url, title) => keep('<a href="' + safeUrl(url) + '"' +
+        (title ? ' title="' + title + '"' : "") +
+        (/^https?:/i.test(url) ? ' target="_blank" rel="noopener noreferrer"' : "") +
+        ">" + label + "</a>"));
+
+    // bare autolinks
+    s = s.replace(/(^|[\s(])((?:https?:\/\/|www\.)[^\s<>()]+[^\s<>().,;:!?'"])/g,
+      (m, pre, url) => pre + keep('<a href="' + safeUrl(url.startsWith("www.") ? "https://" + url : url) +
+        '" target="_blank" rel="noopener noreferrer">' + url + "</a>"));
+
+    // raw <html-ish> tags are already escaped; leave them as text (safe)
+
+    // emphasis (order matters: **, __, then *, _, ~~ and ==)
+    s = s.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>")
+         .replace(/(^|\s)\*\*([^\s*](?:[^*]*[^\s*])?)\*\*(?=[\s!?.,;:)]|$)/g, "$1<strong>$2</strong>")
+         .replace(/(^|[^\w])__([^\s_](?:[^_]*[^\s_])?)__(?=[^\w]|$)/g, "$1<strong>$2</strong>")
+         .replace(/(^|\s)\*([^\s*](?:[^*]*[^\s*])?)\*(?=[\s!?.,;:)]|$)/g, "$1<em>$2</em>")
+         .replace(/(^|[^\w])_([^\s_](?:[^_]*[^\s_])?)_(?=[^\w]|$)/g, "$1<em>$2</em>")
+         .replace(/~~([^~\s](?:[^~]*[^\s~])?)~~/g, "<del>$1</del>")
+         .replace(/==([^=\s](?:[^=]*[^\s=])?)==/g, "<mark>$1</mark>");
+
+    // hard line break: two trailing spaces
+    s = s.replace(/ {2,}$/gm, "<br>");
+
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => store[+i]);
+  }
+
+  const isFence = l => /^ {0,3}(```|~~~)/.test(l);
+  const fenceInfo = l => { const m = /^ {0,3}(?:```|~~~)\s*([\w+#-]*)/.exec(l); return m ? m[1] : ""; };
+  const listRe = /^(\s*)([-*+]|\d{1,9}[.)])(\s+)(.*)$/;
+  const indentOf = l => (l.match(/^[ \t]*/)[0].replace(/\t/g, "    ").length);
+
+  /* ---- block pass ---- */
+  function blocks(lines) {
+    const out = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+
+      if (!line.trim()) { i++; continue; }
+
+      // fenced code
+      if (isFence(line)) {
+        const marker = line.trim()[0], info = fenceInfo(line);
+        const buf = []; i++;
+        while (i < lines.length && !(new RegExp("^ {0,3}" + marker.repeat(3)).test(lines[i]) && lines[i].trim().replace(/`|~/g, "").length === 0)) {
+          buf.push(lines[i]); i++;
+        }
+        i++; // closing fence (or EOF)
+        const lang = info ? ' class="lang-' + esc(info) + '"' : "";
+        out.push("<pre><code" + lang + ">" + esc(buf.join("\n")) + "</code></pre>");
+        continue;
+      }
+
+      // thematic break
+      if (/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
+
+      // ATX heading
+      const h = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+      if (h) {
+        const lvl = h[1].length;
+        out.push("<h" + lvl + ">" + inline(h[2]) + "</h" + lvl + ">");
+        i++; continue;
+      }
+
+      // setext heading (=== / --- under a paragraph line)
+      if (i + 1 < lines.length && /^ {0,3}=+\s*$/.test(lines[i + 1]) && line.trim() && !listRe.test(line)) {
+        out.push("<h1>" + inline(line.trim()) + "</h1>"); i += 2; continue;
+      }
+
+      // blockquote
+      if (/^ {0,3}>/.test(line)) {
+        const buf = [];
+        while (i < lines.length && (/^ {0,3}>/.test(lines[i]) || (lines[i].trim() && buf.length && !isFence(lines[i])))) {
+          buf.push(lines[i].replace(/^ {0,3}>\s?/, "")); i++;
+        }
+        out.push("<blockquote>" + blocks(buf) + "</blockquote>");
+        continue;
+      }
+
+      // table
+      if (line.includes("|") && i + 1 < lines.length &&
+          /^[\s|:-]+$/.test(lines[i + 1]) && /-{2,}/.test(lines[i + 1]) === false && /-/.test(lines[i + 1])) {
+        const cells = r => r.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map(c => c.trim());
+        const head = cells(line);
+        const aligns = cells(lines[i + 1]).map(c => {
+          const l = c.startsWith(":"), r = c.endsWith(":");
+          return l && r ? "center" : r ? "right" : l ? "left" : "";
+        });
+        const rows = []; i += 2;
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { rows.push(cells(lines[i])); i++; }
+        const th = head.map((c, n) => "<th" + (aligns[n] ? ' style="text-align:' + aligns[n] + '"' : "") + ">" + inline(c) + "</th>").join("");
+        const body = rows.map(r => "<tr>" + r.map((c, n) =>
+          "<td" + (aligns[n] ? ' style="text-align:' + aligns[n] + '"' : "") + ">" + inline(c) + "</td>").join("") + "</tr>").join("");
+        out.push("<table><thead><tr>" + th + "</tr></thead><tbody>" + body + "</tbody></table>");
+        continue;
+      }
+
+      // lists
+      if (listRe.test(line)) {
+        const consumed = parseList(lines, i, out);
+        i = consumed;
+        continue;
+      }
+
+      // paragraph (lazy continuation absorbs following plain lines)
+      const buf = [line.trim()];
+      i++;
+      while (i < lines.length && lines[i].trim() && !isFence(lines[i]) && !listRe.test(lines[i]) &&
+             !/^ {0,3}>/.test(lines[i]) && !/^ {0,3}#{1,6}\s/.test(lines[i]) &&
+             !/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(lines[i]) && indentOf(lines[i]) < 4) {
+        buf.push(lines[i].trim()); i++;
+      }
+      out.push("<p>" + buf.map(inline).join("\n") + "</p>");
+    }
+    return out.join("\n");
+  }
+
+  /* ---- list parser: handles nesting, loose/tight items, task lists ---- */
+  function parseList(lines, start, out) {
+    const first = listRe.exec(lines[start]);
+    const ordered = /\d/.test(first[2]);
+    const baseIndent = first[1].length;
+    const items = [];            // each: array of raw lines belonging to the item
+    let i = start, loose = false, taskCount = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) {
+        // blank line: loose list if more content follows inside the list
+        if (i + 1 < lines.length && lines[i + 1].trim() &&
+            (listRe.test(lines[i + 1]) || indentOf(lines[i + 1]) > baseIndent)) {
+          loose = true;
+          if (items.length) items[items.length - 1].push("");
+          i++; continue;
+        }
+        break;
+      }
+      const m = listRe.exec(line);
+      if (m && m[1].length <= baseIndent && sameKind(m[2], ordered) && m[1].length >= baseIndent) {
+        items.push([m[3] === "" ? m[4] : m[4]]);
+        i++; continue;
+      }
+      if (m && m[1].length <= baseIndent && !sameKind(m[2], ordered)) break;   // sibling list restarts
+      if (indentOf(line) > baseIndent && items.length) {                       // continuation / nested
+        items[items.length - 1].push(line.slice(Math.min(baseIndent + 2, indentOf(line))));
+        i++; continue;
+      }
+      if (items.length && items[items.length - 1].length && line.trim() && !isFence(line) &&
+          !/^ {0,3}#{1,6}\s/.test(line) && !/^ {0,3}>/.test(line)) {           // lazy paragraph continuation
+        items[items.length - 1].push(line.trim()); i++; continue;
+      }
+      break;
+    }
+
+    const tag = ordered ? "ol" : "ul";
+    const startNum = ordered ? parseInt(first[2], 10) : 1;
+    const html = items.map(raw => {
+      const joined = raw.join("\n");
+      const task = /^\[([ xX])\]\s+([\s\S]*)$/.exec(joined);
+      let cls = "", box = "";
+      if (task) {
+        const done = task[1].toLowerCase() === "x";
+        taskCount++;
+        cls = ' class="task' + (done ? " done" : "") + '"';
+        box = '<input type="checkbox" disabled' + (done ? " checked" : "") + ">";
+        return "<li" + cls + ">" + box + "<span>" + renderBlocks(split(task[2]), loose) + "</span></li>";
+      }
+      return "<li" + cls + ">" + renderBlocks(split(joined), loose) + "</li>";
+    }).join("");
+
+    out.push("<" + tag + (startNum !== 1 ? ' start="' + startNum + '"' : "") + ">" + html + "</" + tag + ">");
+    return i;
+  }
+
+  const sameKind = (marker, ordered) => ordered ? /\d/.test(marker) : !/\d/.test(marker);
+  const split = t => t.split(/\r?\n/);
+
+  function renderBlocks(lines, loose) {
+    const html = blocks(lines);
+    if (loose) return html;
+    // tight list: unwrap a lone leading/trailing <p> for snappier spacing
+    return html.replace(/^<p>([\s\S]*?)<\/p>\n?/, "$1<br>")
+               .replace(/<p>([\s\S]*?)<\/p>$/, "$1");
+  }
+
+  function render(src) {
+    const text = String(src).replace(/\r\n?/g, "\n");
+    const fences = (text.match(/(```|~~~)/g) || []).length;
+    const lines = split(text);
+    if (fences % 2 === 1) lines.push("```");   // keep an open fence from swallowing the page
+    return blocks(lines);
+  }
+
+  return { render, escapeHtml: esc };
+})();
+
+/* ------------------------------ elements & state ------------------------------ */
+const $ = id => document.getElementById(id);
+const editor = $("editor"), previewInner = $("previewInner"), preview = $("preview");
+const statWords = $("statWords"), statChars = $("statChars"), statRead = $("statRead");
+const savedFlag = $("savedFlag"), savedText = $("savedText"), docName = $("docName");
+const lineCount = $("lineCount"), cursorPos = $("cursorPos"), saveInfo = $("saveInfo");
+
+const KEY_NOTE = "inkwell.note.v1";
+const KEY_PREFS = "inkwell.prefs.v1";
+const store = (() => {                       // localStorage may be unavailable (private mode)
+  try { const k = "__t"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; }
+  catch (e) { return null; }
+})();
+const load = (k, fb) => { try { return store ? JSON.parse(store.getItem(k)) ?? fb : fb; }
+                          catch (e) { return fb; } };
+const save = (k, v) => { try { if (store) store.setItem(k, JSON.stringify(v)); return true; }
+                         catch (e) { return false; } };
+
+let prefs = Object.assign({ split: 50, theme: "light", sync: true, focus: false }, load(KEY_PREFS, {}));
+const writePrefs = () => save(KEY_PREFS, prefs);
+
+/* ------------------------------ sample note ------------------------------ */
+const SAMPLE = `# Inkwell
+
+A quiet place to **think in markdown**. Everything you type is saved in this
+browser automatically — nothing is sent anywhere.
+
+## Why it exists
+
+Writing tools get in the way. This one is two panes, a cursor, and a preview
+that keeps up. *Formatting stays visible the moment you type it.*
+
+- Live preview as you write
+- Word, character and reading-time counts
+- Auto-save to \`localStorage\`
+- Download the note as a \`.md\` file
+
+### A few formatting tricks
+
+You can write \`inline code\`, ~~strikethrough~~, ==highlights==, and
+links like [example.com](https://example.com) or a bare https://duckduckgo.com.
+
+> Simplicity is a promise you have to keep re-earning,
+> every single release.
+
+#### Code block
+
+\`\`\`js
+const notes = load("inkwell.note.v1", "");
+render(notes);          // re-render on every keystroke
+\`\`\`
+
+#### Task list
+
+- [x] Split panes
+- [x] Markdown renderer
+- [ ] Write the weekly review
+
+#### Table
+
+| Shortcut            | What it does        |
+|:--------------------|:--------------------|
+| Ctrl / Cmd + S      | Download \`.md\`     |
+| Ctrl / Cmd + B      | Bold                |
+| Ctrl / Cmd + Shift + F | Focus mode       |
+
+---
+
+1. Numbered lists work too
+2. Indent a line to nest
+3. Blank line between items makes the list *loose*
+
+![placeholder](https://via.placeholder.com/1)
+
+Happy writing.
+`;
+
+/* ------------------------------ rendering & stats ------------------------------ */
+let rafId = 0;
+function scheduleRender() {
+  if (rafId) return;
+  rafId = requestAnimationFrame(() => { rafId = 0; render(); });
+}
+
+function render() {
+  const src = editor.value;
+  previewInner.innerHTML = src.trim()
+    ? MD.render(src)
+    : '<p class="empty">Nothing yet. Type markdown on the left — or press <kbd>Sample</kbd>.</p>';
+  updateStats(src);
+}
+
+function countWords(src) {
+  const stripped = src
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`[^`\n]*`/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[#>*_~=|`-]+/g, " ");
+  const m = stripped.match(/[A-Za-z\u00C0-\u024F\u0400-\u04FF\u4E00-\u9FFF0-9_'’-]+/g);
+  return m ? m.length : 0;
+}
+
+function setStat(node, value, unit) {
+  const b = node.querySelector("b");
+  if (b.textContent !== String(value)) {
+    b.textContent = value;
+    node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash");
+  }
+  if (node.lastChild.nodeValue !== " " + unit) node.lastChild.nodeValue = " " + unit;
+}
+
+function updateStats(src) {
+  const words = countWords(src);
+  setStat(statWords, words, "words");
+  setStat(statChars, src.length, src.length === 1 ? "char" : "chars");
+  setStat(statRead, words ? Math.max(1, Math.round(words / 225)) : 0, "min read");
+  lineCount.textContent = (src.split("\n").length) + " lines";
+}
+
+function updateCursor() {
+  const upto = editor.value.slice(0, editor.selectionStart).split("\n");
+  cursorPos.textContent = "Ln " + upto.length + ", Col " + (upto[upto[0].length] + 1);
+}
+
+/* ------------------------------ persistence ------------------------------ */
+let savedTimer = 0, dirtyAt = 0;
+function flagSaved(state) {
+  savedFlag.classList.remove("hidden");
+  savedFlag.classList.toggle("pending", state === "pending");
+  savedText.textContent = state === "pending" ? "Saving…" : (state === "error" ? "Not saved" : "Saved");
+}
+function persist() {
+  clearTimeout(savedTimer);
+  dirtyAt = Date.now();
+  flagSaved("pending");
+  savedTimer = setTimeout(() => {
+    const ok = save(KEY_NOTE, { text: editor.value, at: Date.now() });
+    flagSaved(ok ? "saved" : "error");
+    saveInfo.textContent = ok
+      ? "saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "storage unavailable — copy your note before closing";
+  }, 350);
+}
+
+/* ------------------------------ download / copy / clear ------------------------------ */
+function titleOf(src) {
+  const h = /^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/m.exec(src);
+  if (h) return h[1].trim();
+  const first = src.split("\n").map(s => s.trim()).find(Boolean);
+  return first ? first.slice(0, 60) : "";
+}
+const slug = t => (t || "").toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "untitled";
+
+function download() {
+  const text = editor.value;
+  const name = slug(titleOf(text)) + ".md";
+  const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  docName.textContent = name;
+  flash("Downloaded " + name);
+}
+
+let flashTimer = 0;
+function flash(msg) {
+  flagSaved("saved");
+  savedText.textContent = msg;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => flagSaved("saved"), 2200);
+}
+
+async function copySource() {
+  const text = editor.value;
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+    else {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    flash("Copied markdown");
+  } catch (e) { flash("Copy failed"); }
+}
+
+/* ------------------------------ editor text helpers ------------------------------ */
+function replaceRange(from, to, text, selFrom, selTo) {
+  editor.setRangeText(text, from, to, "end");
+  if (selFrom != null) editor.setSelectionRange(selFrom, selTo == null ? selFrom : selTo);
+  editor.focus();
+  scheduleRender(); persist();
+}
+function surround(before, after, placeholder) {
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  const sel = editor.value.slice(s, e);
+  if (sel && editor.value.slice(s - before.length, s) === before &&
+      editor.value.slice(e, e + after.length) === after) {          // toggle formatting off
+    replaceRange(s - before.length, e + after.length, sel, s - before.length, e - before.length);
+    return;
+  }
+  const body = sel || placeholder || "";
+  replaceRange(s, e, before + body + after, s + before.length, s + before.length + body.length);
+}
+function prefixLines(makePrefix) {
+  const v = editor.value;
+  const start = v.lastIndexOf("\n", editor.selectionStart - 1) + 1;
+  let end = v.indexOf("\n", editor.selectionEnd); if (end === -1) end = v.length;
+  const lines = v.slice(start, end).split("\n");
+  const marker = /^(\s*)(?:[-*+]\s|\d+[.)]\s|>\s|#{1,6}\s)/;
+  const allHave = lines.every(l => marker.test(l));
+  const out = lines.map((l, n) => allHave ? l.replace(marker, "$1") : makePrefix(l, n)).join("\n");
+  replaceRange(start, end, out, start, start + out.length);
+}
+const tools = {
+  h:      () => prefixLines(l => /^#{1,6}\s/.test(l) ? l.replace(/^#(?!#)/, "##") : "# " + l),
+  bold:   () => surround("**", "**", "bold text"),
+  italic: () => surround("*", "*", "italic text"),
+  code:   () => editor.value.slice(editor.selectionStart, editor.selectionEnd).includes("\n")
+                 ? surround("```\n", "\n```", "code") : surround("`", "`", "code"),
+  link:   () => {
+    const s = editor.selectionStart, e = editor.selectionEnd, sel = editor.value.slice(s, e);
+    if (/^https?:\/\/\S+$/.test(sel)) { replaceRange(s, e, "[" + sel + "](" + sel + ")"); return; }
+    const out = "[" + (sel || "link text") + "](https://)";
+    replaceRange(s, e, out, s + out.length - 1, s + out.length - 1);
+  },
+  ul:     () => prefixLines(() => "- "),
+  quote:  () => prefixLines(() => "> "),
+  hr:     () => {
+    const s = editor.selectionStart;
+    replaceRange(s, s, (editor.value.slice(0, s).endsWith("\n") ? "" : "\n") + "\n---\n\n");
+  }
+};
+document.querySelectorAll("[data-md]").forEach(b =>
+  b.addEventListener("click", () => { const t = tools[b.dataset.md]; if (t) t(); }));
+
+/* ------------------------------ editor events ------------------------------ */
+editor.addEventListener("input", () => { scheduleRender(); persist(); updateCursor(); });
+["keyup", "click", "focus"].forEach(ev => editor.addEventListener(ev, updateCursor));
+
+editor.addEventListener("keydown", ev => {
+  const mod = ev.metaKey || ev.ctrlKey, key = (ev.key || "").toLowerCase();
+
+  if (mod && !ev.shiftKey && (key === "b" || key === "i")) { ev.preventDefault(); tools[key === "b" ? "bold" : "italic"](); return; }
+  if (mod && key === "k") { ev.preventDefault(); tools.link(); return; }
+  if (mod && key === "s") { ev.preventDefault(); download(); return; }
+  if (mod && ev.shiftKey && key === "f") { ev.preventDefault(); setFocus(!document.body.classList.contains("focus")); return; }
+
+  if (ev.key === "Tab") {                                       // indent / outdent
+    ev.preventDefault();
+    const ranged = editor.selectionStart !== editor.selectionEnd;
+    if (ranged || ev.shiftKey) prefixLines(l => ev.shiftKey ? l.replace(/^ {1,4}/, "") : "    " + l);
+    else replaceRange(editor.selectionStart, editor.selectionEnd, "    ");
+    return;
+  }
+  if (ev.key === "Enter" && !ev.isComposing && editor.selectionStart === editor.selectionEnd) {
+    const v = editor.value, s = editor.selectionStart;           // continue lists / tasks
+    const lineStart = v.lastIndexOf("\n", s - 1) + 1;
+    const m = /^(\s*)([-*+]|\d{1,9}[.)])(\s+)(\[[ xX]\]\s+)?/.exec(v.slice(lineStart, s));
+    if (!m) return;
+    if (!v.slice(lineStart, s).slice(m[0].length).trim()) {      // empty item -> leave the list
+      ev.preventDefault(); replaceRange(lineStart, s, ""); return;
+    }
+    ev.preventDefault();
+    let marker = m[2];
+    if (/\d/.test(marker)) marker = (parseInt(marker, 10) + 1) + marker.replace(/\d+/, "");
+    replaceRange(s, s, "\n" + m[1] + marker + m[3] + (m[4] ? "[ ] " : ""));
+  }
+});
+
+editor.addEventListener("paste", ev => {                        // always paste as plain markdown
+  const t = ev.clipboardData && ev.clipboardData.getData("text/plain");
+  if (t == null) return;
+  ev.preventDefault();
+  replaceRange(editor.selectionStart, editor.selectionEnd, t);
+});
+
+/* ------------------------------ layout: split, theme, focus ------------------------------ */
+const split = $("split"), divider = $("divider");
+const applySplit = () => document.documentElement.style.setProperty("--split", prefs.split + "%");
+
+let dragging = false;
+function dragTo(clientX) {
+  const r = split.getBoundingClientRect();
+  if (!r.width) return;
+  const pct = ((clientX - r.left) / r.width) * 100;
+  prefs.split = Math.min(82, Math.max(18, Math.round(pct * 10) / 10));
+  applySplit();
+}
+divider.addEventListener("pointerdown", ev => {
+  dragging = true; divider.classList.add("drag"); document.body.classList.add("dragging");
+  try { divider.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+divider.addEventListener("pointermove", ev => { if (dragging) dragTo(ev.clientX); });
+const endDrag = () => {
+  if (!dragging) return;
+  dragging = false; divider.classList.remove("drag"); document.body.classList.remove("dragging"); writePrefs();
+};
+divider.addEventListener("pointerup", endDrag);
+divider.addEventListener("pointercancel", endDrag);
+window.addEventListener("pointerup", endDrag);
+divider.addEventListener("dblclick", () => { prefs.split = 50; applySplit(); writePrefs(); });
+divider.addEventListener("keydown", ev => {
+  const step = ev.shiftKey ? 5 : 1;
+  if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+    const dir = ev.key === "ArrowLeft" ? -1 : 1;
+    prefs.split = Math.min(82, Math.max(18, prefs.split + dir * step));
+    applySplit(); writePrefs(); ev.preventDefault();
+  }
+});
+
+function applyTheme() {
+  document.documentElement.dataset.theme = prefs.theme;
+  $("btnTheme").textContent = prefs.theme === "dark" ? "☀" : "◐";
+  $("btnTheme").title = prefs.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+}
+$("btnTheme").addEventListener("click", () => {
+  prefs.theme = prefs.theme === "dark" ? "light" : "dark"; applyTheme(); writePrefs();
+});
+
+const headEl = $("topbar");
+function measureHeader() { document.documentElement.style.setProperty("--headh", headEl.offsetHeight + "px"); }
+function setFocus(on) {
+  prefs.focus = !!on;
+  document.body.classList.toggle("focus", prefs.focus);
+  $("btnFocus").textContent = prefs.focus ? "⤡" : "⤢";
+  measureHeader(); writePrefs();
+}
+$("btnFocus").addEventListener("click", () => setFocus(!prefs.focus));
+window.addEventListener("resize", measureHeader);
+
+let syncing = false;                                            // percentage-based scroll sync
+editor.addEventListener("scroll", () => {
+  if (!prefs.sync || syncing) return;
+  syncing = true;
+  const max = editor.scrollHeight - editor.clientHeight;
+  const ratio = max > 0 ? editor.scrollTop / max : 0;
+  preview.scrollTop = ratio * (preview.scrollHeight - preview.clientHeight);
+  requestAnimationFrame(() => { syncing = false; });
+});
+$("btnSync").addEventListener("click", () => {
+  prefs.sync = !prefs.sync;
+  $("btnSync").setAttribute("aria-pressed", String(prefs.sync));
+  $("btnSync").style.opacity = prefs.sync ? "1" : ".45";
+  writePrefs();
+});
+
+/* ------------------------------ buttons ------------------------------ */
+$("btnDownload").addEventListener("click", download);
+$("btnCopy").addEventListener("click", copySource);
+$("btnPrint").addEventListener("click", () => window.print());
+$("btnSample").addEventListener("click", () => {
+  if (editor.value.trim() && !confirm("Replace the current note with the sample note?")) return;
+  editor.value = SAMPLE; scheduleRender(); persist(); editor.focus();
+});
+$("btnClear").addEventListener("click", () => {
+  if (!editor.value.trim()) { editor.focus(); return; }
+  if (!confirm("Clear the note? Its text is removed from local storage too.")) return;
+  editor.value = ""; scheduleRender(); persist(); editor.focus();
+});
+
+window.addEventListener("beforeunload", () => {
+  if (Date.now() - dirtyAt < 1000) save(KEY_NOTE, { text: editor.value, at: Date.now() });
+});
+document.addEventListener("dragover", ev => ev.preventDefault());
+document.addEventListener("drop", ev => ev.preventDefault());
+
+/* ------------------------------ boot ------------------------------ */
+(function init() {
+  const hasPrefs = !!load(KEY_PREFS, null);
+  if (!store) {
+    saveInfo.textContent = "local storage unavailable — nothing is auto-saved";
+  } else if (!hasPrefs && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) {
+    prefs.theme = "dark";
+  }
+  applyTheme(); applySplit();
+  $("btnSync").style.opacity = prefs.sync ? "1" : ".45";
+  document.body.classList.toggle("focus", !!prefs.focus);
+  $("btnFocus").textContent = prefs.focus ? "⤡" : "⤢";
+
+  const stored = load(KEY_NOTE, null);
+  editor.value = stored && typeof stored.text === "string" ? stored.text : SAMPLE;
+  if (stored && stored.at) {
+    saveInfo.textContent = "restored " + new Date(stored.at).toLocaleString([],
+      { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    flagSaved("saved");
+  }
+  docName.textContent = slug(titleOf(editor.value)) + ".md";
+  render(); updateCursor(); measureHeader();
+  editor.setSelectionRange(0, 0); editor.scrollTop = 0;
+})();
+</script>
+</body>
+</html>

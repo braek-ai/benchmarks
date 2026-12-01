@@ -1,0 +1,59 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done. `fast_fib` is implemented in `/Users/<user>/bench-strata-ws/opencode/T06_COMPLEX_ALGO/fib.py` using fast doubling.
+
+**How it works:** A recursive helper returns the pair `(F(k), F(k+1))`, halving `n` at each step (so O(log n) recursive calls) and combining results with the fast doubling identities:
+- `F(2k) = F(k) · (2·F(k+1) − F(k))`
+- `F(2k+1) = F(k)² + F(k+1)²`
+
+It also raises `ValueError` for negative `n`.
+
+**Verification** (test_fib.py untouched):
+- `python3 test_fib.py` → `PASS` (covers n = 0, 1, 10, 100)
+- Performance check: `fast_fib(1_000_000)` (a 208,988-digit number) computed in ~0.1s, confirming logarithmic recursion depth.
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead test_fib.py 
+[0m$ [0mls -la /Users/<user>/bench-strata-ws/opencode/T06_COMPLEX_ALGO && cat /Users/<user>/bench-strata-ws/opencode/T06_COMPLEX_ALGO/fib.py
+total 16
+drwxr-xr-x   5 <user>  staff  160 Dec  1 02:54 .
+drwxr-xr-x   8 <user>  staff  256 Dec  1 02:54 ..
+drwxr-xr-x  12 <user>  staff  384 Dec  1 02:54 .git
+-rw-r--r--   1 <user>  staff   38 Dec  1 02:54 fib.py
+-rw-r--r--   1 <user>  staff  240 Dec  1 02:54 test_fib.py
+def fast_fib(n: int) -> int:
+    pass
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mWrite fib.py
+Wrote file successfully: fib.py
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T06_COMPLEX_ALGO && python3 test_fib.py && python3 -c "
+import time
+from fib import fast_fib
+t=time.time(); v=fast_fib(100000); print('F(100000) digits:', len(str(v)), 'in', round(time.time()-t,4),'s')
+t=time.time(); v=fast_fib(1000000); print('F(1000000) digits:', len(str(v)), 'in', round(time.time()-t,4),'s')
+"
+PASS
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+    t=time.time(); v=fast_fib(100000); print('F(100000) digits:', len(str(v)), 'in', round(time.time()-t,4),'s')
+                                                                      ~~~^^^
+ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd /Users/<user>/bench-strata-ws/opencode/T06_COMPLEX_ALGO && python3 -c "
+import sys, time
+sys.set_int_max_str_digits(10**7)
+from fib import fast_fib
+t=time.time(); v=fast_fib(1000000); print('F(1000000) digits:', len(str(v)), 'in', round(time.time()-t,4),'s')
+" && git diff --stat
+F(1000000) digits: 208988 in 0.1039 s
+ fib.py | 21 ++++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS
+
+

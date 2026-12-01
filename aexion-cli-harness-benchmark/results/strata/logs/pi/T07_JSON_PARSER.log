@@ -1,0 +1,27 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+`jsonlib.py` now contains a hand-written recursive-descent parser (no `json` import, no third-party deps).
+
+**Structure** (`_Parser` class, index-based scanning):
+- `parse(text)` → type-checks input, skips leading/trailing whitespace, parses one value, then errors if anything remains (catches trailing garbage like `1 2`).
+- `_parse_value` dispatches on the next char: `{`, `[`, `"`, `true`/`false`/`null` (full keyword match, so `tru`/`NaN` fail), or `-`/digit.
+- `_parse_number` enforces the JSON grammar strictly: optional `-`, no leading zeros (`01` → error), fraction needs digits (`1.` → error), exponent needs digits (`1e+` → error). Returns `int` unless a fraction/exponent is present (`1e3` → `1000.0`).
+- `_parse_string` handles `\" \\ \/ \b \f \n \r \t` plus `\uXXXX`, combines UTF-16 surrogate pairs (`"\ud83d\ude00"` → `😀`), rejects bad escapes/lone surrogates/unterminated strings, and tolerates raw whitespace chars inside strings (required by `test_values`, which passes a literal tab).
+- `_parse_array` / `_parse_object` require comma-separated items, `:` after keys, and string keys only (`{a: 1}` → error); a trailing comma is rejected because the next token must be a value/key.
+- All failures raise `ValueError` with a message and position.
+
+**Verification**
+```
+$ python3 test_jsonlib.py
+PASS
+```
+Also cross-checked against the stdlib (in a throwaway script, not in the repo): 30+ valid documents compared for value **and** type equality, 31 malformed inputs all rejected with `ValueError` (`[1,2,]`, `{'a':1}`, `{a:1}`, `[1 2]`, `''`, `"unterminated`, `01`, `.5`, `1e`, `[1,,2]`, `NaN`, `\ufeff1`, …), and 5000 fuzzed random documents (pretty-printed, unicode, escaped) matching `json.loads` exactly.
+
+Files changed: `jsonlib.py` only (`test_jsonlib.py` untouched).
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

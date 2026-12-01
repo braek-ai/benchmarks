@@ -1,0 +1,24 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done — test passes (`PASS`), `test_finance.py` untouched.
+
+**finance.py**
+```python
+def calculate_tax(amount, vat_rate=0.20):
+    return amount * vat_rate
+```
+
+**main.py**
+```python
+from finance import calculate_tax
+
+def compute_order(amount):
+    return calculate_tax(amount, vat_rate=0.15)
+```
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

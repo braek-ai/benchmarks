@@ -1,0 +1,63 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Done. `parser.py` now guards the decode:
+
+```python
+import json
+
+def parse_config(raw_str: str) -> dict:
+    try:
+        return json.loads(raw_str)
+    except json.JSONDecodeError:
+        return {}
+```
+
+**Verification** (existing tests only — `test_parser.py` untouched):
+- `python3 test_parser.py` → `PASS`
+- `parse_config('{"key": "value"}')` → `{"key": "value"}` (valid JSON still parsed)
+- `parse_config('{broken json')` → `{}` (no crash)
+- `parse_config('   ')` → `{}` (whitespace-only input also raises `JSONDecodeError`, so it's covered too)
+
+One thing worth flagging, left unchanged since it's outside the stated requirement: valid JSON that isn't an object still returns a non-dict value despite the `-> dict` hint — e.g. `parse_config('null')` → `None`, `parse_config('[1,2]')` → `[1, 2]`. If you want the return type guaranteed, I can add a `isinstance(result, dict)` check that also falls back to `{}`.
+
+--- STDERR ---
+[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead parser.py 
+[0m✱ [0mGlob "**/*.py" [90m2 matches[0m
+> build · qwen3.8-flash-next-iq3_s
+[0m→ [0mRead test_parser.py 
+> build · qwen3.8-flash-next-iq3_s
+[0m← [0mEdit parser.py
+Index: parser.py
+===================================================================
+--- parser.py
++++ parser.py
+@@ -1,4 +1,7 @@
+ import json
+ 
+ def parse_config(raw_str: str) -> dict:
+-    return json.loads(raw_str)
++    try:
++        return json.loads(raw_str)
++    except json.JSONDecodeError:
++        return {}
+
+> build · qwen3.8-flash-next-iq3_s
+[0m$ [0mcd "/Users/<user>/bench-strata-ws/opencode/T03_JSON_RESILIENCE" && python3 test_parser.py && python3 -c "
+import json
+from parser import parse_config
+print(parse_config('   '))
+print(parse_config('null'))
+print(parse_config('[1,2]'))
+"
+PASS
+{}
+None
+[1, 2]
+> build · qwen3.8-flash-next-iq3_s
+
+--- VERIFIER ---
+PASS
+
+

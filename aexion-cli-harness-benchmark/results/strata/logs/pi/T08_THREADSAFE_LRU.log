@@ -1,0 +1,24 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+Implemented in `/Users/<user>/bench-strata-ws/pi/T08_THREADSAFE_LRU/lru.py` (test file untouched).
+
+**Design**
+- `collections.OrderedDict` stores entries in least→most-recently-used order.
+- A single `threading.RLock` wraps every public method, so lookups, recency updates, inserts and evictions are each atomic (RLock allows the re-entrant `__len__` → `size()` path and future internal calls).
+- `get`: miss → `None`; hit → `move_to_end(key)` then return value.
+- `put`: existing key → update value + `move_to_end`; new key → insert at end, then `popitem(last=False)` evicts the LRU entry if `len > capacity`.
+- `size()` returns `len(self._data)` under the lock.
+
+**Extras** (thread-safe): `capacity` property, `delete`, `clear`, `__contains__`, `__len__`, `__repr__`, and a `ValueError` guard for `capacity < 1`.
+
+**Verification**
+- `python3 test_lru.py` → `PASS` (all 6 tests, including the 8-thread concurrency test).
+- Extra stress run: 12 threads × 30,000 mixed `put`/`get`/`size` ops on a 16-item cache with a 60-key shared space → 0 errors, size never exceeded capacity, no corrupted values.
+- Extra ordering checks: sequential eviction keeps the last-N keys; a `get` promotion changes which key is evicted next; update-in-place does not grow size.
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+
