@@ -1,0 +1,22 @@
+{
+ "T11_KANBAN_BOARD": {
+  "A": "aexion-cli",
+  "B": "opencode",
+  "C": "pi"
+ },
+ "T12_MARKDOWN_EDITOR": {
+  "A": "aexion-cli",
+  "B": "pi",
+  "C": "opencode"
+ },
+ "T13_POMODORO_HABIT": {
+  "A": "aexion-cli",
+  "B": "pi",
+  "C": "opencode"
+ },
+ "T14_INVOICE_GENERATOR": {
+  "A": "opencode",
+  "B": "aexion-cli",
+  "C": "pi"
+ }
+}

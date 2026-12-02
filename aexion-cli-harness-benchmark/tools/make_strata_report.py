@@ -1,11 +1,13 @@
 """
 make_strata_report.py - Build results/benchmark_comparison_report_strata.pdf
 
-Reads (all in the repo):
-  results/strata-aexion-interactive/results.json   AEXION-CLI run (interactive, 64K)
-  results/strata-oc-pi-interactive/results.json    opencode + pi run (interactive, 64K)
-  results/strata-html-quality/scores.json          blind, browser-tested HTML app scores
-  results/strata-html-quality/screenshots/*.png    one screenshot per app
+Two models, the same three harnesses (AEXION-CLI, opencode, pi) and the same 14 tasks:
+  1. Qwen3.8-Flash-Next IQ3_S on Strata (Mac Studio), interactive mode, 64K context
+       results/strata-aexion-interactive/results.json, results/strata-oc-pi-interactive/results.json
+       results/strata-html-quality/            blind, browser-tested web-app scores + screenshots
+  2. qwen3.8:27b on Ollama (RTX A6000 workstation), one-shot mode
+       results/last_run_results.json
+       results/qwen3.8-27b-html-quality/        blind, browser-tested web-app scores + screenshots
 
 Writes the report as HTML, then prints it to PDF with headless Chrome (no Python deps).
   python tools/make_strata_report.py [--chrome PATH] [--keep-html]
@@ -27,33 +29,72 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 OUT = RES / "benchmark_comparison_report_strata.pdf"
-QUAL = RES / "strata-html-quality"
 
 HARNESSES = ["aexion-cli", "opencode", "pi"]
 LABEL = {"aexion-cli": "AEXION-CLI", "opencode": "opencode", "pi": "pi"}
 VERSION = {"aexion-cli": "2.1.2", "opencode": "2.4.3", "pi": "1.7.0"}
 COLOR = {"aexion-cli": "#4f46e5", "opencode": "#d97706", "pi": "#0f9488"}
 SOFT = {"aexion-cli": "#eef0fe", "opencode": "#fdf3e4", "pi": "#e6f6f4"}
-PY_LIMIT, HTML_LIMIT = 300, 900
 HTML_TASKS = ["T11_KANBAN_BOARD", "T12_MARKDOWN_EDITOR", "T13_POMODORO_HABIT", "T14_INVOICE_GENERATOR"]
+
+MODELS = [
+    {
+        "key": "flash", "num": 1, "name": "Qwen3.8-Flash-Next IQ3_S", "short": "Flash-Next IQ3_S",
+        "where": "Strata on a Mac Studio", "mode": "interactive",
+        "runs": [RES / "strata-aexion-interactive" / "results.json", RES / "strata-oc-pi-interactive" / "results.json"],
+        "quality": RES / "strata-html-quality", "py_limit": 300, "html_limit": 900,
+        "setup": {
+            "Model": "qwen3.8-flash-next-iq3_s: Qwen3.8-Flash-Next, a mixture-of-experts model, IQ3_S quantisation",
+            "Server": "Strata Terminal 0.2.23, preset <code>IQ3_S 64K</code>: 65,536-token context, one slot",
+            "Hardware": "Mac Studio M3 Ultra, 96 GB unified memory, macOS 27.0.1",
+            "Mode": "<b>Interactive</b>: each harness's own UI in a pseudo-terminal, with a fresh session per task",
+            "Context": "<b>64K for all three</b>, verified. AEXION <code>/context 64k</code>, opencode <code>limit.context 65536</code>, pi <code>contextWindow 65536</code>",
+            "Reply cap": "16,384 tokens for all three",
+            "Time limits": "300 s per Python task, 900 s per web app",
+            "Sampling": "Harness defaults. AEXION 0.7. opencode and pi send none, so Strata's 1.0 applies",
+            "Date": "2026-12-01 to 2026-12-02",
+        },
+    },
+    {
+        "key": "q27", "num": 2, "name": "qwen3.8:27b", "short": "qwen3.8:27b",
+        "where": "Ollama on an RTX A6000 workstation", "mode": "one-shot",
+        "runs": [RES / "last_run_results.json"],
+        "quality": RES / "qwen3.8-27b-html-quality", "py_limit": 300, "html_limit": 300,
+        "setup": {
+            "Model": "qwen3.8:27b: a 27B dense model, Q4_K_M quantisation (Ollama)",
+            "Server": "Ollama, OpenAI-compatible API on localhost:11434",
+            "Hardware": "Windows 11 workstation, NVIDIA RTX A6000 48 GB",
+            "Mode": "<b>One-shot</b>: <code>axion -a</code>, <code>opencode run</code>, <code>pi --print</code>",
+            "Context": "Not recorded for this run. AEXION's one-shot mode budgets about 16K of input for qwen3 models, but no truncation warnings appear in its logs",
+            "Reply cap": "Not recorded",
+            "Time limits": "<b>300 s for every task</b>, the web apps included",
+            "Sampling": "Harness and Ollama defaults",
+            "Date": "2026-11-29",
+        },
+    },
+]
 
 e = html.escape
 
 
 # --------------------------------------------------------------------------- data
-def load() -> tuple[dict, list[str], dict]:
+def load_model(m: dict) -> dict:
     runs = {}
-    for folder in ("strata-aexion-interactive", "strata-oc-pi-interactive"):
-        for r in json.loads((RES / folder / "results.json").read_text(encoding="utf-8"))["results"]:
+    for f in m["runs"]:
+        for r in json.loads(f.read_text(encoding="utf-8"))["results"]:
             runs.setdefault(r["harness"], {})[r["task_id"]] = r
     tasks = sorted(runs["aexion-cli"])
-    quality = json.loads((QUAL / "scores.json").read_text(encoding="utf-8"))
-    return runs, tasks, quality
+    q = json.loads((m["quality"] / "scores.json").read_text(encoding="utf-8"))
+    d = dict(m, R=runs, tasks=tasks, Q=q)
+    d["S"] = summary(runs, tasks)
+    d["QT"] = quality_totals(q)
+    d["qavg"] = {h: d["QT"][h]["total"] / len(HTML_TASKS) for h in HARNESSES}
+    return d
 
 
 def short(task_id: str) -> str:
     n, *rest = task_id.split("_")
-    return f"{n} " + " ".join(w.capitalize() if w not in ("JSON", "LRU") else w for w in rest).replace("Json", "JSON")
+    return f"{n} " + " ".join(w.capitalize() for w in rest).replace("Json", "JSON").replace("Lru", "LRU")
 
 
 def fmt_s(s: float) -> str:
@@ -65,7 +106,6 @@ def fmt_min(s: float) -> str:
 
 
 def outcome(r: dict) -> tuple[str, str]:
-    """(css class, label) for one task result."""
     if r["passed"] and r["timed_out"]:
         return "pass-limit", "PASS*"
     if r["passed"]:
@@ -83,6 +123,7 @@ def summary(runs: dict, tasks: list[str]) -> dict:
         web = [r for r in rs if r["task_id"] in HTML_TASKS]
         out[h] = {
             "passed": sum(r["passed"] for r in rs), "n": len(rs),
+            "py_passed": sum(r["passed"] for r in py), "web_passed": sum(r["passed"] for r in web),
             "avg": sum(r["duration_sec"] for r in rs) / len(rs),
             "py_total": sum(r["duration_sec"] for r in py),
             "py_median": sorted(r["duration_sec"] for r in py)[len(py) // 2],
@@ -103,15 +144,15 @@ def quality_totals(q: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- charts (inline SVG)
-def duration_chart(runs: dict, tasks: list[str]) -> str:
-    """Grouped horizontal bars per task on a log time axis, with the task's time limit marked."""
+def duration_chart(d: dict) -> str:
+    runs, tasks = d["R"], d["tasks"]
     W, left, right, top = 720, 168, 20, 26
     row_h, bar_h = 34, 8
     H = top + row_h * len(tasks) + 30
-    lo, hi = math.log10(10), math.log10(1000)
-    x = lambda s: left + (math.log10(max(min(s, 1000), 10)) - lo) / (hi - lo) * (W - left - right)
+    lo, hi = math.log10(3), math.log10(1000)
+    x = lambda s: left + (math.log10(max(min(s, 1000), 3)) - lo) / (hi - lo) * (W - left - right)
     parts = [f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="Time per task">']
-    for tick in (10, 30, 100, 300, 1000):
+    for tick in (3, 10, 30, 100, 300, 1000):
         tx = x(tick)
         parts.append(f'<line x1="{tx:.1f}" y1="{top - 6}" x2="{tx:.1f}" y2="{H - 26}" class="grid"/>'
                      f'<text x="{tx:.1f}" y="{H - 10}" class="tick" text-anchor="middle">{tick} s</text>')
@@ -120,8 +161,7 @@ def duration_chart(runs: dict, tasks: list[str]) -> str:
         if i % 2 == 0:
             parts.append(f'<rect x="0" y="{y0 - 3}" width="{W}" height="{row_h}" class="band"/>')
         parts.append(f'<text x="{left - 10}" y="{y0 + row_h / 2}" class="rowlabel" text-anchor="end" dominant-baseline="middle">{e(short(t))}</text>')
-        limit = HTML_LIMIT if t in HTML_TASKS else PY_LIMIT
-        lx = x(limit)
+        lx = x(d["html_limit"] if t in HTML_TASKS else d["py_limit"])
         parts.append(f'<line x1="{lx:.1f}" y1="{y0}" x2="{lx:.1f}" y2="{y0 + 3 * (bar_h + 1) + 1}" class="limit"/>')
         for j, h in enumerate(HARNESSES):
             r = runs[h][t]
@@ -136,24 +176,24 @@ def duration_chart(runs: dict, tasks: list[str]) -> str:
     return "".join(parts)
 
 
-def quality_chart(q: dict) -> str:
-    """Grouped vertical bars: score out of 100 per HTML task per harness."""
-    W, H, left, bottom, top = 720, 250, 36, 40, 16
-    gw = (W - left - 10) / len(HTML_TASKS)
-    bw = 34
-    y = lambda v: top + (1 - v / 100) * (H - top - bottom)
-    parts = [f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="HTML quality scores">']
-    for v in (0, 25, 50, 75, 100):
+def bar_groups(groups: list[tuple[str, dict]], H: int = 250, maxv: float = 100, ticks=(0, 25, 50, 75, 100), fmt=str) -> str:
+    """Grouped vertical bars. groups = [(label, {harness: value}), ...]"""
+    W, left, bottom, top = 720, 36, 40, 16
+    gw = (W - left - 10) / len(groups)
+    bw = min(34, (gw - 30) / 3)
+    y = lambda v: top + (1 - v / maxv) * (H - top - bottom)
+    parts = [f'<svg viewBox="0 0 {W} {H}" class="chart" role="img">']
+    for v in ticks:
         parts.append(f'<line x1="{left}" y1="{y(v):.1f}" x2="{W - 10}" y2="{y(v):.1f}" class="grid"/>'
                      f'<text x="{left - 6}" y="{y(v) + 3:.1f}" class="tick" text-anchor="end">{v}</text>')
-    for i, t in enumerate(HTML_TASKS):
+    for i, (label, vals) in enumerate(groups):
         gx = left + i * gw + (gw - 3 * bw - 2 * 8) / 2
         for j, h in enumerate(HARNESSES):
-            s = q["tasks"][t]["scores"][h]["total"]
+            s = vals[h]
             bx = gx + j * (bw + 8)
-            parts.append(f'<rect x="{bx:.1f}" y="{y(s):.1f}" width="{bw}" height="{y(0) - y(s):.1f}" rx="3" fill="{COLOR[h]}"/>'
-                         f'<text x="{bx + bw / 2:.1f}" y="{y(s) - 5:.1f}" class="val" text-anchor="middle">{s}</text>')
-        parts.append(f'<text x="{left + i * gw + gw / 2:.1f}" y="{H - 16}" class="rowlabel" text-anchor="middle">{e(q["tasks"][t]["title"])}</text>')
+            parts.append(f'<rect x="{bx:.1f}" y="{y(s):.1f}" width="{bw:.1f}" height="{y(0) - y(s):.1f}" rx="3" fill="{COLOR[h]}"/>'
+                         f'<text x="{bx + bw / 2:.1f}" y="{y(s) - 5:.1f}" class="val" text-anchor="middle">{fmt(s)}</text>')
+        parts.append(f'<text x="{left + i * gw + gw / 2:.1f}" y="{H - 16}" class="rowlabel" text-anchor="middle">{e(label)}</text>')
     parts.append("</svg>")
     return "".join(parts)
 
@@ -172,235 +212,293 @@ def subscore_bars(qt: dict) -> str:
     return f'<table class="subs"><thead><tr><th></th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
 
 
-# --------------------------------------------------------------------------- pages
+# --------------------------------------------------------------------------- page helpers
 def img(path: Path) -> str:
     return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
-def page(body: str, cls: str = "") -> str:
-    return f'<section class="page {cls}">{body}</section>'
+def page(body: str, cls: str = "", tag: str = "") -> str:
+    band = f'<div class="band-tag">{tag}</div>' if tag else ""
+    return f'<section class="page {cls}">{band}{body}</section>'
 
 
-def build_html(runs: dict, tasks: list[str], q: dict) -> str:
-    S = summary(runs, tasks)
-    QT = quality_totals(q)
-    qavg = {h: QT[h]["total"] / len(HTML_TASKS) for h in HARNESSES}
-    best_pass = max(HARNESSES, key=lambda h: S[h]["passed"])
-    best_q = max(HARNESSES, key=lambda h: qavg[h])
-    oc_wo12 = (QT["opencode"]["total"] - q["tasks"]["T12_MARKDOWN_EDITOR"]["scores"]["opencode"]["total"]) / 3
+def legend() -> str:
+    return '<div class="legend">' + "".join(
+        f'<span><i style="background:{COLOR[h]}"></i>{LABEL[h]} {VERSION[h]}</span>' for h in HARNESSES) + "</div>"
 
-    def legend():
-        return '<div class="legend">' + "".join(
-            f'<span><i style="background:{COLOR[h]}"></i>{LABEL[h]} {VERSION[h]}</span>' for h in HARNESSES) + "</div>"
 
-    # ---- cover / executive summary
+def harness_head() -> str:
+    return "".join(f'<th style="color:{COLOR[h]}">{LABEL[h]}</th>' for h in HARNESSES)
+
+
+def tag(d: dict) -> str:
+    return f"Model {d['num']} · {e(d['name'])} · {e(d['where'])} · {e(d['mode'])}"
+
+
+# --------------------------------------------------------------------------- per-model sections
+def correctness_page(d: dict, failures: list[str]) -> str:
+    runs, S = d["R"], d["S"]
+    rows = []
+    for t in d["tasks"]:
+        cat = runs["aexion-cli"][t].get("category", "")
+        cells = "".join(
+            f'<td><span class="pill {outcome(runs[h][t])[0]}">{outcome(runs[h][t])[1]}</span><span class="t">{fmt_s(runs[h][t]["duration_sec"])}</span></td>'
+            for h in HARNESSES)
+        rows.append(f'<tr><td class="task">{e(short(t))}</td><td class="cat">{e(cat)}</td>{cells}</tr>')
+    tot = "".join(f'<td><b>{S[h]["passed"]}/{S[h]["n"]}</b> · avg {fmt_s(S[h]["avg"])}</td>' for h in HARNESSES)
+    fl = "".join(f"<li>{f}</li>" for f in failures)
+    return page(f"""
+      <h2>Correctness: which tasks passed</h2>
+      <p><span class="pill pass-limit">PASS*</span> means the agent was killed at the time limit, but the files it had already written passed.
+      Time limits: {d['py_limit']} s per Python task and {d['html_limit']} s per web app.</p>
+      <table class="matrix"><thead><tr><th>Task</th><th>Category</th>{harness_head()}</tr></thead>
+      <tbody>{''.join(rows)}</tbody><tfoot><tr><td colspan="2">Total</td>{tot}</tr></tfoot></table>
+      <h3>Every failure, explained</h3><ul class="tight">{fl}</ul>""", tag=tag(d))
+
+
+def speed_page(d: dict, note: str) -> str:
+    S = d["S"]
+
+    def row(label, key, f=fmt_min):
+        vals = [S[h][key] for h in HARNESSES]
+        return "<tr><th>" + label + "</th>" + "".join(
+            f'<td class="{"best" if v == min(vals) else ""}">{f(v)}</td>' for v in vals) + "</tr>"
+    return page(f"""
+      <h2>Speed: time to finish each task</h2>
+      <p>The time axis is logarithmic. Filled bars passed and outlined bars failed. The grey tick marks each task's time limit, and a bar at the tick means the agent was stopped there.</p>
+      {legend()}{duration_chart(d)}
+      <table class="speed"><thead><tr><th></th>{harness_head()}</tr></thead><tbody>
+        {row("Ten Python tasks, total", "py_total")}{row("Ten Python tasks, median", "py_median", fmt_s)}{row("Four web apps, total", "web_total")}
+      </tbody></table><p class="note">{note}</p>""", tag=tag(d))
+
+
+def quality_page(d: dict, note: str) -> str:
+    q, QT, qavg = d["Q"], d["QT"], d["qavg"]
+    rows = []
+    for t in HTML_TASKS:
+        sc = q["tasks"][t]["scores"]
+        rows.append(f'<tr><td class="task">{e(q["tasks"][t]["title"])}</td>' + "".join(
+            f'<td class="{"best" if sc[h]["rank"] == 1 else ""}">{sc[h]["total"]}</td>' for h in HARNESSES)
+            + f'<td class="conf">{e(q["tasks"][t]["confidence"])}</td></tr>')
+    rows.append('<tr class="avg"><td>Average</td>' + "".join(f'<td>{qavg[h]:.1f}</td>' for h in HARNESSES) + "<td></td></tr>")
+    groups = [(q["tasks"][t]["title"], {h: q["tasks"][t]["scores"][h]["total"] for h in HARNESSES}) for t in HTML_TASKS]
+    return page(f"""
+      <h2>Web-app quality: blind, browser-tested review</h2>
+      <p>Each app was opened in headless Chrome and used for real. The reviewer didn't know which harness made which app. The method is on page 3.</p>
+      {legend()}{bar_groups(groups)}
+      <table class="qtable"><thead><tr><th>Task</th>{harness_head()}<th>Judge's confidence</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+      <h3>Where the points came from (all four apps added together)</h3>{subscore_bars(QT)}
+      <p class="note">{note}</p>""", tag=tag(d))
+
+
+def app_pages(d: dict) -> list[str]:
+    out = []
+    for t in HTML_TASKS:
+        tq = d["Q"]["tasks"][t]
+        blocks = []
+        for h in sorted(HARNESSES, key=lambda h: tq["scores"][h]["rank"]):
+            s = tq["scores"][h]
+            shot = d["quality"] / "screenshots" / f"{t}_{h}.png"
+            blocks.append(f"""
+            <div class="app" style="border-left-color:{COLOR[h]}">
+              <div class="apphead"><span class="rank r{s['rank']}">{['1st', '2nd', '3rd'][s['rank'] - 1]}</span>
+                <b style="color:{COLOR[h]}">{LABEL[h]}</b><span class="score">{s['total']}<small>/100</small></span>
+                <span class="subs-inline">F {s['functionality']}/50 · R {s['robustness']}/20 · UI {s['ui']}/20 · C {s['code']}/10</span></div>
+              <div class="appbody"><img src="{img(shot)}" alt="{e(LABEL[h])}"><p>{e(s['notes'])}</p></div>
+            </div>""")
+        runs = d["R"]
+        out.append(page(f"""
+          <h2>{e(t.split("_")[0])} · {e(tq['title'][0].upper() + tq['title'][1:])}</h2>
+          <p class="spec">Run outcome: {' · '.join(f"{LABEL[h]} {outcome(runs[h][t])[1]} in {fmt_s(runs[h][t]['duration_sec'])}" for h in HARNESSES)}</p>
+          {''.join(blocks)}""", "apps", tag=tag(d)))
+    return out
+
+
+def divider(d: dict, intro: str) -> str:
+    S, qavg = d["S"], d["qavg"]
+    stats = "".join(f"""
+      <div class="dstat" style="border-top-color:{COLOR[h]}"><div style="color:{COLOR[h]}">{LABEL[h]}</div>
+        <b>{S[h]['passed']}/{S[h]['n']}</b><span>passed</span><b>{qavg[h]:.0f}</b><span>web-app quality</span>
+        <b>{fmt_min(S[h]['py_total'])}</b><span>10 Python tasks</span></div>""" for h in HARNESSES)
+    setup = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in d["setup"].items())
+    return page(f"""
+      <div class="kicker">Model {d['num']}</div>
+      <h1 class="sect">{e(d['name'])}<span>{e(d['where'])} · {e(d['mode'])} mode</span></h1>
+      <p class="lede">{intro}</p>
+      <div class="dstats">{stats}</div>
+      <table class="kv">{setup}</table>""", "divider")
+
+
+# --------------------------------------------------------------------------- narrative
+FAILURES = {
+    "flash": [
+        "<b>opencode, T12 Markdown editor (FAIL).</b> The model reasoned for about 10K tokens, wrote \"Writing the complete app now:\", and ended its turn without making the call to write the file. The file is still the 140-byte placeholder.",
+        "<b>pi, T07 JSON parser (TIMEOUT).</b> It was still iterating on its parser at 300 s.",
+        "<b>pi, T13 Pomodoro (TIMEOUT).</b> It counts as a failure only because the file never contains the word \"checkbox\", which is a judge keyword. The app works, and it scored best of the three in the quality review.",
+    ],
+    "q27": [
+        "<b>opencode, T11 Kanban (TIMEOUT).</b> It was still working at 300 s. Its board has no export or import, and its add and delete buttons don't work.",
+        "<b>opencode, T12 Markdown editor (TIMEOUT).</b> No app was written by 300 s, and the file is still the placeholder.",
+        "<b>opencode, T13 Pomodoro (FAIL).</b> There's no heatmap, just a 7-day row.",
+        "<b>opencode, T14 Invoice (FAIL).</b> The judge's keyword \"client\" is missing (the form says \"Bill to\"). The app mostly works, apart from a bug that removes the wrong rows.",
+        "<b>pi, T11 Kanban (FAIL).</b> Four columns and none called \"Doing\". No export or import.",
+        "<b>pi, T13 Pomodoro (FAIL).</b> No 91-day heatmap, just a 14-day strip.",
+        "<b>pi, T14 Invoice (FAIL).</b> The judge's keyword \"client\" is missing. The app itself works (84/100 in the quality review).",
+        "The keyword judge also <b>passed</b> pi's T12 Markdown editor (PASS*), but its script doesn't compile, and it scored 15/100 in the quality review.",
+    ],
+}
+SPEED_NOTE = {
+    "flash": "On this model opencode and pi were about twice as fast as AEXION-CLI on the Python tasks. On the web apps, all three used most of their 15 minutes. This benchmark doesn't measure why one harness is faster, but each harness's tool calls are in the per-task logs.",
+    "q27": "On this model pi was fastest on the Python tasks, AEXION-CLI second and opencode third. Every task had a 300 s limit, which is tight for a whole web app: AEXION-CLI and opencode each hit it twice and pi once. pi's logs for T01–T10 weren't kept from this run.",
+}
+QUALITY_NOTE = {
+    "flash": "opencode's low average is mostly its empty T12. On the three apps it did write, it averaged {oc3:.0f}. pi and AEXION-CLI were close on three of the four tasks.",
+    "q27": "Several opencode and pi apps look finished but don't work. In one, every button is wired with <code>setAttribute('onclick', fn)</code>, so clicks do nothing. In another the card titles are never added to the page. In a third, one bad regex stops the script compiling. All four of AEXION-CLI's apps worked end to end.",
+}
+INTRO = {
+    "flash": "The controlled comparison. All three harnesses ran in their interactive mode with a 64K context, which was checked in every log, and the same 16K reply cap and time limits. Problems with the setup were found and fixed first (page 2).",
+    "q27": "An earlier run (2026-11-29) on a dense 27B model through Ollama, in one-shot mode with a 300-second limit on every task. Its controls were looser than Model 1's (see the table), so compare the harnesses within this run, not against Model 1.",
+}
+
+
+def build_html(models: list[dict]) -> str:
+    F, Q27 = models
+
+    # page numbers: cover 1, setup 2, overview 3, then 8 per model (divider, correctness, speed, quality, 4 apps), then limits
+    start = {F["key"]: 4, Q27["key"]: 12}
+    last = 20
+
+    def both(h, key, fmt):
+        return f'<td>{fmt(F, h, key)}</td><td>{fmt(Q27, h, key)}</td>'
+
+    passed = lambda d, h, k: f"{d['S'][h]['passed']}/{d['S'][h]['n']}"
+    qual = lambda d, h, k: f"{d['qavg'][h]:.0f}"
+    pyt = lambda d, h, k: fmt_min(d["S"][h]["py_total"])
     cards = []
     for h in HARNESSES:
-        s = S[h]
         cards.append(f"""
         <div class="card" style="border-top-color:{COLOR[h]};background:{SOFT[h]}">
-          <div class="cname" style="color:{COLOR[h]}">{LABEL[h]}</div>
-          <div class="cver">v{VERSION[h]} · interactive</div>
-          <div class="metric"><b>{s['passed']}/{s['n']}</b><span>tasks passed</span></div>
-          <div class="metric"><b>{qavg[h]:.0f}</b><span>web-app quality /100</span></div>
-          <div class="metric"><b>{fmt_min(s['py_total'])}</b><span>total, 10 Python tasks</span></div>
-          <div class="metric"><b>{fmt_s(s['avg'])}</b><span>average per task</span></div>
-        </div>""")
-    py_ratio = S["aexion-cli"]["py_total"] / min(S["opencode"]["py_total"], S["pi"]["py_total"])
+          <div class="cname" style="color:{COLOR[h]}">{LABEL[h]}</div><div class="cver">v{VERSION[h]}</div>
+          <table class="mini"><thead><tr><th></th><th>Flash</th><th>27b</th></tr></thead><tbody>
+            <tr><th>Passed</th>{both(h, '', passed)}</tr>
+            <tr><th>Quality</th>{both(h, '', qual)}</tr>
+            <tr><th>Python</th>{both(h, '', pyt)}</tr>
+          </tbody></table></div>""")
+
+    comb_q = {h: (F["QT"][h]["total"] + Q27["QT"][h]["total"]) / 8 for h in HARNESSES}
+    comb_p = {h: F["S"][h]["passed"] + Q27["S"][h]["passed"] for h in HARNESSES}
+    wins27 = Q27["QT"]["aexion-cli"]["wins"]
+
     cover = f"""
-      <div class="kicker">Coding-agent harness benchmark · Strata edition</div>
-      <h1>AEXION-CLI vs opencode vs pi<br><span>on one local model, one machine, the same 14 tasks</span></h1>
-      <p class="lede">Three coding-agent harnesses drove the same quantised model,
-      <b>Qwen3.8-Flash-Next IQ3_S</b>, served by <b>Strata</b> on a Mac Studio M3 Ultra.
-      Each harness ran in its normal interactive mode with a 64K context, a fresh session per task and
-      the same time limits. The model is fixed, so the differences come from the harness: its prompts,
-      tools, context handling and when it decides it is done.</p>
+      <div class="kicker">Coding-agent harness benchmark · two local models</div>
+      <h1>AEXION-CLI vs opencode vs pi<br><span>the same 14 coding tasks, on two local models</span></h1>
+      <p class="lede">Three coding-agent harnesses drove the same models on the same 14 tasks: ten Python repairs and algorithms, and four single-file web apps.
+      <b>Model 1</b> is Qwen3.8-Flash-Next IQ3_S on Strata on a Mac Studio, run in each harness's interactive mode with verified 64K context.
+      <b>Model 2</b> is qwen3.8:27b on Ollama on an RTX A6000 workstation, run in one-shot mode.
+      Within each run the model is fixed, so the differences come from the harness: its prompts, tools, context handling and when it decides it's done.</p>
       <div class="cards">{''.join(cards)}</div>
+      <p class="cap">Flash = Qwen3.8-Flash-Next IQ3_S (Model 1), 27b = qwen3.8:27b (Model 2). Passed = tasks passed out of 14. Quality = average blind web-app score out of 100. Python = total time for the ten Python tasks.</p>
       <div class="verdict">
         <h3>Bottom line</h3>
         <ul>
-          <li><b>{LABEL[best_pass]} was the most reliable.</b> It passed all {S[best_pass]['n']} tasks. opencode passed {S['opencode']['passed']} and pi passed {S['pi']['passed']}.</li>
-          <li><b>{LABEL[best_q]} built the best web apps.</b> A blind, browser-tested review gave it an average of {qavg[best_q]:.0f}/100,
-              and it won {QT[best_q]['wins']} of 4 tasks. AEXION-CLI averaged {qavg['aexion-cli']:.0f} (won {QT['aexion-cli']['wins']}). opencode averaged {qavg['opencode']:.0f},
-              or {oc_wo12:.0f} without its empty T12.</li>
-          <li><b>opencode and pi were faster on small tasks.</b> AEXION-CLI took {py_ratio:.1f}× as long on the ten Python tasks
-              ({fmt_min(S['aexion-cli']['py_total'])}, against {fmt_min(S['opencode']['py_total'])} for opencode and {fmt_min(S['pi']['py_total'])} for pi), but it was the only harness to
-              pass all four web-app tasks.</li>
-          <li><b>Every number here comes from a single run.</b> The close calls (T11, T14) could flip on a rerun, but the overall pattern is consistent.</li>
+          <li><b>AEXION-CLI was the most reliable on both models.</b> It passed all 14 tasks each time ({comb_p['aexion-cli']}/28). opencode passed {F['S']['opencode']['passed']} and {Q27['S']['opencode']['passed']}, and pi passed {F['S']['pi']['passed']} and {Q27['S']['pi']['passed']}.</li>
+          <li><b>On qwen3.8:27b, AEXION-CLI built by far the best web apps:</b> an average of {Q27['qavg']['aexion-cli']:.0f}/100, first on all {wins27} tasks.
+              opencode averaged {Q27['qavg']['opencode']:.0f} and pi {Q27['qavg']['pi']:.0f}. Several of their apps look finished, but core buttons do nothing or the script doesn't compile.</li>
+          <li><b>On Flash-Next IQ3_S, pi's web apps scored highest</b> with {F['qavg']['pi']:.0f}, ahead of AEXION-CLI's {F['qavg']['aexion-cli']:.0f} and opencode's {F['qavg']['opencode']:.0f}.
+              Across both models (8 apps each), AEXION-CLI averaged <b>{comb_q['aexion-cli']:.0f}</b>, pi {comb_q['pi']:.0f} and opencode {comb_q['opencode']:.0f}.</li>
+          <li><b>Speed depends on the model.</b> On qwen3.8:27b, pi was fastest on the Python tasks and AEXION-CLI second. On Flash-Next, opencode and pi were about twice as fast as AEXION-CLI.</li>
+          <li><b>Every number here comes from a single run.</b> The two runs also differ in mode, time limits and hardware, so compare the harnesses within a model, not the models with each other.</li>
         </ul>
       </div>
       <div class="toc"><b>In this report</b>
-        <span>2 · Setup and fairness controls</span><span>3 · Correctness</span><span>4 · Speed</span>
-        <span>5 · Web-app quality (blind review)</span><span>6–9 · Each web app, with screenshots</span><span>10 · Limits and how to reproduce</span></div>
-      <div class="meta">2026-12-01 to 2026-12-02 · Strata Terminal 0.2.23, preset IQ3_S 64K · Mac Studio M3 Ultra, 96 GB · macOS 27.0.1</div>
+        <span>2 · Setup and fairness</span><span>3 · Both models at a glance</span><span>{start['flash']}–{start['flash'] + 7} · Model 1: Flash-Next IQ3_S</span>
+        <span>{start['q27']}–{start['q27'] + 7} · Model 2: qwen3.8:27b</span><span>{last} · Limits and how to reproduce</span></div>
+      <div class="meta">Runs: 2026-11-29 (qwen3.8:27b) and 2026-12-01 to 2026-12-02 (Flash-Next IQ3_S) · AEXION-CLI 2.1.2 · opencode 2.4.3 · pi 1.7.0</div>
     """
 
-    # ---- setup & fairness
+    srows = "".join(f"<tr><th>{k}</th><td>{F['setup'][k]}</td><td>{Q27['setup'][k]}</td></tr>" for k in F["setup"])
     setup = f"""
-      <h2>Setup and fairness controls</h2>
-      <p>A harness comparison only means something if the model, the server and the limits are the same for everyone.
-      These are the settings each harness actually used. They were checked against the request logs and a logging proxy, not just the config files.</p>
-      <table class="kv">
-        <tr><th>Model</th><td>qwen3.8-flash-next-iq3_s (Qwen3.8-Flash-Next, IQ3_S quantisation), the same file for every harness</td></tr>
-        <tr><th>Server</th><td>Strata Terminal 0.2.23, preset <code>IQ3_S 64K</code>: 65,536-token context, one slot, OpenAI-compatible API on 127.0.0.1:8080</td></tr>
-        <tr><th>Hardware</th><td>Mac Studio M3 Ultra, 96 GB unified memory, macOS 27.0.1. One harness and one task at a time.</td></tr>
-        <tr><th>Mode</th><td>Each harness's own interactive UI, driven in a pseudo-terminal: a fresh session per task, the task as the first message, and auto-approval of tool use</td></tr>
-        <tr><th>Context</th><td>64K for all three. AEXION: <code>/context 64k</code>, with "Context length set to: 64K" in every log. opencode: <code>limit.context 65536</code>, input 49,152. pi: <code>contextWindow 65536</code>.</td></tr>
-        <tr><th>Reply cap</th><td>16,384 tokens per reply for all three. That's AEXION's fixed minimum, and opencode and pi were raised from 8,192 to match.</td></tr>
-        <tr><th>Time limits</th><td>{PY_LIMIT} s per Python task (T01–T10) and {HTML_LIMIT} s per web-app task (T11–T14). At the limit the agent is killed and its files are judged as they stand.</td></tr>
-        <tr><th>Sampling</th><td>Each harness's default. AEXION sends temperature 0.7. opencode and pi send none, so they get Strata's default of 1.0 (top_p 0.95, top_k 20).</td></tr>
-        <tr><th>Pass/fail judge</th><td>The benchmark's own checker. T01–T10 run hidden tests, and protected test files are checksummed. T11–T14 only check keywords and balanced JavaScript, which is why the separate quality review exists.</td></tr>
-      </table>
-      <h3>Problems found and fixed before these results</h3>
+      <h2>Setup and fairness</h2>
+      <p>The same three harness versions, the same 14 tasks and the same judge were used in both runs. Each task got a fresh workspace and auto-approved tool use, and only one harness ran at a time.
+      Within a run, every harness used the same model, server and time limits.</p>
+      <table class="kv cmp"><thead><tr><th></th><th>Model 1 · Flash-Next IQ3_S</th><th>Model 2 · qwen3.8:27b</th></tr></thead><tbody>{srows}</tbody></table>
+      <h3>Problems found and fixed before the Model 1 results</h3>
       <div class="fixes">
-        <div><b>AEXION had only 16K of input in one-shot mode.</b> <code>axion -a</code> guesses a 32K window for any qwen3 model and keeps 16K free for the reply,
-          so it silently truncated its own context. That first run was thrown away, and AEXION was rerun in its interactive REPL with <code>/context 64k</code>.</div>
-        <div><b>opencode kept working after its time limit.</b> Its interactive UI hands the agent to a shared background service.
-          Killing the UI didn't stop the agent: it kept editing files and sharing the GPU with pi, which became up to 10× slower. Any new service also resumed unfinished sessions.
-          That run was thrown away. opencode now runs with <code>--standalone</code>, and any session that doesn't finish is deleted.</div>
-        <div><b>opencode and pi could write only 8,192 tokens per reply</b> while AEXION could write 16,384. A complete web app is about 10–12K tokens, so the
-          lower cap could cut a file off partway. All three now have the same 16,384 cap.</div>
-        <div><b>Nothing else used the server during any run.</b> This was checked against opencode's session database, pi's session files, Ollama
-          (no model loaded) and Strata's slot status.</div>
+        <div><b>AEXION had only 16K of input in one-shot mode.</b> <code>axion -a</code> guesses a 32K window for any qwen3 model and keeps 16K free for the reply.
+          The first Flash-Next run truncated its context, so it was thrown away. AEXION was rerun in its interactive REPL with <code>/context 64k</code>.</div>
+        <div><b>opencode kept working after its time limit.</b> Its UI hands the agent to a shared background service that outlived the kill, kept editing files and slowed pi down up to 10×.
+          That run was thrown away. opencode now runs with <code>--standalone</code>, and any unfinished session is deleted.</div>
+        <div><b>Reply caps differed:</b> 8,192 tokens for opencode and pi, 16,384 for AEXION. A web app is about 10–12K tokens, so all three were set to 16,384.</div>
+        <div><b>Nothing else used the server during any Model 1 run.</b> This was checked in opencode's session database, pi's session files, Ollama and Strata's slot status.</div>
       </div>
+      <p class="note">The Model 2 run was made before these checks existed, so its context and reply limits weren't recorded. AEXION's one-shot mode would budget about 16K of input for qwen3.8:27b.
+      None of its logs show a truncation warning.</p>
     """
 
-    # ---- correctness
-    rows = []
-    for t in tasks:
-        cat = runs["aexion-cli"][t].get("category", "")
-        cells = []
-        for h in HARNESSES:
-            r = runs[h][t]
-            c, lab = outcome(r)
-            cells.append(f'<td><span class="pill {c}">{lab}</span><span class="t">{fmt_s(r["duration_sec"])}</span></td>')
-        rows.append(f'<tr><td class="task">{e(short(t))}</td><td class="cat">{e(cat)}</td>{"".join(cells)}</tr>')
-    tot = "".join(f'<td><b>{S[h]["passed"]}/{S[h]["n"]}</b> · avg {fmt_s(S[h]["avg"])}</td>' for h in HARNESSES)
-    head = "".join(f'<th style="color:{COLOR[h]}">{LABEL[h]}</th>' for h in HARNESSES)
-    correctness = f"""
-      <h2>Correctness: which tasks passed</h2>
-      <p>Ten Python tasks (bug fixes, refactors, algorithms, a JSON parser, a thread-safe cache) and four single-file web apps.
-      <span class="pill pass-limit">PASS*</span> means the agent was still working when it was killed at the limit, but the files it had already written passed.</p>
-      <table class="matrix"><thead><tr><th>Task</th><th>Category</th>{head}</tr></thead>
-      <tbody>{''.join(rows)}</tbody><tfoot><tr><td colspan="2">Total</td>{tot}</tr></tfoot></table>
-      <h3>Every failure, explained</h3>
-      <ul class="tight">
-        <li><b>opencode, T12 Markdown editor (FAIL).</b> The model reasoned for about 10K tokens, wrote "Writing the complete app now:", and ended its turn without making the call to write the file. The file is still the 140-byte placeholder.</li>
-        <li><b>pi, T07 JSON parser (TIMEOUT).</b> It was still iterating on its parser at 300 s.</li>
-        <li><b>pi, T13 Pomodoro (TIMEOUT).</b> It counts as a failure only because the file never contains the word "checkbox", which is a judge keyword. The app works, and it scored best of the three in the quality review.</li>
-      </ul>
-    """
-
-    # ---- speed
-    def speed_row(label, key, f=fmt_min):
-        vals = {h: S[h][key] for h in HARNESSES}
-        best = min(vals.values())
-        return "<tr><th>" + label + "</th>" + "".join(
-            f'<td class="{"best" if v == best else ""}">{f(v)}</td>' for v in vals.values()) + "</tr>"
-    speed = f"""
-      <h2>Speed: time to finish each task</h2>
-      <p>The time axis is logarithmic. Filled bars passed and outlined bars failed. The grey tick marks each task's time limit, and a bar at the tick means the agent was stopped there.
-      The model and hardware are the same for everyone, so time differences come from how much each harness asks the model to do: extra turns, reading files,
-      self-testing, and when it decides it is finished.</p>
+    groups = [("Flash-Next IQ3_S", F["qavg"]), ("qwen3.8:27b", Q27["qavg"]), ("Both models (8 apps each)", comb_q)]
+    arow = []
+    for h in HARNESSES:
+        arow.append(f"""<tr><td class="task" style="color:{COLOR[h]}">{LABEL[h]}</td>
+          <td>{F['S'][h]['passed']}/14</td><td>{Q27['S'][h]['passed']}/14</td><td><b>{comb_p[h]}/28</b></td>
+          <td>{F['qavg'][h]:.0f}</td><td>{Q27['qavg'][h]:.0f}</td><td><b>{comb_q[h]:.0f}</b></td>
+          <td>{F['QT'][h]['wins'] + Q27['QT'][h]['wins']}/8</td></tr>""")
+    overview = f"""
+      <h2>Both models at a glance</h2>
       {legend()}
-      {duration_chart(runs, tasks)}
-      <table class="speed"><thead><tr><th></th>{head}</tr></thead><tbody>
-        {speed_row("Ten Python tasks, total", "py_total")}
-        {speed_row("Ten Python tasks, median", "py_median", fmt_s)}
-        {speed_row("Four web apps, total", "web_total")}
-      </tbody></table>
-      <p class="note">This benchmark doesn't measure why one harness is faster than another. The per-task logs show each harness's tool calls if you want to look.
-      On the web apps, all three harnesses used most of their 15 minutes, and several were still polishing when they were stopped.</p>
+      {bar_groups(groups, H=220, fmt=lambda v: f"{v:.0f}")}
+      <p class="cap">Average web-app quality score out of 100, from the blind, browser-tested review.</p>
+      <table class="matrix glance"><thead><tr><th>Harness</th><th>Passed<br>Flash-Next</th><th>Passed<br>27b</th><th>Passed<br>both</th>
+        <th>Quality<br>Flash-Next</th><th>Quality<br>27b</th><th>Quality<br>both</th><th>Web apps<br>won</th></tr></thead><tbody>{''.join(arow)}</tbody></table>
+      <h3>How the web apps were judged</h3>
+      <p>The built-in judge for T11–T14 only checks that the file contains certain keywords and that its JavaScript brackets balance. It doesn't run the app.
+      So each of the 24 apps was also opened in headless Chrome and used for real. For each task and model, the three apps were renamed A, B and C in a random order, with no harness names in the code.
+      One reviewer per task (Claude Opus 5.5) wrote a single Puppeteer script and ran it against all three apps. The tests used real typing, HTML5 drag-and-drop, reloads, export and import, a fake clock for timers and midnight, print-media rendering and XSS attempts.
+      The reviewer also looked at screenshots and scored each app: functionality 50, robustness 20, UI 20 and code 10. Scores were fixed before the mapping was revealed.
+      The Model 2 reviewers started from the Model 1 test scripts, so both batches were tested the same way.</p>
+      <p class="note"><b>The keyword judge and the real review often disagree.</b> pi's qwen3.8:27b Markdown editor <i>passed</i> but doesn't compile (15/100).
+      pi's Flash-Next Pomodoro and qwen3.8:27b Invoice <i>failed</i> only on a missing keyword, yet scored 91 and 84. For the web apps, use the quality scores.</p>
     """
 
-    # ---- quality overview
-    qhead = "".join(f'<th style="color:{COLOR[h]}">{LABEL[h]}</th>' for h in HARNESSES)
-    qrows = []
-    for t in HTML_TASKS:
-        sc = q["tasks"][t]["scores"]
-        qrows.append(f'<tr><td class="task">{e(q["tasks"][t]["title"])}</td>' + "".join(
-            f'<td class="{"best" if sc[h]["rank"] == 1 else ""}">{sc[h]["total"]}</td>' for h in HARNESSES)
-            + f'<td class="conf">{e(q["tasks"][t]["confidence"])}</td></tr>')
-    qrows.append('<tr class="avg"><td>Average</td>' + "".join(
-        f'<td>{qavg[h]:.1f}</td>' for h in HARNESSES) + "<td></td></tr>")
-    quality = f"""
-      <h2>Web-app quality: blind, browser-tested review</h2>
-      <p>The pass/fail judge only checks keywords in the web-app tasks, so every app was also tested in a real browser and scored out of 100.
-      For each task the three apps were renamed A, B and C in a random order, and no harness names appeared in the code. One reviewer per task
-      (Claude Opus 5.5) wrote a single Puppeteer test script and ran it against all three apps in headless Chrome. The tests used real typing,
-      HTML5 drag-and-drop, reloads, export and import, a fake clock for timers and midnight, print-media rendering and XSS attempts.
-      The reviewer also looked at screenshots. Scores were locked in before the A/B/C mapping was revealed.</p>
-      {legend()}
-      {quality_chart(q)}
-      <div class="two">
-        <table class="qtable"><thead><tr><th>Task</th>{qhead}<th>Judge's confidence</th></tr></thead><tbody>{''.join(qrows)}</tbody></table>
-      </div>
-      <h3>Where the points came from (all four apps added together)</h3>
-      {subscore_bars(QT)}
-      <p class="note">Rubric: functionality 50 (each spec requirement working when tested), robustness 20 (console errors, edge cases, persistence, input handling),
-      UI and visual quality 20, code quality 10. opencode's low average is mostly its empty T12. On the three apps it did write, it averaged {oc_wo12:.0f}.</p>
-    """
+    sections = []
+    for d in models:
+        oc3 = (d["QT"]["opencode"]["total"] - d["Q"]["tasks"]["T12_MARKDOWN_EDITOR"]["scores"]["opencode"]["total"]) / 3
+        sections += [divider(d, INTRO[d["key"]]), correctness_page(d, FAILURES[d["key"]]),
+                     speed_page(d, SPEED_NOTE[d["key"]]), quality_page(d, QUALITY_NOTE[d["key"]].format(oc3=oc3)), *app_pages(d)]
 
-    # ---- per-app pages
-    app_pages = []
-    for t in HTML_TASKS:
-        tq = q["tasks"][t]
-        order = sorted(HARNESSES, key=lambda h: tq["scores"][h]["rank"])
-        blocks = []
-        for h in order:
-            s = tq["scores"][h]
-            shot = QUAL / "screenshots" / f"{t}_{h}.png"
-            medal = ["1st", "2nd", "3rd"][s["rank"] - 1]
-            blocks.append(f"""
-            <div class="app" style="border-left-color:{COLOR[h]}">
-              <div class="apphead"><span class="rank r{s['rank']}">{medal}</span>
-                <b style="color:{COLOR[h]}">{LABEL[h]}</b><span class="score">{s['total']}<small>/100</small></span>
-                <span class="subs-inline">F {s['functionality']}/50 · R {s['robustness']}/20 · UI {s['ui']}/20 · C {s['code']}/10</span></div>
-              <div class="appbody"><img src="{img(shot)}" alt="{e(LABEL[h])} {e(tq['title'])}"><p>{e(s['notes'])}</p></div>
-            </div>""")
-        app_pages.append(page(f"""
-          <h2>{e(t.split("_")[0])} · {e(tq['title'][0].upper() + tq['title'][1:])}</h2>
-          <p class="spec">Run outcome: {' · '.join(f"{LABEL[h]} {outcome(runs[h][t])[1]} in {fmt_s(runs[h][t]['duration_sec'])}" for h in HARNESSES)}</p>
-          {''.join(blocks)}
-        """, "apps"))
-
-    # ---- caveats & reproduce
-    caveats = f"""
+    caveats = """
       <h2>Limits of this study</h2>
       <ul>
-        <li><b>One run per harness.</b> LLM agents vary from run to run. The web-app tasks especially could reorder on a rerun where scores are within a few points (T11: 95 against 94; T14: 91 against 89).</li>
-        <li><b>One reviewer per web app.</b> The review was blind and every deduction cites a test or a line of code, but it is still one model's judgement. Two reviewers per task would tighten it.</li>
-        <li><b>Different temperatures.</b> These are the harnesses' own defaults: AEXION 0.7, opencode and pi 1.0. A lower temperature may help with long, exact output.</li>
-        <li><b>One model and one machine.</b> These results describe these harnesses driving Qwen3.8-Flash-Next IQ3_S. With a stronger or weaker model, or a different server, the ranking could change.</li>
-        <li><b>Time limits shape the web-app results.</b> Several agents were still working when stopped at 15 minutes, and a longer limit could change those outcomes.</li>
-        <li><b>The built-in web-app judge is weak.</b> It only checks keywords. It failed a working pi app and passed timed-out ones, which is why the quality review matters more for T11–T14.</li>
+        <li><b>One run per harness per model.</b> LLM agents vary from run to run. Close results, such as Flash-Next T11 (95 against 94) and T14 (91 against 89), could flip on a rerun. Large gaps, such as qwen3.8:27b's 90 against 41–48, are much less likely to.</li>
+        <li><b>The two runs aren't a model comparison.</b> They differ in mode (interactive or one-shot), time limits (900 s or 300 s for web apps), server, hardware and how carefully the limits were checked. Compare the harnesses within a model.</li>
+        <li><b>One reviewer per task.</b> The review was blind and every deduction cites a test or a line of code, but it's still one model's judgement. A second reviewer per task would tighten it.</li>
+        <li><b>Harness defaults were kept.</b> On Flash-Next, AEXION-CLI sends temperature 0.7, and opencode and pi get the server's 1.0. Context and reply limits weren't recorded for the qwen3.8:27b run.</li>
+        <li><b>Time limits shape the web-app results.</b> Several agents were still working when they were stopped. Longer limits could change those outcomes, especially in the 300 s qwen3.8:27b run.</li>
       </ul>
       <h2>Reproduce</h2>
       <ol>
-        <li>Start Strata: <code>strata launch --preset "IQ3_S 64K"</code>, then <code>strata connect opencode --write</code> and <code>strata connect pi --write</code>.
-            Raise the reply cap to 16,384 in both configs, and set opencode's input limit to 49,152.</li>
-        <li>AEXION: <code>results/strata-aexion-interactive/run_aexion_repl.sh</code>. opencode and pi: <code>results/strata-oc-pi-interactive/run_oc_pi_tui.sh</code>.</li>
-        <li>This report: <code>python tools/make_strata_report.py</code>. It needs Google Chrome.</li>
+        <li><b>Model 1:</b> <code>strata launch --preset "IQ3_S 64K"</code>, then <code>strata connect opencode --write</code> and <code>strata connect pi --write</code>. Set the reply cap to 16,384 in both, and opencode's input limit to 49,152.
+            Then run <code>results/strata-aexion-interactive/run_aexion_repl.sh</code> and <code>results/strata-oc-pi-interactive/run_oc_pi_tui.sh</code>.</li>
+        <li><b>Model 2:</b> <code>ollama pull qwen3.8:27b</code>, then <code>python run_ollama.py</code> (see the repo README).</li>
+        <li><b>This report:</b> <code>python tools/make_strata_report.py</code>. It needs Google Chrome.</li>
       </ol>
       <h3>Files</h3>
       <table class="kv">
-        <tr><th>Runs</th><td><code>results/strata-aexion-interactive/</code> and <code>results/strata-oc-pi-interactive/</code>: results.json, report.md, a log per task and the generated apps</td></tr>
-        <tr><th>Quality review</th><td><code>results/strata-html-quality/</code>: scores.json (scores and findings), blind_mapping.json, screenshots</td></tr>
-        <tr><th>Discarded run</th><td><code>results/strata/</code>: the first one-shot run, kept for the record and marked as unfair (AEXION had only 16K of input)</td></tr>
-        <tr><th>Drivers</th><td><code>adapters.py</code>: <code>run_repl_harness</code> (AEXION REPL) and <code>run_tui_harness</code> (opencode and pi interactive UIs)</td></tr>
+        <tr><th>Model 1 runs</th><td><code>results/strata-aexion-interactive/</code> and <code>results/strata-oc-pi-interactive/</code>: results, a log per task, the apps</td></tr>
+        <tr><th>Model 2 run</th><td><code>results/last_run_results.json</code>, <code>logs/</code>, <code>results/html_apps_generated/</code></td></tr>
+        <tr><th>Quality reviews</th><td><code>results/strata-html-quality/</code> and <code>results/qwen3.8-27b-html-quality/</code>: scores.json, blind_mapping.json, screenshots</td></tr>
+        <tr><th>Discarded run</th><td><code>results/strata/</code>: the first Flash-Next one-shot run, kept for the record and marked as unfair</td></tr>
       </table>
     """
-
-    css = CSS
-    pages = [page(cover, "cover"), page(setup), page(correctness), page(speed), page(quality), *app_pages, page(caveats)]
+    pages = [page(cover, "cover"), page(setup), page(overview), *sections, page(caveats)]
+    assert len(pages) == last, len(pages)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Harness benchmark on Strata: AEXION-CLI, opencode, pi</title><style>{css}</style></head>
+<title>Harness benchmark: AEXION-CLI, opencode, pi on two local models</title><style>{CSS}</style></head>
 <body>{''.join(pages)}</body></html>"""
 
 
 CSS = r"""
 @page { size: A4; margin: 15mm 15mm 16mm 15mm;
-  @bottom-left { content: "Coding-agent harness benchmark · Strata · Qwen3.8-Flash-Next IQ3_S"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #8a93a6; }
+  @bottom-left { content: "Coding-agent harness benchmark · AEXION-CLI · opencode · pi · two local models"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #8a93a6; }
   @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #8a93a6; } }
 @page :first { @bottom-left { content: none } @bottom-right { content: none } }
 * { box-sizing: border-box; }
@@ -486,8 +584,27 @@ ul.tight li { margin: 1.2mm 0; }
 .rank { font-size: 7.5pt; font-weight: 800; padding: .4mm 1.8mm; border-radius: 8px; background: #e3e7ef; color: #4a5368; }
 .rank.r1 { background: #fff1cc; color: #8a5a00; }
 .appbody { display: grid; grid-template-columns: 96mm 1fr; gap: 4mm; align-items: start; }
-.appbody img { width: 100%; border-radius: 4px; border: 1px solid #dfe3ec; }
+.appbody img { width: 100%; height: 60mm; object-fit: cover; object-position: top left; border-radius: 4px; border: 1px solid #dfe3ec; }
 .appbody p { font-size: 8.7pt; margin: 0; }
+.band-tag { font-size: 7.4pt; letter-spacing: .08em; text-transform: uppercase; color: #6b7487; margin-bottom: 3mm; font-weight: 600; }
+.mini { margin-top: 1mm; }
+.mini th, .mini td { padding: 1.3mm 1mm; border-top: 1px solid rgba(15,23,41,.08); font-size: 8.4pt; text-align: right; }
+.mini thead th { border-top: none; font-size: 7.4pt; color: #5b6478; text-transform: uppercase; letter-spacing: .04em; }
+.mini tbody th { text-align: left; font-weight: 500; color: #4a5368; white-space: nowrap; }
+.mini td { font-size: 12pt; font-weight: 700; color: #0f1729; white-space: nowrap; }
+h1.sect { font-size: 30pt; margin-top: 2mm; }
+.divider .kicker { margin-top: 10mm; }
+.dstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 6mm 0 7mm; }
+.dstat { border-top: 4px solid; background: #f6f7fb; border-radius: 6px; padding: 3.5mm 4mm; display: grid; grid-template-columns: auto 1fr; gap: 1mm 3mm; align-items: baseline; }
+.dstat > div { grid-column: 1 / -1; font-weight: 700; font-size: 12pt; margin-bottom: 1mm; }
+.dstat b { font-size: 14pt; white-space: nowrap; }
+.dstat span { font-size: 8.3pt; color: #4a5368; }
+.cmp thead th { text-align: left; font-size: 8.6pt; color: #0f1729; padding: 1.5mm 3mm 1.5mm 0; border-bottom: 2px solid #dfe3ec; }
+.cmp td { padding-right: 4mm; vertical-align: top; font-size: 8.8pt; }
+.cmp th { width: 24mm; }
+.glance th, .glance td { text-align: center; }
+.glance th:first-child, .glance td:first-child { text-align: left; }
+.cap { font-size: 8.2pt; color: #6b7487; margin-top: -2mm; }
 """
 
 
@@ -509,8 +626,7 @@ def main() -> None:
     ap.add_argument("--chrome")
     ap.add_argument("--keep-html", action="store_true")
     a = ap.parse_args()
-    runs, tasks, q = load()
-    doc = build_html(runs, tasks, q)
+    doc = build_html([load_model(m) for m in MODELS])
     with tempfile.TemporaryDirectory() as td:
         src = Path(td) / "report.html"
         src.write_text(doc, encoding="utf-8")

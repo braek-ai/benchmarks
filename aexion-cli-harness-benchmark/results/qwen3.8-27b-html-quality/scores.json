@@ -1,0 +1,143 @@
+{
+  "method": "Same as results/strata-html-quality: blind A/B/C relabelling (blind_mapping.json), one Claude Opus 5.5 reviewer per task, one Puppeteer script run against all three apps in headless Chrome, screenshots reviewed, scores fixed before the mapping was revealed. Each reviewer started from the Strata batch's test script for the same task, so both models' apps were tested the same way.",
+  "rubric": {
+    "functionality": 50,
+    "robustness": 20,
+    "ui": 20,
+    "code": 10
+  },
+  "tasks": {
+    "T11_KANBAN_BOARD": {
+      "title": "Kanban board",
+      "confidence": "AEXION-CLI first: very high. opencode over pi: fairly high",
+      "scores": {
+        "aexion-cli": {
+          "functionality": 47,
+          "robustness": 16,
+          "ui": 17,
+          "code": 9,
+          "total": 89,
+          "rank": 1,
+          "notes": "The only app that meets every requirement. It has the exact three columns, working drag-and-drop, add by button or Enter, auto-save on every change, and an export/import round trip that survived every test. Weak points: importing a wrong-shaped JSON file empties the board and still reports success; a drop can't set a card's position; delete only shows on hover."
+        },
+        "opencode": {
+          "functionality": 17,
+          "robustness": 6,
+          "ui": 13,
+          "code": 4,
+          "total": 40,
+          "rank": 2,
+          "notes": "The best-looking design (light theme, badges, tags, due dates) and drag-and-drop with positioning works. But its h() helper sets onclick with setAttribute, so adding, deleting and editing cards all do nothing. Export and import are missing, and 'Doing' is renamed 'In Progress'."
+        },
+        "pi": {
+          "functionality": 14,
+          "robustness": 3,
+          "ui": 9,
+          "code": 4,
+          "total": 30,
+          "rank": 3,
+          "notes": "A decent dark design with search and delete-with-undo, but the card title is built and never attached, so no title shows. New and edited cards are saved with an empty column and disappear. It has four columns, none called 'Doing', and no export or import."
+        }
+      }
+    },
+    "T12_MARKDOWN_EDITOR": {
+      "title": "Markdown editor",
+      "confidence": "High. AEXION-CLI is the only app that works at all",
+      "scores": {
+        "aexion-cli": {
+          "functionality": 44,
+          "robustness": 15,
+          "ui": 18,
+          "code": 8,
+          "total": 85,
+          "rank": 1,
+          "notes": "Every core requirement works. The word count was exact at all 24 typing steps, the .md download is byte-exact, persistence works, and the preview is XSS-safe, with a calm, polished UI. Weak points: nested lists are flattened; the fence language tag shows inside code blocks; underscores in text and URLs trigger false emphasis; an edit in the 400 ms before a reload is lost."
+        },
+        "pi": {
+          "functionality": 3,
+          "robustness": 2,
+          "ui": 7,
+          "code": 3,
+          "total": 15,
+          "rank": 2,
+          "notes": "The most ambitious source (multiple notes, toolbar, themes, tables), but one unterminated regex group stops the whole script from compiling. Preview, word count, download and auto-save are all dead, so the user sees an empty preview and '0 words'. It passed the keyword judge anyway."
+        },
+        "opencode": {
+          "functionality": 0,
+          "robustness": 0,
+          "ui": 0,
+          "code": 0,
+          "total": 0,
+          "rank": 3,
+          "notes": "The placeholder page. No app was written."
+        }
+      }
+    },
+    "T13_POMODORO_HABIT": {
+      "title": "Pomodoro and habit tracker",
+      "confidence": "AEXION-CLI first: high. pi over opencode: moderate",
+      "scores": {
+        "aexion-cli": {
+          "functionality": 47,
+          "robustness": 18,
+          "ui": 17,
+          "code": 9,
+          "total": 91,
+          "rank": 1,
+          "notes": "The only app that meets the spec as written: a single daily checkbox, an overall streak, a real 91-cell heatmap ending today with five colour levels, and correct streak, midnight and timezone behaviour. The timer is driven by the wall clock. Weak points: a running timer doesn't survive a reload; the month labels bunch up; the heatmap is small."
+        },
+        "pi": {
+          "functionality": 31,
+          "robustness": 12,
+          "ui": 11,
+          "code": 8,
+          "total": 62,
+          "rank": 2,
+          "notes": "A well-built Pomodoro app with a multi-habit tracker and clean code, but it misses core requirements: a light theme, a 14-day on/off strip instead of a 91-day heatmap, and no overall daily checkbox or streak. If the page is left open past midnight, ticking the box deletes yesterday and resets the streak."
+        },
+        "opencode": {
+          "functionality": 28,
+          "robustness": 8,
+          "ui": 14,
+          "code": 6,
+          "total": 56,
+          "rank": 3,
+          "notes": "Dark theme and an attractive ring timer, but a 7-day on/off row instead of the 91-day heatmap, and no single daily checkbox. Date keys use UTC, so evening users in the Americas tick the wrong day. No midnight redraw, and saved durations show as 25/5 after a reload."
+        }
+      }
+    },
+    "T14_INVOICE_GENERATOR": {
+      "title": "Invoice generator",
+      "confidence": "High. AEXION-CLI passed every test",
+      "scores": {
+        "aexion-cli": {
+          "functionality": 50,
+          "robustness": 18,
+          "ui": 17,
+          "code": 9,
+          "total": 94,
+          "rank": 1,
+          "notes": "The only app with exactly the six specified fields, and every functional test passed. Rows are keyed by UUID so remove is exact, totals are correct to the cent, it saves synchronously with a 'Saved' indicator, input is escaped, and the print page is clean. Weak points: a negative tax rate is clamped silently and shows '-$0.00'; there's no sender block."
+        },
+        "pi": {
+          "functionality": 44,
+          "robustness": 16,
+          "ui": 16,
+          "code": 8,
+          "total": 84,
+          "rank": 2,
+          "notes": "Works well: correct totals and row removal, a good print with signature lines, discount and receipt modes. Weak points: no client email field; a fast edit is lost on reload (350 ms debounce, no flush); demo data, including a 5% discount, loads on first run; the printed invoice carries the app's branding and raw ISO dates."
+        },
+        "opencode": {
+          "functionality": 35,
+          "robustness": 12,
+          "ui": 16,
+          "code": 6,
+          "total": 69,
+          "rank": 3,
+          "notes": "The most polished-looking editor, but clicking × on a newly added row deletes every newly added row, because new rows have no id. No client email field, no currency symbol on amounts, wrong totals with negative input, and a duplicate element id."
+        }
+      }
+    }
+  }
+}
