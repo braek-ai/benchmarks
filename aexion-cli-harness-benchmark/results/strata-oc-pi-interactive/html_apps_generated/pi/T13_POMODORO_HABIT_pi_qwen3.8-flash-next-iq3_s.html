@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cadence — Pomodoro &amp; Habit Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1522'/%3E%3Ccircle cx='16' cy='17' r='9' fill='none' stroke='%2339d353' stroke-width='3' stroke-dasharray='42 14' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='6' r='2.5' fill='%23f78c6c'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#080b12;
+    --bg-2:#0c111b;
+    --panel:#111827;
+    --panel-2:#151d2c;
+    --line:rgba(255,255,255,.075);
+    --line-strong:rgba(255,255,255,.14);
+    --txt:#e9eef7;
+    --txt-dim:#98a5ba;
+    --txt-faint:#68768d;
+    --accent:#4cc9f0;
+    --accent-2:#7c5cff;
+    --focus:#f0736a;
+    --break:#39d353;
+    --empty:#161d29;
+    --l1:#124f34;
+    --l2:#177f4c;
+    --l3:#22ab5b;
+    --l4:#4ee07a;
+    --radius:20px;
+    --shadow:0 18px 40px -20px rgba(0,0,0,.85);
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 620px at 12% -12%, rgba(124,92,255,.16), transparent 60%),
+      radial-gradient(900px 520px at 92% 0%, rgba(76,201,240,.13), transparent 55%),
+      radial-gradient(700px 500px at 60% 110%, rgba(57,211,83,.10), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font:15px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100%;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 22px 56px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(124,92,255,.28),rgba(76,201,240,.18));
+    border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+  .brand h1{margin:0;font-size:19px;letter-spacing:.2px;font-weight:650}
+  .brand p{margin:1px 0 0;font-size:12.5px;color:var(--txt-faint)}
+  .today{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:13px;color:var(--txt-dim)}
+  .today b{color:var(--txt);font-weight:600}
+
+  /* ---------- cards ---------- */
+  main{display:grid;grid-template-columns:minmax(320px,1.05fr) minmax(300px,.95fr);gap:18px}
+  .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+  .card h2{margin:0 0 2px;font-size:15px;font-weight:620;letter-spacing:.2px}
+  .card .sub{margin:0 0 18px;font-size:12.5px;color:var(--txt-faint)}
+  .wide{grid-column:1/-1}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  /* ---------- timer ---------- */
+  .timer-body{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .dial{position:relative;width:236px;height:236px}
+  .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .dial .track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:9}
+  .dial .prog{fill:none;stroke:var(--focus);stroke-width:9;stroke-linecap:round;
+    transition:stroke-dashoffset .28s linear,stroke .35s ease;filter:drop-shadow(0 0 10px rgba(240,115,106,.35))}
+  .running .dial .prog{stroke:var(--accent)}
+  .running .dial .prog{filter:drop-shadow(0 0 12px rgba(76,201,240,.4))}
+  .onbreak .dial .prog{stroke:var(--break)!important;filter:drop-shadow(0 0 12px rgba(57,211,83,.35))}
+  .dial-face{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+  .clock{font-size:56px;font-weight:650;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1}
+  .mode{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-faint);margin-top:8px}
+  .round{font-size:12px;color:var(--txt-dim);font-variant-numeric:tabular-nums}
+
+  .dots{display:flex;gap:7px;align-items:center;min-height:12px}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .dot.on{background:var(--focus);box-shadow:0 0 8px rgba(240,115,106,.5)}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  button{font:inherit;color:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.05);padding:11px 18px;transition:.18s ease}
+  button:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);transform:translateY(-1px)}
+  button:active{transform:translateY(0) scale(.985)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .primary{background:linear-gradient(180deg,#5ad2f5,#2fa9d6);border-color:transparent;color:#04222e;font-weight:650;
+    box-shadow:0 10px 24px -12px rgba(76,201,240,.8)}
+  .primary:hover{background:linear-gradient(180deg,#6cdcf8,#35b6e2)}
+  .primary.pause{background:linear-gradient(180deg,#ffb46b,#f58c4c);box-shadow:0 10px 24px -12px rgba(245,140,76,.8);color:#2c1602}
+  .ghost{background:transparent}
+
+  /* ---------- settings ---------- */
+  .settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:4px}
+  .field{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-faint);margin-bottom:6px}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper input{flex:1;min-width:0;width:100%;background:transparent;border:0;color:var(--txt);font-size:24px;font-weight:620;
+    text-align:center;font-variant-numeric:tabular-nums;padding:0}
+  .stepper input:focus{outline:none}
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .stepper input[type=number]{-moz-appearance:textfield}
+  .step{width:30px;height:30px;padding:0;border-radius:9px;display:grid;place-items:center;font-size:16px;line-height:1;color:var(--txt-dim)}
+  .unit{font-size:11px;color:var(--txt-faint);text-align:center;margin-top:2px}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+  .chip{padding:6px 12px;border-radius:999px;font-size:12px;color:var(--txt-dim);background:rgba(255,255,255,.04)}
+  .chip:hover{color:var(--txt)}
+  .chip.on{background:rgba(76,201,240,.16);border-color:rgba(76,201,240,.45);color:#bfeeff}
+
+  /* ---------- habit ---------- */
+  .check{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:16px;text-align:left;
+    background:rgba(255,255,255,.035)}
+  .check:hover{background:rgba(255,255,255,.06)}
+  .box{width:30px;height:30px;flex:0 0 auto;border-radius:10px;border:2px solid rgba(255,255,255,.28);display:grid;place-items:center;transition:.2s}
+  .box svg{width:18px;height:18px;opacity:0;transform:scale(.5);transition:.22s cubic-bezier(.2,1.4,.4,1)}
+  .check.done{background:rgba(57,211,83,.12);border-color:rgba(57,211,83,.4)}
+  .check.done .box{background:var(--break);border-color:var(--break)}
+  .check.done .box svg{opacity:1;transform:scale(1)}
+  .check .ct{font-size:14.5px;font-weight:600}
+  .check .cs{font-size:12px;color:var(--txt-faint);margin-top:1px}
+
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+  .stat{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  .stat .v{font-size:27px;font-weight:680;letter-spacing:-.6px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px}
+  .stat .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-faint);margin-top:3px}
+  .flame{font-size:20px;filter:saturate(1.1)}
+  .stat.hot{background:linear-gradient(160deg,rgba(240,115,106,.18),rgba(247,140,108,.06));border-color:rgba(240,115,106,.35)}
+  .stat.hot .v{color:#ffb3a6}
+
+  .week{display:flex;gap:6px;margin-top:14px;align-items:center;justify-content:space-between}
+  .week .lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-faint)}
+  .wd{display:flex;gap:6px}
+  .wd span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:11px;
+    background:var(--empty);color:var(--txt-faint);border:1px solid var(--line)}
+  .wd span.on{background:var(--l3);color:#04220f;font-weight:650;border-color:transparent}
+  .wd span.today{outline:1.5px solid var(--accent);outline-offset:1.5px}
+
+  /* ---------- heatmap ---------- */
+  .heat-scroll{overflow-x:auto;padding-bottom:4px}
+  .heat{display:grid;grid-template-columns:34px 1fr;gap:8px;min-width:520px}
+  .months{display:grid;grid-auto-flow:column;grid-auto-columns:19px;position:relative;height:16px;font-size:11px;color:var(--txt-faint)}
+  .months b{position:absolute;font-weight:500;white-space:nowrap}
+  .wdays{display:grid;grid-template-rows:repeat(7,19px);font-size:10.5px;color:var(--txt-faint);gap:3px;align-content:center}
+  .wdays span{height:19px;display:flex;align-items:center}
+  .grid{display:grid;grid-template-rows:repeat(7,19px);grid-auto-flow:column;grid-auto-columns:19px;gap:3px}
+  .cell{width:19px;height:19px;border-radius:5px;background:var(--empty);border:1px solid rgba(255,255,255,.04);transition:.12s}
+  .cell:hover{outline:1.5px solid rgba(255,255,255,.6);outline-offset:1px;cursor:default}
+  .cell.l1{background:var(--l1)}
+  .cell.l2{background:var(--l2)}
+  .cell.l3{background:var(--l3)}
+  .cell.l4{background:var(--l4);box-shadow:0 0 10px -2px rgba(78,224,122,.55)}
+  .cell.future{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.07)}
+  .cell.today{outline:2px solid var(--accent);outline-offset:1.5px}
+  .cell.done::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.85);margin:6px auto}
+  .legend{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--txt-faint)}
+  .legend .cell{width:13px;height:13px;border-radius:4px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .mini{padding:6px 12px;font-size:12px;border-radius:9px;color:var(--txt-dim)}
+  .summary{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .summary div{font-size:12.5px;color:var(--txt-faint)}
+  .summary b{display:block;font-size:19px;color:var(--txt);font-weight:640;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+
+  #tip{position:fixed;z-index:50;pointer-events:none;opacity:0;transform:translate(-50%,-120%);transition:opacity .12s;
+    background:#0a0f18;border:1px solid var(--line-strong);border-radius:10px;padding:8px 11px;font-size:12px;
+    box-shadow:0 12px 30px -14px rgba(0,0,0,.9);white-space:nowrap;color:var(--txt)}
+  #tip.on{opacity:1}
+  #tip span{color:var(--txt-faint)}
+
+/* --- Scrubbable interval bar (id="progress") ---------------------------------
+   Dragging it walks the interval clock forwards or backwards, which is handy
+   for crediting a pomodoro you already earned away from the keyboard.
+   To drop the feature: delete the #progress element in the timer card.       */
+#progress { -webkit-appearance: none; appearance: none; flex: 1 1 100%; height: 4px;
+  border-radius: 999px; background: rgba(255,255,255,.09); cursor: ew-resize; outline: none; }
+#progress::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--txt); border: 2px solid var(--bg-2); box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+  opacity: 0; transition: opacity .18s; }
+#progress::-moz-range-thumb { width: 13px; height: 13px; border: 2px solid var(--bg-2); border-radius: 50%;
+  background: var(--txt); opacity: 0; transition: opacity .18s; }
+#progress.on::-webkit-slider-thumb, #progress:hover::-webkit-slider-thumb { opacity: 1 }
+#progress.on::-moz-range-thumb, #progress:hover::-moz-range-thumb { opacity: 1 }
+
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;transition:.25s ease;
+    background:#0d1420;border:1px solid var(--line-strong);border-radius:12px;padding:11px 18px;font-size:13.5px;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.95);z-index:60}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  footer{margin-top:24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-size:12px;color:var(--txt-faint)}
+  kbd{background:rgba(255,255,255,.07);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;
+    padding:1px 6px;font:inherit;font-size:11px;color:var(--txt-dim)}
+
+  @media (max-width:880px){
+    main{grid-template-columns:1fr}
+    .clock{font-size:50px}
+    #timer-card .dots{display:none}
+    .step{width:30px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="17.5" r="9.5" stroke="#39d353" stroke-width="3" stroke-dasharray="44 16" stroke-linecap="round"/>
+          <path d="M16 12.5v5.5l3.6 2.2" stroke="#e9eef7" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16" cy="4.6" r="2.6" fill="#f0736a"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Cadence</h1>
+        <p>Pomodoro intervals &amp; habit consistency</p>
+      </div>
+    </div>
+    <div class="today">Today is <b id="hdr-date">—</b></div>
+  </header>
+
+  <main>
+    <!-- ============ TIMER ============ -->
+    <section class="card" id="timer-card">
+      <div class="card-head">
+        <div>
+          <h2>Interval timer</h2>
+          <p class="sub" id="timer-sub">Set your rhythm, then start a focus block.</p>
+        </div>
+        <div class="dots" id="dots" title="Focus blocks completed today"></div>
+      </div>
+
+      <div class="timer-body">
+        <div class="dial">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="track" cx="120" cy="120" r="110"></circle>
+            <circle class="prog" id="prog" cx="120" cy="120" r="110"></circle>
+          </svg>
+          <div class="dial-face">
+            <div class="clock" id="clock" role="timer" aria-live="off">25:00</div>
+            <div class="mode" id="mode-label">Focus</div>
+            <div class="round" id="round"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <input id="progress" class="scrub" type="range" min="0" max="100" step="0.2"
+                 value="0" aria-label="Interval progress — drag to jump within the interval" />
+          <button class="primary" id="btn-start">Start</button>
+          <button id="btn-skip">Skip interval</button>
+          <button class="ghost" id="btn-reset">Reset</button>
+        </div>
+
+        <div class="settings">
+          <div class="field">
+            <label for="focus-min">Focus</label>
+            <div class="stepper">
+              <button class="step" data-target="focus-min" data-delta="-5" aria-label="Decrease focus minutes">−</button>
+              <input id="focus-min" type="number" min="1" max="180" step="1" value="25" inputmode="numeric" />
+              <button class="step" data-target="focus-min" data-delta="5" aria-label="Increase focus minutes">+</button>
+            </div>
+            <div class="unit">minutes</div>
+          </div>
+          <div class="field">
+            <label for="break-min">Break</label>
+            <div class="stepper">
+              <button class="step" data-target="break-min" data-delta="-1" aria-label="Decrease break minutes">−</button>
+              <input id="break-min" type="number" min="1" max="120" step="1" value="5" inputmode="numeric" />
+              <button class="step" data-target="break-min" data-delta="1" aria-label="Increase break minutes">+</button>
+            </div>
+            <div class="unit">minutes</div>
+          </div>
+        </div>
+
+        <div class="presets" id="presets"></div>
+      </div>
+    </section>
+
+    <!-- ============ HABIT ============ -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Daily habit</h2>
+          <p class="sub">One honest tick a day keeps the chain going.</p>
+        </div>
+      </div>
+
+      <button class="check" id="btn-today" aria-pressed="false">
+        <span class="box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.6l4.8 4.9L19.5 7.3" stroke="#04220f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>
+          <span class="ct" id="today-ct">Mark today complete</span>
+          <span class="cs" id="today-cs">Click or press <kbd>D</kbd></span>
+        </span>
+      </button>
+
+      <div class="stats">
+        <div class="stat hot" id="stat-streak">
+          <div class="v"><span class="flame">🔥</span><span id="streak">0</span></div>
+          <div class="k">Current streak</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="best">0</div>
+          <div class="k">Longest streak</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="pomos">0</div>
+          <div class="k">Blocks today</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="minutes">0<span style="font-size:15px;color:var(--txt-faint)">&nbsp;m</span></div>
+          <div class="k">Focus today</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <span class="lab">Last 7 days</span>
+        <div class="wd" id="week"></div>
+      </div>
+    </section>
+
+    <!-- ============ HEATMAP ============ -->
+    <section class="card wide">
+      <div class="card-head">
+        <div>
+          <h2>Contribution heatmap</h2>
+          <p class="sub">Last 91 days · shaded by focus blocks, dot marks a completed habit day.</p>
+        </div>
+        <div class="tools">
+          <button class="mini" id="btn-sample">Load sample data</button>
+          <button class="mini" id="btn-clear">Reset data</button>
+        </div>
+      </div>
+
+      <div class="heat-scroll" style="margin-top:14px">
+        <div class="heat">
+          <div>
+            <div class="months" style="height:16px;margin-bottom:6px" id="months-top"></div>
+            <div class="wdays" id="wdays"></div>
+          </div>
+          <div>
+            <div class="months" id="months"></div>
+            <div class="grid" id="grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <div class="summary" style="border:0;padding:0;margin:0;flex:1">
+          <div><b id="s-days">0</b>days active</div>
+          <div><b id="s-blocks">0</b>blocks in 91d</div>
+          <div><b id="s-hours">0</b>focused hours</div>
+          <div><b id="s-rate">0%</b>consistency (30d)</div>
+        </div>
+        <div class="legend">
+          Less
+          <span class="cell"></span>
+          <span class="cell l1"></span>
+          <span class="cell l2"></span>
+          <span class="cell l3"></span>
+          <span class="cell l4"></span>
+          More
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><kbd>Space</kbd> start / pause &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>D</kbd> toggle today</div>
+    <div>Saved locally in your browser · <span id="saved-at">idle</span></div>
+  </footer>
+</div>
+
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= storage ================= */
+  var KEY = "cadence.pomodoro-habit.v1";
+
+  function blankState() {
+    return {
+      settings: { focus: 25, brk: 5 },
+      days: {},                      // "YYYY-MM-DD" -> { done:bool, pomos:n }
+      timer: { mode: "focus", running: false, endAt: null, remaining: 25 * 60000, total: 25 * 60000 },
+      sound: true
+    };
+  }
+
+  function load() {
+    var s = blankState();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        if (saved && typeof saved === "object") {
+          if (saved.settings) s.settings = saved.settings;
+          if (saved.days) s.days = saved.days;
+          if (saved.timer) s.timer = saved.timer;
+          if (typeof saved.sound === "boolean") s.sound = saved.sound;
+        }
+      }
+    } catch (e) { /* corrupt payload -> start fresh */ }
+    if (!s.days) s.days = {};
+    if (!s.settings) s.settings = { focus: 25, brk: 5 };
+    if (!s.timer) s.timer = blankState().timer;
+    s.settings.focus = clamp(parseInt(s.settings.focus, 10) || 25, 1, 180);
+    s.settings.brk = clamp(parseInt(s.settings.brk, 10) || 5, 1, 120);
+    return s;
+  }
+
+  var state = load();
+
+  var STORAGE_OK = (function () {
+    try {
+      var probe = "cadence.probe";
+      localStorage.setItem(probe, "1");
+      localStorage.removeItem(probe);
+      return true;
+    } catch (e) { return false; }
+  })();
+
+  function save() {
+    if (!STORAGE_OK) {
+      $("saved-at").textContent = "session only — storage blocked by browser";
+      return;
+    }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      stamp();
+    } catch (e) { toast("Could not save — storage unavailable"); }
+  }
+
+  /* ================= dates ================= */
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function shift(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function day(key) { return state.days[key]; }
+  function ensureDay(key) {
+    if (!state.days[key]) state.days[key] = { done: false, pomos: 0 };
+    return state.days[key];
+  }
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+  /* ================= helpers ================= */
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function $(id) { return document.getElementById(id); }
+  function mmss(ms) {
+    var t = Math.max(0, Math.round(ms / 1000));
+    return pad(Math.floor(t / 60)) + ":" + pad(t % 60);
+  }
+  function active(d) { return !!(d && (d.done || d.pomos > 0)); }
+  function level(d) {
+    if (!d) return 0;
+    var score = (d.pomos || 0) + (d.done ? 1 : 0);
+    if (score <= 0) return 0;
+    if (score === 1) return 1;
+    if (score <= 3) return 2;
+    if (score <= 5) return 3;
+    return 4;
+  }
+  function human(key) {
+    var d = new Date(key.split("-")[0], key.split("-")[1] - 1, key.split("-")[2]);
+    return WD[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2400);
+  }
+  function stamp() {
+    var n = new Date();
+    $("saved-at").textContent = "saved " + pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds());
+  }
+
+  /* audio chime (no external files) */
+  var actx = null;
+  function chime(kind) {
+    if (!state.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      var notes = kind === "focus" ? [880, 1174.7, 1567.98] : [659.3, 523.25];
+      notes.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        var t = actx.currentTime + i * 0.16;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t); o.stop(t + 0.6);
+      });
+    } catch (e) {}
+  }
+  if ("Notification" in window && Notification.permission === "default") {
+    // permission is requested lazily, on the first Start press
+  }
+  function notify(title, body) {
+    try {
+      if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body: body });
+    } catch (e) {}
+  }
+
+  /* ================= timer engine ================= */
+  var CIRC = 2 * Math.PI * 110;
+  var prog = $("prog");
+  prog.style.strokeDasharray = CIRC;
+
+  var tickHandle = null;
+
+  function totalFor(mode) {
+    return (mode === "focus" ? state.settings.focus : state.settings.brk) * 60000;
+  }
+
+  function setInterval_(mode, running) {
+    var t = state.timer;
+    t.mode = mode;
+    t.total = totalFor(mode);
+    t.remaining = t.total;
+    t.running = !!running;
+    t.endAt = running ? Date.now() + t.remaining : null;
+  }
+
+  function remainingMs() {
+    var t = state.timer;
+    if (t.running && t.endAt) return Math.max(0, t.endAt - Date.now());
+    return Math.max(0, t.remaining || 0);
+  }
+
+  function start() {
+    var t = state.timer;
+    if (t.running) return;
+    if (remainingMs() <= 0) setInterval_(t.mode, false);
+    t.running = true;
+    t.endAt = Date.now() + Math.max(1000, remainingMs());
+    if ("Notification" in window && Notification.permission === "default") {
+      try { Notification.requestPermission(); } catch (e) {}
+    }
+    if (actx && actx.state === "suspended") actx.resume();
+    save(); render();
+  }
+
+  function pause() {
+    var t = state.timer;
+    if (!t.running) return;
+    t.remaining = remainingMs();
+    t.running = false;
+    t.endAt = null;
+    save(); render();
+  }
+
+  function reset() {
+    setInterval_(state.timer.mode, false);
+    save(); render();
+    toast(state.timer.mode === "focus" ? "Focus block reset" : "Break reset");
+  }
+
+  function skip() {
+    var next = state.timer.mode === "focus" ? "break" : "focus";
+    setInterval_(next, false);
+    save(); render();
+    toast("Skipped to " + next);
+  }
+
+  function complete() {
+    var finished = state.timer.mode;
+    if (finished === "focus") {
+      var d = ensureDay(keyOf(today()));
+      d.pomos = (d.pomos || 0) + 1;
+      d.mins = (d.mins || 0) + state.settings.focus;
+      chime("focus");
+      notify("Focus block done", "Take " + state.settings.brk + " minutes off the clock.");
+      toast("Focus block complete — " + d.pomos + " today. Break time.");
+      setInterval_("break", false);
+    } else {
+      chime("break");
+      notify("Break over", "Back to it — " + state.settings.focus + " minutes of focus.");
+      toast("Break over. Ready when you are.");
+      setInterval_("focus", false);
+    }
+    save(); renderAll();
+  }
+
+  function tick() {
+    var t = state.timer;
+    if (t.running && t.endAt) {
+      var rem = t.endAt - Date.now();
+      if (rem <= 0) {
+        t.running = false; t.endAt = null; t.remaining = 0;
+        if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+        complete();
+        return;
+      }
+      t.remaining = rem;
+    }
+    paintTimer();
+  }
+
+  function ensureTicker() {
+    if (state.timer.running && !tickHandle) tickHandle = setInterval(tick, 250);
+    if (!state.timer.running && tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+  }
+
+  /* ================= render: timer ================= */
+  var baseTitle = document.title;
+  var scrubHold = 0;
+
+  function paintTimer() {
+    var rem = remainingMs();
+    var total = state.timer.total || totalFor(state.timer.mode);
+    $("clock").textContent = mmss(rem);
+
+    var frac = clamp(rem / total, 0, 1);
+    prog.style.strokeDashoffset = CIRC * (1 - frac);
+
+    var card = $("timer-card");
+    card.classList.toggle("running", !!state.timer.running);
+    card.classList.toggle("onbreak", state.timer.mode === "break");
+
+    $("mode-label").textContent = state.timer.mode === "focus" ? "Focus" : "Break";
+    var doneToday = (day(keyOf(today())) || {}).pomos || 0;
+    $("round").textContent = state.timer.mode === "focus"
+      ? "block " + (doneToday + 1) + " · " + state.settings.focus + " min"
+      : "recover · " + state.settings.brk + " min";
+
+    var b = $("btn-start");
+    b.textContent = state.timer.running ? "Pause" : (rem < total ? "Resume" : "Start");
+    b.classList.toggle("pause", !!state.timer.running);
+    $("timer-sub").textContent = state.timer.running
+      ? (state.timer.mode === "focus" ? "Deep work in progress — do not fold." : "Step away from the screen.")
+      : "Set your rhythm, then start a focus block.";
+
+    document.title = state.timer.running
+      ? mmss(rem) + " · " + (state.timer.mode === "focus" ? "Focus" : "Break") + " — Cadence"
+      : baseTitle;
+
+    syncScrub(rem, total);
+  }
+
+  /* The bar under the buttons mirrors the interval: 0% at the start, 100% when
+     the interval is over. While the user drags it, the clock follows.        */
+  function syncScrub(rem, total) {
+    var el = $("progress");
+    if (!el || scrubHold) return;
+    var v = clamp(100 - (rem / (total || 1)) * 100, 0, 100);
+    if (Math.abs((parseFloat(el.value) || 0) - v) > 0.2) el.value = v;
+    el.classList.toggle("on", !!state.timer.running || (+el.value > 0));
+  }
+
+  function paintDots() {
+    var n = (day(keyOf(today())) || {}).pomos || 0;
+    var host = $("dots");
+    host.innerHTML = "";
+    var shown = Math.max(0, Math.min(n, 12));
+    for (var i = 0; i < Math.max(shown, 4); i++) {
+      var s = document.createElement("span");
+      s.className = "dot" + (i < n ? " on" : "");
+      host.appendChild(s);
+    }
+    if (n > 12) {
+      var e = document.createElement("span");
+      e.style.cssText = "font-size:11px;color:var(--txt-faint);margin-left:2px";
+      e.textContent = "+" + (n - 12);
+      host.appendChild(e);
+    }
+  }
+
+  /* ================= render: habit ================= */
+  function streakInfo() {
+    var t = today(), cur = 0, cursor = t;
+    var dToday = day(keyOf(t));
+    if (!(dToday && dToday.done)) cursor = shift(t, -1);      // today not yet ticked: grace period
+    while (true) {
+      var d = day(keyOf(cursor));
+      if (d && d.done) { cur++; cursor = shift(cursor, -1); } else break;
+    }
+    // longest streak over the stored window (scan 400 days back or available range)
+    var best = 0, run = 0;
+    for (var i = 0; i < 400; i++) {
+      var dd = day(keyOf(shift(cursor, -i)));  // continue from where the current streak ended
+      if (dd && dd.done) { run++; if (run > best) best = run; } else run = 0;
+    }
+    if (cur > best) best = cur;
+    return { cur: cur, best: best };
+  }
+
+  function paintHabit() {
+    var tk = keyOf(today());
+    var d = day(tk);
+    var on = !!(d && d.done);
+    var btn = $("btn-today");
+    btn.classList.toggle("done", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    $("today-ct").textContent = on ? "Today is complete" : "Mark today complete";
+
+    var si = streakInfo();
+    $("streak").textContent = si.cur;
+    $("best").textContent = si.best;
+    $("stat-streak").classList.toggle("hot", si.cur > 0);
+    $("today-cs").textContent = on
+      ? "Streak secured — " + si.cur + " day" + (si.cur === 1 ? "" : "s") + " running"
+      : (si.cur > 0 ? "Tick today to extend your " + si.cur + "-day streak" : "Click or press D to start a streak");
+
+    var pomos = (d && d.pomos) || 0;
+    var mins = (d && typeof d.mins === "number") ? d.mins : pomos * state.settings.focus;
+    $("pomos").textContent = pomos;
+    $("minutes").innerHTML = mins + '<span style="font-size:15px;color:var(--txt-faint)">&nbsp;m</span>';
+
+    // last 7 days strip
+    var host = $("week");
+    host.innerHTML = "";
+    for (var i = 6; i >= 0; i--) {
+      var dt = shift(today(), -i), k = keyOf(dt), dd = day(k);
+      var s = document.createElement("span");
+      s.textContent = WD[dt.getDay()][0];
+      s.title = human(k) + " · " + ((dd && dd.done) ? "completed" : "missed");
+      if (dd && dd.done) s.className = "on";
+      if (i === 0) s.classList.add("today");
+      host.appendChild(s);
+    }
+
+    paintDots();
+  }
+
+  /* ================= render: heatmap ================= */
+  var DAYS = 91;
+  var tip = $("tip");
+  var cellRefs = {};
+
+  function buildHeatmap() {
+    var grid = $("grid");
+    grid.innerHTML = "";
+    cellRefs = {};
+
+    // Anchor the grid so each column is a Sun->Sat week, GitHub style.
+    var end = today();
+    var start = shift(end, -(DAYS - 1));
+    var startSunday = shift(start, -start.getDay());
+    var spanDays = Math.round((startSunday.getTime() - end.getTime()) / -86400000);
+    var cols = Math.ceil((spanDays + 1) / 7);
+
+    var months = $("months");
+    months.innerHTML = "";
+    months.style.gridAutoColumns = "19px";
+
+    var wd = $("wdays");
+    wd.innerHTML = "";
+    ["", "Mon", "", "Wed", "", "Fri", ""].forEach(function (l) {
+      var s = document.createElement("span"); s.textContent = l; wd.appendChild(s);
+    });
+
+    var tKey = keyOf(end);
+    var lastLabelX = -999;
+
+    for (var c = 0; c < cols; c++) {
+      var colFirst = shift(startSunday, c * 7);
+      // a month label sits above the column that *contains* the 1st of a month
+      var labelMonth = -1;
+      for (var r0 = 0; r0 < 7; r0++) {
+        var probe = shift(colFirst, r0);
+        if (probe.getDate() === 1 && probe <= end) { labelMonth = probe.getMonth(); break; }
+      }
+      if (labelMonth >= 0 && c * 22 - lastLabelX >= 66) {
+        var lab = document.createElement("b");
+        lab.textContent = MONTHS[labelMonth];
+        lab.style.left = (c * 22) + "px";
+        months.appendChild(lab);
+        lastLabelX = c * 22;
+      }
+      for (var r = 0; r < 7; r++) {
+        var d = shift(startSunday, c * 7 + r);
+        var cell = document.createElement("div");
+        cell.className = "cell";
+        var k = keyOf(d);
+        if (d > end) {
+          cell.classList.add("future");
+        } else {
+          var rec = day(k);
+          var lv = level(rec);
+          if (lv) cell.classList.add("l" + lv);
+          if (rec && rec.done) cell.classList.add("done");
+          if (k === tKey) cell.classList.add("today");
+          cell.dataset.k = k;
+          cellRefs[k] = cell;
+          cell.addEventListener("mouseenter", showTip);
+          cell.addEventListener("mouseleave", hideTip);
+        }
+        grid.appendChild(cell);
+      }
+    }
+    // keep the hidden spacer column aligned
+    $("months-top").innerHTML = "";
+  }
+
+  function showTip(ev) {
+    var k = ev.currentTarget.dataset.k, rec = day(k);
+    var lv = level(rec);
+    var lines = human(k) + "<br>";
+    if (!rec || (!rec.done && !rec.pomos)) lines += "<span>no activity</span>";
+    else {
+      var m = typeof rec.mins === "number" ? rec.mins : (rec.pomos || 0) * state.settings.focus;
+      lines += (rec.pomos || 0) + " focus block" + ((rec.pomos || 0) === 1 ? "" : "s") +
+               " · <span>" + m + " min</span><br>" +
+               (rec.done ? "habit ✔" : "habit ✖");
+    }
+    tip.innerHTML = lines;
+    var r = ev.currentTarget.getBoundingClientRect();
+    tip.style.left = (r.left + r.width / 2) + "px";
+    tip.style.top = (r.top - 6) + "px";
+    tip.classList.add("on");
+  }
+  function hideTip() { tip.classList.remove("on"); }
+
+  function paintHeatmap() {
+    var tKey = keyOf(today());
+    for (var k in cellRefs) {
+      if (!cellRefs.hasOwnProperty(k)) continue;
+      var cell = cellRefs[k], rec = day(k), lv = level(rec);
+      cell.classList.remove("l1", "l2", "l3", "l4");
+      if (lv) cell.classList.add("l" + lv);
+      cell.classList.toggle("done", !!(rec && rec.done));
+      cell.classList.toggle("today", k === tKey);
+    }
+    // summary numbers across the 91-day window
+    var daysActive = 0, blocks = 0, minutes = 0, start = shift(today(), -(DAYS - 1));
+    for (var k2 in state.days) {
+      if (!state.days.hasOwnProperty(k2)) continue;
+      var y = parseInt(k2.split("-")[0], 10), m = parseInt(k2.split("-")[1], 10) - 1, dd = parseInt(k2.split("-")[2], 10);
+      var dt = new Date(y, m, dd);
+      if (dt < start || dt > today()) continue;
+      var r = state.days[k2];
+      if (active(r)) daysActive++;
+      blocks += r.pomos || 0;
+      minutes += typeof r.mins === "number" ? r.mins : (r.pomos || 0) * state.settings.focus;
+    }
+    $("s-days").textContent = daysActive;
+    $("s-blocks").textContent = blocks;
+    $("s-hours").textContent = (minutes / 60).toFixed(1);
+
+    var hit = 0;
+    for (var i = 0; i < 30; i++) if ((day(keyOf(shift(today(), -i))) || {}).done) hit++;
+    $("s-rate").textContent = Math.round(hit / 30 * 100) + "%";
+  }
+
+  /* ================= settings UI ================= */
+  var PRESETS = [[25, 5], [50, 10], [15, 3], [90, 20]];
+
+  function paintPresets() {
+    var host = $("presets");
+    host.innerHTML = "";
+    PRESETS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.className = "chip" + (state.settings.focus === p[0] && state.settings.brk === p[1] ? " on" : "");
+      b.textContent = p[0] + " / " + p[1];
+      b.addEventListener("click", function () {
+        state.settings.focus = p[0];
+        state.settings.brk = p[1];
+        $("focus-min").value = p[0];
+        $("break-min").value = p[1];
+        if (!state.timer.running) setInterval_(state.timer.mode, false);
+        save(); renderAll();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function syncInputs() {
+    $("focus-min").value = state.settings.focus;
+    $("break-min").value = state.settings.brk;
+  }
+
+  function applySettings() {
+    var f = clamp(parseInt($("focus-min").value, 10) || 25, 1, 180);
+    var b = clamp(parseInt($("break-min").value, 10) || 5, 1, 120);
+    state.settings.focus = f;
+    state.settings.brk = b;
+    $("focus-min").value = f;
+    $("break-min").value = b;
+    var t = state.timer;
+    if (!t.running) { t.total = totalFor(t.mode); t.remaining = t.total; }
+    save(); renderAll();
+  }
+
+  /* ================= render orchestration ================= */
+  function render() { paintTimer(); ensureTicker(); }
+  function renderAll() {
+    paintTimer(); paintHabit(); paintHeatmap(); paintPresets(); ensureTicker();
+  }
+
+  /* ================= events ================= */
+  $("btn-start").addEventListener("click", function () {
+    state.timer.running ? pause() : start();
+  });
+  $("btn-reset").addEventListener("click", reset);
+  $("btn-skip").addEventListener("click", skip);
+
+  (function () {
+    var pr = $("progress");
+    if (!pr) return;
+    pr.addEventListener("input", function () {
+      var t = state.timer;
+      var total = t.total || totalFor(t.mode);
+      var rem = Math.round(total * (1 - clamp(parseFloat(pr.value) || 0, 0, 100) / 100));
+      if (t.running) t.endAt = Date.now() + Math.max(1000, rem);
+      else t.remaining = rem;
+      scrubHold = 1;                        // keep the thumb under the pointer
+      clearTimeout(pr._t);
+      pr._t = setTimeout(function () { scrubHold = 0; save(); render(); }, 350);
+      paintTimer();
+    });
+  })();
+
+  $("btn-today").addEventListener("click", function () {
+    var k = keyOf(today());
+    var d = ensureDay(k);
+    d.done = !d.done;
+    save(); renderAll();
+    if (d.done) {
+      var n = streakInfo().cur;
+      toast("Day marked complete — " + n + " day" + (n === 1 ? "" : "s") + " running 🔥");
+    } else {
+      toast("Today unmarked");
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!e.target || typeof e.target.closest !== "function") return;
+    var t = e.target.closest(".step");
+    if (!t) return;
+    var input = $(t.dataset.target);
+    input.value = clamp((parseInt(input.value, 10) || 0) + parseInt(t.dataset.delta, 10),
+      parseInt(input.min, 10), parseInt(input.max, 10));
+    applySettings();
+  });
+  $("focus-min").addEventListener("change", applySettings);
+  $("break-min").addEventListener("change", applySettings);
+
+  document.addEventListener("keydown", function (e) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.code === "Space") { e.preventDefault(); state.timer.running ? pause() : start(); }
+    else if (e.key === "r" || e.key === "R") { e.preventDefault(); reset(); }
+    else if (e.key === "d" || e.key === "D") { e.preventDefault(); $("btn-today").click(); }
+  });
+
+  // Re-anchor the grid + day keys if the app is left open past midnight.
+  var lastDayKey = keyOf(today());
+  setInterval(function () {
+    var k = keyOf(today());
+    if (k !== lastDayKey) { lastDayKey = k; buildHeatmap(); renderAll(); }
+  }, 20000);
+
+  window.addEventListener("storage", function () {
+    state = load(); buildHeatmap(); renderAll(); toast("Synced from another tab");
+  });
+  /* ================= demo data ================= */
+  $("btn-sample").addEventListener("click", function () {
+    if (!confirm("Fill the last 91 days with sample activity? Your current data will be replaced.")) return;
+    var days = {};
+    var momentum = 0.55;
+    for (var i = 90; i >= 1; i--) {
+      var d = shift(today(), -i), wd = d.getDay();
+      var weekend = (wd === 0 || wd === 6) ? 0.4 : 1;
+      momentum = clamp(momentum + (Math.random() - 0.34) * 0.18, 0.1, 0.95);
+      if (Math.random() < 0.1) momentum = 0.06;          // occasional broken chain
+      if (Math.random() < momentum * weekend) {
+        var n = 1 + Math.round(Math.random() * 5 * momentum + 2 * (1 - momentum));
+        days[keyOf(d)] = { done: Math.random() < 0.92, pomos: n, mins: n * state.settings.focus };
+      }
+    }
+    state.days = days;
+    save(); buildHeatmap(); renderAll();
+    toast("Sample activity loaded — this is just demo data");
+  });
+
+  $("btn-clear").addEventListener("click", function () {
+    if (!confirm("Delete all saved streaks, history and timer settings?")) return;
+    state = blankState();
+    setInterval_("focus", false);
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    syncInputs(); buildHeatmap(); renderAll();
+    toast("Everything cleared");
+  });
+
+  /* ================= boot ================= */
+  $("hdr-date").textContent = WD[today().getDay()] + ", " + MONTHS[today().getMonth()] + " " + today().getDate();
+  syncInputs();
+
+  // Resume a timer that was running before the page was closed.
+  (function boot() {
+    var t = state.timer;
+    t.total = totalFor(t.mode);
+    if (t.running && t.endAt) {
+      if (t.endAt - Date.now() <= 0) { t.running = false; t.endAt = null; complete(); }
+      else { t.remaining = t.endAt - Date.now(); }
+    } else {
+      t.running = false; t.endAt = null;
+      t.remaining = clamp(t.remaining || t.total, 0, t.total);
+      if (t.remaining <= 0) t.remaining = t.total;
+    }
+  })();
+
+  buildHeatmap();
+  renderAll();
+  save();
+  setInterval(paintTimer, 1000);
+})();
+</script>
+</body>
+</html>

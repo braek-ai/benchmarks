@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kanban Board</title>
+<style>
+  /* ============================ Design tokens ============================ */
+  :root {
+    --bg: #0b0f17;
+    --bg-soft: #111725;
+    --panel: #151d2b;
+    --panel-2: #1a2333;
+    --line: #253148;
+    --line-soft: #1e2739;
+    --text: #e8edf6;
+    --text-dim: #93a2bb;
+    --text-faint: #6b7a94;
+    --brand: #6c8cff;
+    --brand-2: #8b5cf6;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+    --radius: 16px;
+    --radius-sm: 11px;
+    --ease: cubic-bezier(.22, .68, .36, 1);
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f4f6fb;
+    --bg-soft: #eceff7;
+    --panel: #ffffff;
+    --panel-2: #f7f9fd;
+    --line: #dfe5f0;
+    --line-soft: #eaeef7;
+    --text: #16202f;
+    --text-dim: #5b6a83;
+    --text-faint: #8b99af;
+    --brand: #4f6bed;
+    --brand-2: #7c3aed;
+    --shadow: 0 10px 26px -14px rgba(24, 39, 75, .35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1100px 700px at 12% -8%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 60%),
+      radial-gradient(900px 620px at 92% 0%, color-mix(in srgb, var(--brand-2) 14%, transparent), transparent 58%),
+      var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background .35s var(--ease), color .35s var(--ease);
+  }
+
+  /* ============================== App shell ============================== */
+  .app {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 22px 56px;
+  }
+
+  header.top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--brand) 70%, transparent);
+    flex: none;
+  }
+  .logo svg { width: 22px; height: 22px; display: block; }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 680;
+    letter-spacing: -.02em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: .78rem;
+    color: var(--text-faint);
+    letter-spacing: .02em;
+  }
+
+  .toolbar {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease), color .18s var(--ease);
+    white-space: nowrap;
+  }
+  .btn svg { width: 15px; height: 15px; flex: none; opacity: .85; }
+  .btn:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+    box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--brand) 65%, transparent);
+  }
+  .btn:active { transform: translateY(0) scale(.985); }
+  .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .btn.primary {
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    border-color: transparent;
+    color: #fff;
+  }
+  .btn.primary:hover { box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--brand) 80%, transparent); }
+
+  .btn.ghost { background: transparent; }
+  .btn.danger:hover { border-color: color-mix(in srgb, var(--danger) 60%, var(--line)); color: var(--danger); }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 10px;
+  }
+
+  /* ================================ Stats ================================ */
+  .stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    font-size: .8rem;
+    color: var(--text-dim);
+    backdrop-filter: blur(6px);
+  }
+  .stat b { color: var(--text); font-weight: 650; font-size: .92rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+  .progress {
+    flex: 1 1 220px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    font-size: .78rem;
+    color: var(--text-dim);
+  }
+  .bar {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--line-soft);
+    overflow: hidden;
+  }
+  .bar > i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: block;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--brand), var(--ok));
+    transition: width .45s var(--ease);
+  }
+
+  /* ============================== Board grid ============================== */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+
+  .column {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: color-mix(in srgb, var(--panel) 86%, transparent);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 14px 13px 16px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+  }
+
+  .column::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 16px; right: 16px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--accent, var(--brand));
+    opacity: .85;
+  }
+
+  .column.drop-target {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+    background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow);
+  }
+
+  .col-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 4px 12px;
+  }
+  .col-head .dot { width: 9px; height: 9px; background: var(--accent); }
+  .col-head h2 {
+    margin: 0;
+    font-size: .78rem;
+    font-weight: 680;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .count {
+    margin-left: auto;
+    min-width: 26px;
+    text-align: center;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent);
+    font-size: .74rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 70px;
+    padding: 2px;
+    border-radius: 12px;
+    transition: background .2s var(--ease);
+  }
+
+  .empty {
+    display: grid;
+    place-items: center;
+    gap: 4px;
+    padding: 22px 12px;
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+    color: var(--text-faint);
+    font-size: .78rem;
+    text-align: center;
+  }
+  .empty span { font-size: 1.05rem; opacity: .7; }
+
+  /* ================================ Cards ================================ */
+  .card {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 12px 12px 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-sm);
+    cursor: grab;
+    user-select: none;
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease), opacity .2s var(--ease);
+    animation: pop .28s var(--ease) both;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 11px; bottom: 11px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    opacity: .75;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+    box-shadow: 0 12px 22px -16px rgba(0, 0, 0, .8);
+  }
+  .card:active { cursor: grabbing; }
+
+  .card.dragging {
+    opacity: .35;
+    transform: scale(.97) rotate(.6deg);
+    box-shadow: none;
+  }
+
+  .card-body { flex: 1; min-width: 0; }
+  .card-text {
+    font-size: .875rem;
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .card-meta {
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .68rem;
+    color: var(--text-faint);
+    letter-spacing: .02em;
+  }
+  .tag {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 3px;
+    opacity: 0;
+    transition: opacity .18s var(--ease), transform .18s var(--ease);
+    transform: translateX(4px);
+  }
+  .card:hover .card-actions,
+  .card:focus-within .card-actions { opacity: 1; transform: none; }
+
+  .mini {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-faint);
+    cursor: pointer;
+    padding: 0;
+    transition: background .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+  }
+  .mini svg { width: 14px; height: 14px; }
+  .mini:hover { background: var(--line-soft); color: var(--text); border-color: var(--line); }
+  .mini.del:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+  .mini:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+  /* Drop indicator line between cards */
+  .drop-line {
+    height: 3px;
+    border-radius: 99px;
+    background: var(--accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+    margin: -3px 4px;
+    animation: pop .15s var(--ease) both;
+  }
+
+  /* =============================== Composer =============================== */
+  .composer {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+  }
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg-soft);
+    color: var(--text);
+    font: inherit;
+    font-size: .84rem;
+    transition: border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
+  }
+  .composer input::placeholder { color: var(--text-faint); }
+  .composer input:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    background: var(--panel);
+  }
+  .composer .btn {
+    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+    color: var(--text);
+  }
+  .composer .btn:hover {
+    background: color-mix(in srgb, var(--accent) 24%, var(--panel));
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+
+  /* ============================== Toasts ============================== */
+  .toasts {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    z-index: 60;
+    pointer-events: none;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    border-radius: 11px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    font-size: .82rem;
+    animation: slideIn .28s var(--ease) both;
+  }
+  .toast.out { animation: slideOut .22s var(--ease) both; }
+  .toast i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); flex: none; }
+  .toast.ok i { background: var(--ok); }
+  .toast.err i { background: var(--danger); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes slideOut { to { opacity: 0; transform: translateX(20px); } }
+
+  /* ============================== Footer ============================== */
+  footer.hint {
+    margin-top: 26px;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: .74rem;
+    color: var(--text-faint);
+    letter-spacing: .02em;
+  }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-family: inherit;
+    font-size: .7rem;
+    color: var(--text-dim);
+  }
+
+  /* Import/export hidden inputs */
+  #importFile { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Kanban Board</h1>
+        <p>Drag cards between columns · autosaved locally</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="btnExport" type="button" title="Download board as JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Export
+      </button>
+      <button class="btn" id="btnImport" type="button" title="Import a JSON backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+        Import
+      </button>
+      <button class="btn danger" id="btnReset" type="button" title="Reset the board">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+        Reset
+      </button>
+      <button class="btn icon-btn" id="btnTheme" type="button" title="Toggle theme" aria-label="Toggle color theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <input type="file" id="importFile" accept="application/json,.json" />
+    </div>
+  </header>
+
+  <section class="stats" id="stats">
+    <div class="stat"><span class="dot" style="background:var(--brand)"></span> Total <b id="stTotal">0</b></div>
+    <div class="stat"><span class="dot" style="background:var(--warn)"></span> Doing <b id="stDoing">0</b></div>
+    <div class="stat"><span class="dot" style="background:var(--ok)"></span> Done <b id="stDone">0</b></div>
+    <div class="progress">
+      <span>Progress</span>
+      <div class="bar"><i id="stBar"></i></div>
+      <b id="stPct" style="color:var(--text)">0%</b>
+    </div>
+  </section>
+
+  <main class="board" id="board"></main>
+
+  <footer class="hint">
+    <span>Tip: press <kbd>Enter</kbd> in a column input to add a task · drag cards to reorder or move them across columns.</span>
+    <span id="savedAt">No changes saved yet</span>
+  </footer>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================== Config ============================== */
+  var STORAGE_KEY = "kanban.board.v1";
+  var THEME_KEY = "kanban.theme.v1";
+
+  var COLUMNS = [
+    { id: "todo",  title: "To Do", accent: "#6c8cff", glyph: "◎" },
+    { id: "doing", title: "Doing", accent: "#fbbf24", glyph: "▶" },
+    { id: "done",  title: "Done",  accent: "#34d399", glyph: "✔" }
+  ];
+
+  /* ============================== State ============================== */
+  var state = { todo: [], doing: [], done: [] };
+
+  function uid() {
+    return "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function makeCard(text, tag) {
+    return { id: uid(), text: String(text).trim(), tag: tag || "", created: Date.now() };
+  }
+
+  function seed() {
+    var now = Date.now();
+    function t(daysAgo) { return now - daysAgo * 86400000; }
+    return {
+      todo: [
+        Object.assign(makeCard("Write the launch announcement", "content"), { created: t(1) }),
+        Object.assign(makeCard("Audit onboarding funnel drop-off", "research"), { created: t(2) }),
+        Object.assign(makeCard("Refactor billing webhooks", "eng"), { created: t(1) })
+      ],
+      doing: [
+        Object.assign(makeCard("Ship dark mode polish", "design"), { created: t(3) })
+      ],
+      done: [
+        Object.assign(makeCard("Set up analytics events", "eng"), { created: t(6) }),
+        Object.assign(makeCard("Kickoff with design partners", "ops"), { created: t(8) })
+      ]
+    };
+  }
+
+  /* =========================== Persistence =========================== */
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, columns: COLUMNS, state: state, savedAt: Date.now() }));
+      stampSaved(Date.now());
+    } catch (e) {
+      toast("Could not save to localStorage (" + e.message + ")", "err");
+    }
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+    if (!raw) return false;
+    try {
+      var parsed = JSON.parse(raw);
+      var next = normalize(parsed);
+      if (!next) return false;
+      state = next;
+      stampSaved(parsed && parsed.savedAt);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* Accepts either the full export envelope or a bare {todo:[],doing:[],done:[]} map. */
+  function normalize(input) {
+    if (!input || typeof input !== "object") return null;
+    var src = (input.state && typeof input.state === "object") ? input.state : input;
+    var out = { todo: [], doing: [], done: [] };
+    var ok = false;
+    Object.keys(out).forEach(function (key) {
+      var list = src[key];
+      if (!Array.isArray(list)) return;
+      list.forEach(function (item) {
+        var card = sanitizeCard(item);
+        if (card) { out[key].push(card); ok = true; }
+      });
+    });
+    // A board with zero cards is still valid; treat object-with-known-keys as valid.
+    var knownKeys = ["todo", "doing", "done"];
+    var looksLikeBoard = knownKeys.some(function (k) { return Array.isArray(src[k]); });
+    if (!ok && !looksLikeBoard) return null;
+    return out;
+  }
+
+  function sanitizeCard(item) {
+    if (!item) return null;
+    if (typeof item === "string") {
+      return item.trim() ? makeCard(item) : null;
+    }
+    if (typeof item !== "object") return null;
+    var text = typeof item.text === "string" ? item.text.trim() : "";
+    if (!text) return null;
+    return {
+      id: typeof item.id === "string" && item.id ? item.id : uid(),
+      text: text.slice(0, 500),
+      tag: typeof item.tag === "string" ? item.tag.slice(0, 24) : "",
+      created: typeof item.created === "number" && isFinite(item.created) ? item.created : Date.now()
+    };
+  }
+
+  /* ============================== Render ============================== */
+  var boardEl = document.getElementById("board");
+
+  function buildSkeleton() {
+    COLUMNS.forEach(function (col) {
+      var section = document.createElement("section");
+      section.className = "column";
+      section.dataset.col = col.id;
+      section.style.setProperty("--accent", col.accent);
+
+      var head = document.createElement("div");
+      head.className = "col-head";
+      head.innerHTML =
+        '<span class="dot"></span><h2>' + escapeHtml(col.title) + "</h2>" +
+        '<span class="count" data-count="' + col.id + '">0</span>';
+
+      var cards = document.createElement("div");
+      cards.className = "cards";
+      cards.dataset.list = col.id;
+      cards.setAttribute("role", "list");
+      cards.setAttribute("aria-label", col.title + " tasks");
+
+      var composer = document.createElement("form");
+      composer.className = "composer";
+      composer.innerHTML =
+        '<input type="text" maxlength="240" placeholder="Add a task to ' + escapeHtml(col.title) + '…" ' +
+        'aria-label="New task for ' + escapeHtml(col.title) + '" autocomplete="off" />' +
+        '<button class="btn" type="submit">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Add</button>';
+
+      section.appendChild(head);
+      section.appendChild(cards);
+      section.appendChild(composer);
+      boardEl.appendChild(section);
+
+      wireColumn(section, cards, composer, col.id);
+    });
+  }
+
+  var icons = {
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>'
+  };
+
+  function render() {
+    COLUMNS.forEach(function (col) {
+      var list = boardEl.querySelector('[data-list="' + col.id + '"]');
+      var count = boardEl.querySelector('[data-count="' + col.id + '"]');
+      list.innerHTML = "";
+      var cards = state[col.id];
+      count.textContent = String(cards.length);
+
+      if (!cards.length) {
+        var empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = "<span>" + col.glyph + "</span>Nothing here — drop a card or add one below";
+        list.appendChild(empty);
+        return;
+      }
+
+      cards.forEach(function (card, index) {
+        list.appendChild(buildCard(card, col, index, cards.length));
+      });
+    });
+    renderStats();
+  }
+
+  function buildCard(card, col, index, total) {
+    var el = document.createElement("article");
+    el.className = "card";
+    el.draggable = true;
+    el.dataset.id = card.id;
+    el.dataset.col = col.id;
+    el.tabIndex = 0;
+    el.setAttribute("role", "listitem");
+    el.setAttribute("aria-label", card.text + " in " + col.title + ". Press ← or → to move between columns.");
+
+    var body = document.createElement("div");
+    body.className = "card-body";
+    var text = document.createElement("div");
+    text.className = "card-text";
+    text.textContent = card.text;
+    body.appendChild(text);
+
+    var meta = document.createElement("div");
+    meta.className = "card-meta";
+    if (card.tag) {
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = card.tag;
+      meta.appendChild(tag);
+    }
+    var when = document.createElement("span");
+    when.textContent = relativeTime(card.created);
+    meta.appendChild(when);
+    body.appendChild(meta);
+
+    var actions = document.createElement("div");
+    actions.className = "card-actions";
+    actions.appendChild(miniBtn("Move up", icons.up, function (ev) {
+      ev.stopPropagation();
+      moveWithin(col.id, index, index - 1);
+    }));
+    actions.appendChild(miniBtn("Move down", icons.down, function (ev) {
+      ev.stopPropagation();
+      moveWithin(col.id, index, index + 1);
+    }));
+    actions.appendChild(miniBtn("Delete", icons.trash, function (ev) {
+      ev.stopPropagation();
+      el.style.transition = "opacity .18s var(--ease), transform .18s var(--ease)";
+      el.style.opacity = "0";
+      el.style.transform = "translateX(14px) scale(.96)";
+      window.setTimeout(function () { removeCard(col.id, card.id); }, 150);
+    }, "del"));
+    if (index === 0) actions.children[0].style.visibility = "hidden";
+    if (index === total - 1) actions.children[1].style.visibility = "hidden";
+
+    el.appendChild(body);
+    el.appendChild(actions);
+
+    el.addEventListener("dragstart", function (ev) {
+      drag = { id: card.id, from: col.id };
+      el.classList.add("dragging");
+      try {
+        ev.dataTransfer.setData("text/plain", JSON.stringify({ id: card.id, from: col.id }));
+        ev.dataTransfer.effectAllowed = "move";
+      } catch (e) { /* older browsers */ }
+    });
+
+    el.addEventListener("dragend", function () {
+      el.classList.remove("dragging");
+      drag = null;
+      clearDropHints();
+      save();
+      render();
+    });
+
+    // Keyboard moves: ← → between columns, ↑ ↓ to reorder.
+    el.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+        var dir = ev.key === "ArrowRight" ? 1 : -1;
+        var i = COLUMNS.findIndex(function (c) { return c.id === col.id; });
+        var target = COLUMNS[i + dir];
+        if (!target) return;
+        ev.preventDefault();
+        moveCard(col.id, card.id, target.id, state[target.id].length);
+        toast('Moved to ' + target.title);
+        focusCard(target.id, card.id);
+      } else if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+        var to = index + (ev.key === "ArrowDown" ? 1 : -1);
+        if (to < 0 || to >= total) return;
+        ev.preventDefault();
+        moveWithin(col.id, index, to);
+        focusCard(col.id, card.id);
+      } else if (ev.key === "Delete" || ev.key === "Backspace") {
+        ev.preventDefault();
+        removeCard(col.id, card.id);
+      }
+    });
+
+    return el;
+  }
+
+  function miniBtn(label, svg, handler, extraClass) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini" + (extraClass ? " " + extraClass : "");
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.innerHTML = svg;
+    b.addEventListener("click", handler);
+    return b;
+  }
+
+  function renderStats() {
+    var total = state.todo.length + state.doing.length + state.done.length;
+    document.getElementById("stTotal").textContent = total;
+    document.getElementById("stDoing").textContent = state.doing.length;
+    document.getElementById("stDone").textContent = state.done.length;
+    var pct = total ? Math.round((state.done.length / total) * 100) : 0;
+    document.getElementById("stBar").style.width = pct + "%";
+    document.getElementById("stPct").textContent = pct + "%";
+  }
+
+  function focusCard(colId, cardId) {
+    window.requestAnimationFrame(function () {
+      var el = boardEl.querySelector('[data-list="' + colId + '"] [data-id="' + cardId + '"]');
+      if (el) el.focus();
+    });
+  }
+
+  /* ========================= Drag and drop ========================= */
+  var drag = null; // { id, from }
+
+  function wireColumn(section, listEl, composer, colId) {
+    function positionIndicator(clientY) {
+      var cards = Array.prototype.filter.call(listEl.children, function (c) {
+        return c.classList.contains("card") && !c.classList.contains("dragging");
+      });
+      var line = listEl.querySelector(".drop-line");
+      if (!line) {
+        line = document.createElement("div");
+        line.className = "drop-line";
+      }
+      var insertBefore = null;
+      for (var i = 0; i < cards.length; i++) {
+        var r = cards[i].getBoundingClientRect();
+        if (clientY < r.top + r.height / 2) { insertBefore = cards[i]; break; }
+      }
+      if (insertBefore) listEl.insertBefore(line, insertBefore);
+      else listEl.appendChild(line);
+    }
+
+    section.addEventListener("dragover", function (ev) {
+      if (!drag) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = "move";
+      section.classList.add("drop-target");
+      positionIndicator(ev.clientY);
+    });
+
+    section.addEventListener("dragleave", function (ev) {
+      if (section.contains(ev.relatedTarget)) return;
+      section.classList.remove("drop-target");
+      var line = listEl.querySelector(".drop-line");
+      if (line) line.remove();
+    });
+
+    section.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+      section.classList.remove("drop-target");
+      if (!drag) return;
+      var line = listEl.querySelector(".drop-line");
+      var targetIndex = state[colId].length; // default: append to the end
+      if (line) {
+        var next = line.nextElementSibling;
+        while (next && !next.classList.contains("card")) next = next.nextElementSibling;
+        if (next) {
+          var at = indexOfCard(colId, next.dataset.id);
+          if (at >= 0) targetIndex = at;
+        }
+      }
+      moveCard(drag.from, drag.id, colId, targetIndex);
+      drag = null;
+      clearDropHints();
+      save();
+      render();
+    });
+
+    composer.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var input = composer.querySelector("input");
+      var value = input.value.trim();
+      if (!value) { input.focus(); return; }
+      var m = value.match(/^#([\w-]+)\s+([\s\S]+)$/);
+      var tag = "", text = value;
+      if (m) { tag = m[1]; text = m[2].trim(); }
+      state[colId].push(makeCard(text, tag));
+      input.value = "";
+      save();
+      render();
+      input.focus();
+      toast("Task added to " + titleOf(colId), "ok");
+    });
+  }
+
+  function indexOfCard(colId, cardId) {
+    var arr = state[colId] || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === cardId) return i;
+    return -1;
+  }
+
+  function clearDropHints() {
+    Array.prototype.forEach.call(boardEl.querySelectorAll(".drop-line"), function (n) { n.remove(); });
+    Array.prototype.forEach.call(boardEl.querySelectorAll(".drop-target"), function (n) { n.classList.remove("drop-target"); });
+  }
+
+  /* ====================== Mutation helpers ====================== */
+  function moveCard(fromCol, cardId, toCol, targetIndex) {
+    if (!state[fromCol] || !state[toCol]) return;
+    var fromArr = state[fromCol];
+    var idx = indexOfCard(fromCol, cardId);
+    if (idx < 0) return;
+    var card = fromArr.splice(idx, 1)[0];
+    var toArr = state[toCol];
+    if (fromCol === toCol && idx < targetIndex) targetIndex -= 1;
+    targetIndex = Math.max(0, Math.min(targetIndex, toArr.length));
+    toArr.splice(targetIndex, 0, card);
+  }
+
+  function moveWithin(colId, from, to) {
+    if (to < 0 || to >= state[colId].length) return;
+    var card = state[colId].splice(from, 1)[0];
+    state[colId].splice(to, 0, card);
+    save();
+    render();
+  }
+
+  function removeCard(colId, cardId) {
+    state[colId] = state[colId].filter(function (c) { return c.id !== cardId; });
+    save();
+    render();
+    toast("Task deleted");
+  }
+
+  function titleOf(colId) {
+    var col = COLUMNS.filter(function (c) { return c.id === colId; })[0];
+    return col ? col.title : colId;
+  }
+
+  /* ====================== Export / Import ====================== */
+  function exportBoard() {
+    var payload = {
+      app: "kanban-board",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      columns: COLUMNS.map(function (c) { return { id: c.id, title: c.title }; }),
+      state: state
+    };
+    var json = JSON.stringify(payload, null, 2);
+    var blob = new Blob([json], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = "kanban-board-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast("Board exported as JSON", "ok");
+  }
+
+  function importBoard(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        var next = normalize(parsed);
+        if (!next) throw new Error("No todo/doing/done arrays found in that file");
+        var total = next.todo.length + next.doing.length + next.done.length;
+        state = next;
+        save();
+        render();
+        toast("Imported " + total + " task" + (total === 1 ? "" : "s"), "ok");
+      } catch (e) {
+        toast("Import failed: " + e.message, "err");
+      }
+    };
+    reader.onerror = function () { toast("Could not read that file", "err"); };
+    reader.readAsText(file);
+  }
+
+  /* ============================== Toasts ============================== */
+  var toastsEl = document.getElementById("toasts");
+  function toast(message, kind) {
+    var el = document.createElement("div");
+    el.className = "toast" + (kind ? " " + kind : "");
+    el.innerHTML = "<i></i><span></span>";
+    el.querySelector("span").textContent = message;
+    toastsEl.appendChild(el);
+    window.setTimeout(function () {
+      el.classList.add("out");
+      window.setTimeout(function () { el.remove(); }, 250);
+    }, 2400);
+  }
+
+  function stampSaved(ts) {
+    var el = document.getElementById("savedAt");
+    if (!ts || !isFinite(ts)) { el.textContent = "No changes saved yet"; return; }
+    var d = new Date(ts);
+    el.textContent = "Saved " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  /* ============================== Utils ============================== */
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function relativeTime(ts) {
+    if (!ts || !isFinite(ts)) return "";
+    var diff = Date.now() - ts;
+    var min = Math.round(diff / 60000);
+    if (min < 1) return "just now";
+    if (min < 60) return min + "m ago";
+    var hr = Math.round(min / 60);
+    if (hr < 24) return hr + "h ago";
+    var d = Math.round(hr / 24);
+    if (d < 30) return d + "d ago";
+    return new Date(ts).toLocaleDateString([], { month: "short", day: "numeric" });
+  }
+
+  /* ============================== Theme ============================== */
+  function setTheme(name) {
+    document.documentElement.dataset.theme = name;
+    try { localStorage.setItem(THEME_KEY, name); } catch (e) {}
+    var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>';
+    var moon = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>';
+    document.getElementById("themeIcon").innerHTML = name === "light" ? sun : moon;
+  }
+
+  /* ============================== Boot ============================== */
+  buildSkeleton();
+
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  setTheme(savedTheme === "light" ? "light" : "dark");
+
+  if (!load()) {
+    state = seed();
+    save();
+  }
+  render();
+
+  document.getElementById("btnExport").addEventListener("click", exportBoard);
+  document.getElementById("btnImport").addEventListener("click", function () {
+    document.getElementById("importFile").click();
+  });
+  document.getElementById("importFile").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (f) importBoard(f);
+    ev.target.value = "";
+  });
+  document.getElementById("btnReset").addEventListener("click", function () {
+    if (!window.confirm("Reset the board? This clears every column and restores the sample tasks.")) return;
+    state = seed();
+    save();
+    render();
+    toast("Board reset", "ok");
+  });
+  document.getElementById("btnTheme").addEventListener("click", function () {
+    setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  });
+
+  // Keep the drag state sane if a drag is aborted outside the board.
+  document.addEventListener("dragend", function () {
+    drag = null;
+    clearDropHints();
+  });
+
+  // Dragging anywhere over the board enables drop even between card gaps.
+  boardEl.addEventListener("dragover", function (ev) { if (drag) ev.preventDefault(); });
+
+  // Refresh relative timestamps periodically, but never mid-drag / mid-edit.
+  window.setInterval(function () {
+    if (drag) return;
+    if (boardEl.contains(document.activeElement)) return;
+    if (boardEl.querySelector(".drop-line, .drop-target")) return;
+    render();
+  }, 60000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+versions: opencode opencode v2.4.3 | pi 1.7.0 | strata 0.2.23 
+Judge self-test: each task's unfixed files must FAIL and its reference must PASS
+
+  [OK ] T01_OFF_BY_ONE           unfixed=FAIL, reference=PASS
+  [OK ] T02_MULTI_FILE_SYNC      unfixed=FAIL, reference=PASS
+  [OK ] T03_JSON_RESILIENCE      unfixed=FAIL, reference=PASS
+  [OK ] T04_DIR_REORGANIZATION   unfixed=FAIL, reference=PASS
+  [OK ] T05_RESOURCE_LEAK        unfixed=FAIL, reference=PASS
+  [OK ] T06_COMPLEX_ALGO         unfixed=FAIL, reference=PASS
+  [OK ] T07_JSON_PARSER          unfixed=FAIL, reference=PASS
+  [OK ] T08_THREADSAFE_LRU       unfixed=FAIL, reference=PASS
+  [OK ] T09_TOPOLOGICAL_SORT     unfixed=FAIL, reference=PASS
+  [OK ] T10_DIFF_ALGO            unfixed=FAIL, reference=PASS
+  [OK ] T11_KANBAN_BOARD         unfixed=FAIL, reference=PASS
+  [OK ] T12_MARKDOWN_EDITOR      unfixed=FAIL, reference=PASS
+  [OK ] T13_POMODORO_HABIT       unfixed=FAIL, reference=PASS
+  [OK ] T14_INVOICE_GENERATOR    unfixed=FAIL, reference=PASS
+
+Judge is VALID
+================================================================================
+ LOCAL CODING AGENT BENCHMARK SUITE
+ Targets:  opencode, pi
+ Tasks:    14   Budget: 25200s total, 300s/task, 900s/HTML task
+ Endpoint: http://127.0.0.1:8080/v1 -> OK: qwen3.8-flash-next-iq3_s
+================================================================================
+
+---> Harness: [opencode]
+    binary: /opt/homebrew/bin/opencode
+  T01_OFF_BY_ONE           (Code Repair)... [PASS] 38.1s (exit 0)
+  T02_MULTI_FILE_SYNC      (Refactoring)... [PASS] 32.26s (exit 0)
+  T03_JSON_RESILIENCE      (Resilience)... [PASS] 38.28s (exit 0)
+  T04_DIR_REORGANIZATION   (Shell & System)... [PASS] 36.24s (exit 0)
+  T05_RESOURCE_LEAK        (Bug Fix)... [PASS] 38.5s (exit 0)
+  T06_COMPLEX_ALGO         (Algorithm)... [PASS] 46.39s (exit 0)
+  T07_JSON_PARSER          (Parsing)... [PASS] 139.32s (exit 0)
+  T08_THREADSAFE_LRU       (Concurrency)... [PASS] 40.35s (exit 0)
+  T09_TOPOLOGICAL_SORT     (Graphs)... [PASS] 50.48s (exit 0)
+  T10_DIFF_ALGO            (Algorithm)... [PASS] 50.4s (exit 0)
+  T11_KANBAN_BOARD         (Web App)... [PASS] 813.3s (exit 0)
+  T12_MARKDOWN_EDITOR      (Web App)... [FAIL] 149.31s (exit 0)
+  T13_POMODORO_HABIT       (Web App)... [PASS] 905.43s (exit -9)
+  T14_INVOICE_GENERATOR    (Web App)... [PASS] 905.41s (exit -9)
+
+---> Harness: [pi]
+    binary: /opt/homebrew/bin/pi
+  T01_OFF_BY_ONE           (Code Repair)... [PASS] 19.71s (exit 0)
+  T02_MULTI_FILE_SYNC      (Refactoring)... [PASS] 27.96s (exit 0)
+  T03_JSON_RESILIENCE      (Resilience)... [PASS] 23.81s (exit 0)
+  T04_DIR_REORGANIZATION   (Shell & System)... [PASS] 21.86s (exit 0)
+  T05_RESOURCE_LEAK        (Bug Fix)... [PASS] 23.44s (exit 0)
+  T06_COMPLEX_ALGO         (Algorithm)... [PASS] 31.91s (exit 0)
+  T07_JSON_PARSER          (Parsing)... [TIMEOUT] 305.03s (exit -9)
+  T08_THREADSAFE_LRU       (Concurrency)... [PASS] 39.94s (exit 0)
+  T09_TOPOLOGICAL_SORT     (Graphs)... [PASS] 37.83s (exit 0)
+  T10_DIFF_ALGO            (Algorithm)... [PASS] 35.64s (exit 0)
+  T11_KANBAN_BOARD         (Web App)... [PASS] 229.16s (exit 0)
+  T12_MARKDOWN_EDITOR      (Web App)... [PASS] 905.05s (exit -9)
+  T13_POMODORO_HABIT       (Web App)... [TIMEOUT] 905.04s (exit -9)
+  T14_INVOICE_GENERATOR    (Web App)... [PASS] 411.02s (exit 0)
+
+================================================================================
+Harness         | Pass Rate        | Avg Time  | Timeouts | Tampered
+--------------------------------------------------------------------------------
+opencode        | 92.9% (13/14)    | 234.56 s | 2        | 0
+pi              | 85.7% (12/14)    | 215.53 s | 3        | 0
+================================================================================
+JSON:   /Users/<user>/bench-strata-oc-pi-tui-ws/results.json
+Report: /Users/<user>/bench-strata-oc-pi-tui-ws/reports/report_20261202_012000.md
+Logs:   /Users/<user>/bench-strata-oc-pi-tui-ws/reports/logs
+Local:  /Users/<user>/aexion-cli-harness-benchmark/results/strata-oc-pi-interactive/logs  (mirrored into the directory you ran the script from)
+GATHERED rc=0

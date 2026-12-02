@@ -56,6 +56,6 @@ All 14 logs show `Context length set to: 64K`, and none has a budget or truncati
 
 - **T09** was killed at its 300 s limit while the agent was re-checking its own work. The files were already correct and passed the judge.
 - **Sampling:** AEXION sent `temperature: 0.7` (its default) and `max_tokens: 16384`, captured by a logging proxy. AEXION has a fixed minimum of 16,384 for `max_tokens`. For the matching opencode and pi runs, their output limit is raised from 8,192 to 16,384. Their temperature is left at the server default of 1.0, because neither harness sends one.
-- **The judge only checks pass or fail.** For T11–T14 it checks that the HTML file exists and has the required pieces, and that its JavaScript is balanced. It doesn't judge how good the app is, so the files are included for anyone to review by hand.
+- **The judge only checks pass or fail.** For T11–T14 it checks that the file contains a list of keywords (`html_tasks.py`, `features`) and that the JavaScript brackets balance. It doesn't run the app, so it can't tell you whether the app works or how good it is.
 - The Mac username in paths is replaced with `<user>`.
-- opencode and pi are being rerun in interactive mode with the same context. Those results will go in `results/strata-oc-pi-interactive`.
+- The opencode and pi results from the matching interactive run are in [`../strata-oc-pi-interactive`](../strata-oc-pi-interactive). They passed 13/14 and 12/14.

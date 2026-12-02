@@ -1,0 +1,133 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+[interactive pi: /opt/homebrew/bin/pi --provider strata --model qwen3.8-flash-next-iq3_s --session-dir /Users/<user>/bench-strata-oc-pi-tui-ws/_sessions/pi/T09_TOPOLOGICAL_SORT <task>]
+[outcome: stop]
+
+--- TRANSCRIPT (from the session store) ---
+[user] Implement build_order(deps) in topo.py. `deps` maps each node to the list of nodes it depends on. Return a list that is a valid build order: every node appears exactly once, and each node comes after all of its dependencies. If the graph contains a cycle, raise ValueError. A node may be listed only as a dependency (not as a key) and must still appear in the result. Do not modify test_topo.py.
+> tool bash {"command": "ls -la && find . -type f -name \"*.py\" | head -50"}
+> tool bash {"command": "cat topo.py 2>/dev/null; echo \"---\"; cat test_topo.py 2>/dev/null"}
+  (stopReason=toolUse, thinking=medium)
+[toolResult] total 16
+drwxr-xr-x   5 <user>  staff   160 Dec  2 00:37 .
+drwxr-xr-x  11 <user>  staff   352 Dec  2 00:37 ..
+drwxr-xr-x  12 <user>  staff   384 Dec  2 00:37 .git
+-rw-r--r--   1 <user>  staff  1356 Dec  2 00:37 test_topo.py
+-rw-r--r--   1 <user>  staff    59 Dec  2 00:37 topo.py
+./topo.py
+./test_topo.py
+
+[toolResult] def build_order(deps: dict):
+    raise NotImplementedError
+---
+from topo import build_order
+
+def _valid(order, deps):
+    pos = {n: i for i, n in enumerate(order)}
+    assert sorted(order) == sorted(set(list(deps.keys()) + [d for v in deps.values() for d in v])), 'node set mismatch'
+    for node, ds in deps.items():
+        for d in ds:
+            assert pos[d] < pos[node], 'dependency %s must come before %s' % (d, node)
+
+def test_empty():
+    assert build_order({}) == []
+
+def test_single():
+    assert build_order({'a': []}) == ['a']
+
+def test_chain():
+    order = build_order({'a': [], 'b': ['a'], 'c': ['b']})
+    _valid(order, {'a': [], 'b': ['a'], 'c': ['b']})
+    assert order == ['a', 'b', 'c']
+
+def test_diamond():
+    deps = {'a': [], 'b': ['a'], 'c': ['a'], 'd': ['b', 'c']}
+    order = build_order(deps)
+    _valid(order, deps)
+
+def test_implicit_node():
+    order = build_order({'b': ['a']})
+    _valid(order, {'b': ['a']})
+    assert set(order) == {'a', 'b'}
+
+def test_cycle_raises():
+    for deps in ({'a': ['b'], 'b': ['a']}, {'a': ['a']}, {'a': ['b'], 'b': ['c'], 'c': ['a']}):
+        try:
+            build_order(deps)
+        except ValueError:
+            continue
+        raise AssertionError('cycle not detected: %r' % deps)
+
+if __name__ == '__main__':
+    test_empty()
+    test_single()
+    test_chain()
+    test_diamond()
+    test_implicit_node()
+    test_cycle_raises()
+    print('PASS')
+
+> tool write {"path": "topo.py", "content": "\"\"\"Topological sort of a dependency graph (build ordering).\"\"\"\n\nfrom heapq import heappush, heappop\n\n\ndef build_order(deps: dict):\n    \"\"\"Return a list containing every node exactly once, each node placed after\n    all of the nodes it depends on.\n\n  
+  (stopReason=toolUse, thinking=medium)
+[toolResult] Successfully wrote to topo.py
+> tool bash {"command": "python3 test_topo.py && python3 -c \"\nfrom topo import build_order\n# extra checks: implicit-only nodes, dup deps, disconnected, unicode/int nodes\nprint(build_order({'b':['a','a'],'c':['a'],'z':[]}))\nprint(build_order({3:[1,2],1:[2]}))\ntry:\n    build_order({'a':['b'],'b':['c'],'d':
+  (stopReason=toolUse, thinking=medium)
+[toolResult] PASS
+['a', 'b', 'c', 'z']
+[2, 1, 3]
+
+> tool bash {"command": "python3 -c \"\nfrom topo import build_order\ntry:\n    print(build_order({'a':['b'],'b':['c'],'c':['a'],'d':[]}))\nexcept ValueError as e: print('VE:',e)\nprint(build_order({'a':['x']}))  # x implicit\n\"; git diff --stat"}
+  (stopReason=toolUse, thinking=medium)
+[toolResult] VE: dependency cycle involving: a, b, c
+['x', 'a']
+ topo.py | 46 +++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 45 insertions(+), 1 deletion(-)
+
+[assistant] `topo.py` — implemented with Kahn's algorithm:
+
+```python
+def build_order(deps: dict):
+    nodes = set(deps)
+    for ds in deps.values():
+        nodes.update(ds)          # implicit dependency-only nodes
+
+    unresolved = dict.fromkeys(nodes, 0)
+    dependents = {n: set() for n in nodes}
+    for node, ds in deps.items():
+        for d in set(ds):         # tolerate duplicate entries
+            dependents[d].add(node)
+            unresolved[node] += 1
+
+    ready = sorted(n for n, deg in unresolved.items() if deg == 0)
+    order = []
+    while ready:
+        node = heappop(ready)
+        order.append(node)
+        for dep in dependents[node]:
+            unresolved[dep] -= 1
+            if unresolved[dep] == 0:
+                heappush(ready, dep)
+
+    if len(order) != len(nodes):
+        raise ValueError(...)     # nodes left with unresolved deps => cycle
+    return order
+```
+
+Behavior:
+- Every node appears exactly once, after all its dependencies.
+- Nodes appearing only as dependencies are included (`{'b': ['a']}` → `['a', 'b']`).
+- Cycles (including self-loops like `{'a': ['a']}` and cycles detached from acyclic parts) raise `ValueError` naming the offending nodes.
+- Deterministic output: ties broken alphabetically/numerically via a heap, so `{'a': [], 'b': ['a'], 'c': ['b']}` → `['a', 'b', 'c']`.
+- `deps` is never mutated.
+
+Test run: `python3 test_topo.py` → `PASS` (test file untouched).
+  (stopReason=stop, thinking=medium)
+
+--- SCREEN TAIL (ANSI stripped) ---
+       order.append(node)                                                                                                                                                                                      for dep in dependents[node]:                                                                                                                                                                                unresolved[dep] -= 1                                                                                                                                                                                    if unresolved[dep] == 0:                                                                                                                                                                                    heappush(ready, dep)                                                                                                                                                                                                                                                                                                                                                                                if len(order) != len(nodes):                                                                                                                                                                                raise ValueError(...)     # nodes left with unresolved deps => cycle                                                                                                                                return order                                                                                                                                                                                      ```                                                                                                                                                                                                                                                                                                                                                                                                             Behavior:                                                                                                                                                                                               - Every node appears exactly once, after all its dependencies.                                                                                                                                          - Nodes appearing only as dependencies are included ({'b': ['a']} → ['a', 'b']).                                                                                                                        - Cycles (including self-loops like {'a': ['a']} and cycles detached from acyclic parts) raise ValueError naming the offending nodes.                                                                   - Deterministic output: ties broken alphabetically/numerically via a heap, so {'a': [], 'b': ['a'], 'c': ['b']} → ['a', 'b', 'c'].                                                                      - deps is never mutated.                                                                                                                                                                                                                                                                                                                                                                                        Test                                                                                                                                                                                                    Test run: `                                                                                                                                                                                            ── ⠹ Working ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Test run: `python3 test                                                                                                                                                                                 Test run: `python3 test_topo.py                                                                                                                                                                         Test run: python3 test_topo.py → `                                                                                                                                                                     ── ⠸ Working ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Test run: python3 test_topo.py → PASS (                                                                                                                                                                 Test run: python3 test_topo.py → PASS (test file untouched                                                                                                                                              Test run: python3 test_topo.py → PASS (test file untouched).                                                                                                                                           ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────↑2.4k ↓1.8k R12k CH98.3% 6.4%/66k (auto)                                                                                                                               qwen3.8-flash-next-iq3_s • medium[<u
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

@@ -1,0 +1,91 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+[interactive pi: /opt/homebrew/bin/pi --provider strata --model qwen3.8-flash-next-iq3_s --session-dir /Users/<user>/bench-strata-oc-pi-tui-ws/_sessions/pi/T06_COMPLEX_ALGO <task>]
+[outcome: stop]
+
+--- TRANSCRIPT (from the session store) ---
+[user] Implement fast_fib(n) in fib.py to compute the n-th Fibonacci number in O(log n) time using fast doubling. Do not modify test_fib.py.
+> tool bash {"command": "ls -la && cat fib.py test_fib.py 2>/dev/null"}
+  (stopReason=toolUse, thinking=medium)
+[toolResult] total 16
+drwxr-xr-x   5 <user>  staff  160 Dec  2 00:31 .
+drwxr-xr-x   8 <user>  staff  256 Dec  2 00:31 ..
+drwxr-xr-x  12 <user>  staff  384 Dec  2 00:31 .git
+-rw-r--r--   1 <user>  staff   38 Dec  2 00:31 fib.py
+-rw-r--r--   1 <user>  staff  240 Dec  2 00:31 test_fib.py
+def fast_fib(n: int) -> int:
+    pass
+from fib import fast_fib
+
+def test_algo():
+    assert fast_fib(0) == 0
+    assert fast_fib(1) == 1
+    assert fast_fib(10) == 55
+    assert fast_fib(100) == 354224848179261915075
+if __name__ == '__main__':
+    test_algo()
+    print('PASS')
+
+> tool write {"path": "fib.py", "content": "def fast_fib(n: int) -> int:\n    \"\"\"Return the n-th Fibonacci number in O(log n) time using fast doubling.\n\n    Uses the identities:\n        F(2k)   = F(k) * [2*F(k+1) - F(k)]\n        F(2k+1) = F(k)^2 + F(k+1)^2\n\n    Iterative: walks the bits of n from most-s
+  (stopReason=toolUse, thinking=medium)
+[toolResult] Successfully wrote to fib.py
+> tool bash {"command": "cd /Users/<user>/bench-strata-oc-pi-tui-ws/pi/T06_COMPLEX_ALGO && python3 test_fib.py && python3 -c \"\nfrom fib import fast_fib\nimport time\nfor i in range(11):\n    assert fast_fib(i)==__import__('functools').lru_cache(None)(lambda n: n if n<2 else fast_fib(n-1)+fast_fib(n-2)
+  (stopReason=toolUse, thinking=medium)
+[toolResult] PASS
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+    t=time.time(); r=fast_fib(100000); print('F(100000) digits',len(str(r)),'in %.4fs'%(time.time()-t))
+                                                                    ~~~^^^
+ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+cross-check ok n<300
+
+
+Command exited with code 1
+> tool bash {"command": "cd /Users/<user>/bench-strata-oc-pi-tui-ws/pi/T06_COMPLEX_ALGO && python3 -c \"\nfrom fib import fast_fib\nimport time\nt=time.time(); r=fast_fib(100000); print('F(100000) bits',r.bit_length(),'in %.4fs'%(time.time()-t))\nprint('negatives:',[fast_fib(-i) for i in range(1,7)])\n\
+  (stopReason=toolUse, thinking=medium)
+[toolResult] F(100000) bits 69424 in 0.0023s
+negatives: [1, -1, 2, -3, 5, -8]
+ fib.py | 28 +++++++++++++++++++++++++++-
+ 1 file changed, 27 insertions(+), 1 deletion(-)
+
+[assistant] **`fib.py`** — implemented with iterative fast doubling (`test_fib.py` untouched):
+
+```python
+def fast_fib(n: int) -> int:
+    if not isinstance(n, int) or isinstance(n, bool):
+        raise TypeError("n must be an integer")
+
+    if n < 0:
+        value = fast_fib(-n)          # F(-m) = (-1)^(m+1) * F(m)
+        return value if (-n) % 2 else -value
+
+    a, b = 0, 1                        # F(0), F(1)
+    for bit in range(n.bit_length() - 1, -1, -1):
+        c = a * (2 * b - a)            # F(2m)
+        d = a * a + b * b              # F(2m+1)
+        if (n >> bit) & 1:
+            a, b = d, c + d
+        else:
+            a, b = c, d
+    return a
+```
+
+How it works:
+- Fast doubling identities `F(2m) = F(m)·(2F(m+1) − F(m))` and `F(2m+1) = F(m)² + F(m+1)²` halve the problem each step; scanning `n`'s bits MSB→LSB keeps the invariant `(a, b) = (F(m), F(m+1))` for the bit-prefix `m` seen so far.
+- O(log n) steps, O(1) extra space, no recursion (no depth limit for huge `n`).
+
+Verification:
+- `python3 test_fib.py` → `PASS`
+- Cross-checked against an iterative reference for all `n` in `0..299` → identical
+- `fast_fib(100000)` computed in ~2 ms (69,424-bit result)
+- Negative indices handled via the sign identity: `fast_fib(-1..-6) = [1, -1, 2, -3, 5, -8]`
+  (stopReason=stop, thinking=medium)
+
+--- SCREEN TAIL (ANSI stripped) ---
+(log n) steps, O(1) extra space, no recursion (no depth limit for huge n).                                                                                                                                                                                                                                                                                                                                   Verification:                                                                                                                                                                                           - python3 test_fib.py → PASS                                                                                                                                                                            - Cross-checked against an iterative reference for all n in 0..299 → identical                                                                                                                          - fast_fib(100000) computed in ~2 ms (69,424-bit result)                                                                                                                                                - Negative                                                                                                                                                                                              - Negative indices                                                                                                                                                                                      - Negative indices handled                                                                                                                                                                              - Negative indices handled via                                                                                                                                                                         ── ⠸ Working ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── - Negative indices handled via the                                                                                                                                                                      - Negative indices handled via the sign identity                                                                                                                                                        - Negative indices handled via the sign identity:                                                                                                                                                      ── ⠼ Working ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── - Negative indices handled via the sign identity: `fast                                                                                                                                                 - Negative indices handled via the sign identity: `fast_fib(-                                                                                                                                           - Negative indices handled via the sign identity: `fast_fib(-1..-                                                                                                                                      ── ⠴ Working ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── - Negative indices handled via the sign identity: `fast_fib(-1..-6)                                                                                                                                     - Negative indices handled via the sign identity: `fast_fib(-1..-6) = [1                                                                                                                               ── ⠦ Working ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── - Negative indices handled via the sign identity: `fast_fib(-1..-6) = [1, -1                                                                                                                            - Negative indices handled via the sign identity: `fast_fib(-1..-6) = [1, -1, 2                                                                                                                         - Negative indices handled via the sign identity: `fast_fib(-1..-6) = [1, -1, 2, -3,                                                                                                                   ── ⠧ Working ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── - Negative indices handled via the sign identity: `fast_fib(-1..-6) = [1, -1, 2, -3, 5, -8]                                                                                                             - Negative indices handled via the sign identity: fast_fib(-1..-6) = [1, -1, 2, -3, 5, -8]                                                                                                             ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────↑2.1k ↓1.6k R9.6k CH97.0% 5.5%/66k (auto)                                                                                                                              qwen3.8-flash-next-iq3_s • medium[<u
+--- STDERR ---
+
+--- VERIFIER ---
+PASS
+
+

@@ -261,6 +261,20 @@ def _opencode_status(workspace_dir: Path, since_ms: int) -> tuple[bool, str, str
                                  f"tokens_in={tin} tokens_out={tout}")
 
 
+def _stop_opencode_service() -> None:
+    """opencode's UI hands the work to a background `opencode serve --service` process that
+    outlives the UI, so killing the UI at the time limit does NOT stop the agent: it keeps
+    calling the model and editing files. Stop the service (and its pty daemon) around every task
+    so a timed-out session cannot run on, and so each task starts with a fresh config read."""
+    for pattern in ("opencode serve --service", "opencode-pty daemon"):
+        subprocess.run(["pkill", "-f", pattern], capture_output=True)
+    for _ in range(20):
+        if subprocess.run(["pgrep", "-f", "opencode serve --service"], capture_output=True).returncode != 0:
+            return
+        time.sleep(0.5)
+    subprocess.run(["pkill", "-9", "-f", "opencode serve --service"], capture_output=True)
+
+
 def run_tui_harness(spec: HarnessSpec, task_id: str, prompt: str, workspace_dir: Path,
                     timeout: float = TASK_TIMEOUT_SEC) -> ExecutionResult:
     """Run a full-screen interactive UI (pi or opencode) in a pseudo-terminal with the task as
@@ -306,6 +320,8 @@ def run_tui_harness(spec: HarnessSpec, task_id: str, prompt: str, workspace_dir:
             return _pi_status(session_dir)
         return _opencode_status(workspace_dir, start_ms)
 
+    if spec.tui == "opencode":
+        _stop_opencode_service()
     try:
         proc = subprocess.Popen(cmd, cwd=str(workspace_dir), env=env,
                                 stdin=slave, stdout=slave, stderr=slave,
@@ -349,6 +365,17 @@ def run_tui_harness(spec: HarnessSpec, task_id: str, prompt: str, workspace_dir:
         os.close(master)
         if proc and proc.poll() is None:
             _kill_tree(proc)
+        if spec.tui == "opencode":
+            _stop_opencode_service()
+            # An unfinished opencode session is resumed by the next opencode server that starts,
+            # so a timed-out task would keep running during later tasks. Delete it.
+            done_now, _, tr = status()
+            m = re.match(r"session (\S+)", tr)
+            if m and not done_now:
+                subprocess.run([exe, "session", "delete", m.group(1), "--standalone"],
+                               cwd=str(workspace_dir), env=env, capture_output=True, timeout=60)
+                transcript += f"\n[unfinished session {m.group(1)} deleted after the run]"
+                _stop_opencode_service()
 
     screen_tail = _strip_ansi(screen.decode("utf-8", "replace"))[-6000:]
     return ExecutionResult(

@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro &amp; Habit Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍅%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#070a12;
+    --card:#111726;
+    --card2:#161e30;
+    --line:rgba(255,255,255,.08);
+    --text:#e8ecf6;
+    --muted:#8d99b2;
+    --accent:#ff6b6b;
+    --accent2:#ff8e72;
+    --focus-a:#ff7a59;
+    --focus-b:#ff4d6d;
+    --break-a:#34d399;
+    --break-b:#22d3ee;
+    --h0:#161e2e;
+    --h1:#123f36;
+    --h2:#166f56;
+    --h3:#22a06b;
+    --h4:#4ff0a4;
+    --ring-track:rgba(255,255,255,.07);
+    --shadow:0 22px 48px rgba(0,0,0,.45);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1100px 640px at 12% -12%, rgba(255,107,107,.13), transparent 60%),
+      radial-gradient(900px 560px at 92% 4%, rgba(77,166,255,.10), transparent 60%),
+      radial-gradient(800px 700px at 60% 110%, rgba(34,160,107,.10), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:30px 22px 56px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(140deg,var(--focus-a),var(--focus-b));box-shadow:0 10px 24px rgba(255,77,109,.28)}
+  h1{margin:0;font-size:1.32rem;letter-spacing:.2px}
+  .sub{margin:3px 0 0;font-size:.8rem;color:var(--muted)}
+  .head-actions{display:flex;align-items:center;gap:12px}
+  .today{font-size:.82rem;color:var(--muted)}
+
+  .grid{display:grid;gap:20px;grid-template-columns:minmax(300px,340px) 1fr;align-items:start}
+
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 4px;font-size:1.02rem}
+  .card .hint{margin:0 0 16px;font-size:.78rem;color:var(--muted)}
+  .card + .card{margin-top:20px}
+
+  /* ---------- timer ---------- */
+  .timer-card{display:flex;flex-direction:column;align-items:center}
+  .mode-pill{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-bottom:14px}
+  .mode-pill.break{color:var(--break-a);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+  .mode-pill.focus{color:var(--accent2);border-color:rgba(255,122,89,.35);background:rgba(255,122,89,.08)}
+  .dial{position:relative;width:240px;height:240px;display:grid;place-items:center}
+  .dial svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .dial .track{fill:none;stroke:var(--ring-track);stroke-width:12}
+  .dial .bar{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+  .dial.focus .bar{stroke:url(#gFocus)}
+  .dial.break .bar{stroke:url(#gBreak)}
+  .dial-inner{text-align:center;z-index:1}
+  .time{font-size:3.3rem;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1}
+  .cycle{margin-top:8px;font-size:.76rem;color:var(--muted)}
+  .dots{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ring-track)}
+  .dot.on{background:linear-gradient(140deg,var(--focus-a),var(--focus-b))}
+
+  .controls{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);padding:10px 16px;font-size:.86rem;transition:.18s}
+  button:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.18)}
+  button:active{transform:translateY(0)}
+  button.primary{border:none;color:#fff;font-weight:650;letter-spacing:.3px;
+    background:linear-gradient(140deg,var(--focus-a),var(--focus-b));box-shadow:0 10px 24px rgba(255,77,109,.3)}
+  button.primary.break{background:linear-gradient(140deg,var(--break-a),var(--break-b));box-shadow:0 10px 24px rgba(34,211,200,.25)}
+  button.ghost{background:transparent;color:var(--muted)}
+  button.icon{width:38px;height:38px;padding:0;border-radius:10px;display:grid;place-items:center;font-size:1rem}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .settings{width:100%;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+  .rows{display:flex;gap:10px}
+  .field{flex:1;display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+  .field input[type=number]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;font:inherit;font-size:.95rem}
+  .switches{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:.84rem;color:var(--muted)}
+  .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .switch input{width:16px;height:16px;accent-color:var(--accent)}
+  /* ---------- habit + stats ---------- */
+  .check-row{display:flex;align-items:center;gap:14px;background:var(--bg);border:1px solid var(--line);
+    border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .check-row input{width:22px;height:22px;accent-color:var(--h3);cursor:pointer;flex:none}
+  .check-row .txt{font-size:.92rem;font-weight:600}
+  .check-row .txt small{display:block;font-weight:400;font-size:.74rem;color:var(--muted);margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 8px;text-align:center}
+  .stat .num{font-size:1.55rem;font-weight:700;font-variant-numeric:tabular-nums;
+    background:linear-gradient(140deg,var(--h4),var(--break-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat.flame .num{background:linear-gradient(140deg,var(--focus-a),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .lbl{margin-top:3px;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+  /* ---------- heatmap ---------- */
+  .heat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .heat-scroll{overflow-x:auto;padding-bottom:4px}
+  .months{display:flex;gap:5px;margin:14px 0 6px;padding-left:26px;font-size:.7rem;color:var(--muted)}
+  .months span{flex:none}
+  .heat{display:flex;gap:5px}
+  .heat .days{display:flex;flex-direction:column;gap:5px;margin-right:4px;font-size:.62rem;color:var(--muted);width:22px}
+  .heat .days span{height:16px;line-height:16px;text-align:right}
+  .week{display:flex;flex-direction:column;gap:5px}
+  .cell{width:16px;height:16px;border-radius:4px;background:var(--h0);border:none;padding:0;cursor:pointer;
+    transition:transform .12s,box-shadow .12s}
+  .cell:hover{transform:scale(1.25);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+  .cell.l1{background:var(--h1)} .cell.l2{background:var(--h2)} .cell.l3{background:var(--h3)} .cell.l4{background:var(--h4)}
+  .cell.pad{visibility:hidden;cursor:default}
+  .cell.today{box-shadow:0 0 0 2px var(--accent)}
+  .heat-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .legend{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted)}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .reset-link{background:none;border:none;padding:0;font-size:.74rem;color:var(--muted);text-decoration:underline}
+  .reset-link:hover{color:var(--accent)}
+
+  #tip{position:fixed;z-index:50;pointer-events:none;opacity:0;transform:translate(-50%,-115%);
+    background:#0b1120;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.74rem;
+    box-shadow:var(--shadow);white-space:nowrap;transition:opacity .12s}
+  #tip.show{opacity:1}
+
+  @media (max-width:860px){ .grid{grid-template-columns:1fr} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🍅</div>
+      <div>
+        <h1>Pomodoro &amp; Habit Tracker</h1>
+        <p class="sub">Focus in intervals. Show up every day. Keep the streak alive.</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <span class="today" id="todayLabel"></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ============ left column ============ -->
+    <div>
+      <section class="card timer-card" aria-label="Pomodoro timer">
+        <span class="mode-pill focus" id="modePill">Focus</span>
+        <div class="dial focus" id="dial">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <linearGradient id="gFocus" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff7a59"/><stop offset="100%" stop-color="#ff4d6d"/>
+              </linearGradient>
+              <linearGradient id="gBreak" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#22d3ee"/>
+              </linearGradient>
+            </defs>
+            <circle class="track" cx="120" cy="120" r="104"/>
+            <circle class="bar" id="ring" cx="120" cy="120" r="104"/>
+          </svg>
+          <div class="dial-inner">
+            <div class="time" id="time">25:00</div>
+            <div class="cycle">Cycle <span class="dots" id="dots"></span></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="primary" id="btnStart">Start</button>
+          <button id="btnSkip" title="Skip to next interval">Skip</button>
+          <button class="ghost" id="btnReset" title="Reset current interval">Reset</button>
+        </div>
+        <div class="settings">
+          <div class="rows">
+            <div class="field">
+              <label for="focusMin">Focus (min)</label>
+              <input type="number" id="focusMin" min="1" max="180" step="1">
+            </div>
+            <div class="field">
+              <label for="breakMin">Break (min)</label>
+              <input type="number" id="breakMin" min="1" max="90" step="1">
+            </div>
+          </div>
+          <div class="switches">
+            <label class="switch"><input type="checkbox" id="autoStart"> Auto-start next</label>
+            <label class="switch"><input type="checkbox" id="soundOn"> Sound</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Daily habit">
+        <h2>Daily habit</h2>
+        <p class="hint">Mark today complete — even one pomodoro counts as showing up.</p>
+        <label class="check-row">
+          <input type="checkbox" id="todayDone">
+          <span class="txt" id="todayDoneTxt">Done for today<small id="todayDoneSub"></small></span>
+        </label>
+        <div class="stats">
+          <div class="stat flame"><div class="num" id="stStreak">0</div><div class="lbl">Streak</div></div>
+          <div class="stat"><div class="num" id="stBest">0</div><div class="lbl">Best</div></div>
+          <div class="stat"><div class="num" id="stPomos">0</div><div class="lbl">Today 🍅</div></div>
+          <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">Days done</div></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ right column ============ -->
+    <section class="card" aria-label="Activity heatmap">
+      <div class="heat-head">
+        <div>
+          <h2>Last 91 days</h2>
+          <p class="hint">Click any day to (un)mark it. Intensity follows completed pomodoros.</p>
+        </div>
+      </div>
+      <div class="heat-scroll">
+        <div class="months" id="months"></div>
+        <div class="heat">
+          <div class="days" id="dayLabels"></div>
+          <div id="weeks"></div>
+        </div>
+      </div>
+      <div class="heat-foot">
+        <div class="legend">
+          Less
+          <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i>
+          <i style="background:var(--h2)"></i><i style="background:var(--h3)"></i>
+          <i style="background:var(--h4)"></i>
+          More
+        </div>
+        <button class="reset-link" id="btnErase">Erase all data</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="tip" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='pomodoro-habit-tracker:v1';
+var DAY=86400000;
+var VISIBLE=91;
+
+/* ---------- date helpers (local timezone safe) ---------- */
+function fmt(d){
+  var m=d.getMonth()+1, day=d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;
+}
+function parse(s){
+  var p=s.split('-');
+  return new Date(+p[0], +p[1]-1, +p[2], 12, 0, 0, 0);
+}
+function addDays(d,n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n, 12); }
+function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function noonToday(){ var d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); }
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function fmtLong(d){ return DOW[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate(); }
+
+/* ---------- state ---------- */
+var defaults={
+  settings:{focusMin:25,breakMin:5,autoStart:false,sound:true},
+  days:{},
+  timer:{mode:'focus',running:false,endAt:null,remainingMs:null}
+};
+var state=load();
+function load(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(KEY));
+    if(!raw||typeof raw!=='object') return JSON.parse(JSON.stringify(defaults));
+    var s=JSON.parse(JSON.stringify(defaults));
+    if(raw.settings) for(var k in s.settings) if(raw.settings[k]!==undefined) s.settings[k]=raw.settings[k];
+    if(raw.days&&typeof raw.days==='object') s.days=raw.days;
+    if(raw.timer&&typeof raw.timer==='object') s.timer=Object.assign(s.timer,raw.timer);
+    if(s.timer.mode!=='break') s.timer.mode='focus';
+    return s;
+  }catch(e){ return JSON.parse(JSON.stringify(defaults)); }
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+function dayRec(key){
+  var d=state.days[key];
+  if(!d){ d={done:false,pomos:0}; state.days[key]=d; }
+  return d;
+}
+function levelOf(d){
+  if(!d) return 0;
+  var pts=(d.done?1:0)+(d.pomos||0);
+  if(pts<=0) return 0;
+  if(pts<=2) return 1;
+  if(pts<=4) return 2;
+  if(pts<=7) return 3;
+  return 4;
+}
+
+/* ---------- streaks ---------- */
+function streakNow(){
+  var today=noonToday(), key=fmt(today);
+  var cursor = (state.days[key] && state.days[key].done) ? today : addDays(today,-1);
+  var n=0;
+  while(state.days[fmt(cursor)] && state.days[fmt(cursor)].done){ n++; cursor=addDays(cursor,-1); }
+  return n;
+}
+function bestStreak(){
+  var keys=Object.keys(state.days).filter(function(k){ return state.days[k]&&state.days[k].done; }).sort();
+  var best=0, run=0, prev=null;
+  for(var i=0;i<keys.length;i++){
+    var d=parse(keys[i]);
+    if(prev && Math.round((d-prev)/DAY)===1) run++; else run=1;
+    if(run>best) best=run;
+    prev=d;
+  }
+  return best;
+}
+function totalPomos(){
+  var n=0; for(var k in state.days) n+=(state.days[k].pomos||0);
+  return n;
+}
+/* ---------- dom ---------- */
+function $(id){ return document.getElementById(id); }
+var el={
+  time:$('time'), ring:$('ring'), dial:$('dial'), pill:$('modePill'), dots:$('dots'),
+  btnStart:$('btnStart'), btnSkip:$('btnSkip'), btnReset:$('btnReset'),
+  focusMin:$('focusMin'), breakMin:$('breakMin'), autoStart:$('autoStart'), soundOn:$('soundOn'),
+  todayDone:$('todayDone'), todayDoneSub:$('todayDoneSub'),
+  stStreak:$('stStreak'), stBest:$('stBest'), stPomos:$('stPomos'), stTotal:$('stTotal'),
+  months:$('months'), dayLabels:$('dayLabels'), weeks:$('weeks'),
+  tip:$('tip'), todayLabel:$('todayLabel'), btnErase:$('btnErase')
+};
+var RING_C=2*Math.PI*104;
+el.ring.style.strokeDasharray=RING_C;
+
+/* ---------- settings ui ---------- */
+function renderSettings(){
+  el.focusMin.value=state.settings.focusMin;
+  el.breakMin.value=state.settings.breakMin;
+  el.autoStart.checked=!!state.settings.autoStart;
+  el.soundOn.checked=!!state.settings.sound;
+}
+function clampInt(v,min,max,fb){
+  v=parseInt(v,10);
+  if(isNaN(v)) return fb;
+  return Math.min(max,Math.max(min,v));
+}
+el.focusMin.addEventListener('change',function(){
+  state.settings.focusMin=clampInt(el.focusMin.value,1,180,25);
+  if(state.timer.mode==='focus'&&!state.timer.running) resetTimer(false);
+  save(); renderTimer();
+});
+el.breakMin.addEventListener('change',function(){
+  state.settings.breakMin=clampInt(el.breakMin.value,1,90,5);
+  if(state.timer.mode==='break'&&!state.timer.running) resetTimer(false);
+  save(); renderTimer();
+});
+el.autoStart.addEventListener('change',function(){ state.settings.autoStart=el.autoStart.checked; save(); });
+el.soundOn.addEventListener('change',function(){ state.settings.sound=el.soundOn.checked; save(); });
+
+/* ---------- timer ---------- */
+function durationMs(mode){ return (mode==='focus'?state.settings.focusMin:state.settings.breakMin)*60000; }
+function todayKey(){ return fmt(noonToday()); }
+
+function setMode(mode){
+  state.timer.mode=mode;
+  state.timer.running=false;
+  state.timer.endAt=null;
+  state.timer.remainingMs=durationMs(mode);
+}
+function resetTimer(toFocus){
+  if(toFocus) setMode('focus');
+  else setMode(state.timer.mode);
+  save(); renderTimer(); renderStats();
+}
+function startTimer(){
+  if(state.timer.running){ pauseTimer(); return; }
+  var rem=state.timer.remainingMs!=null?state.timer.remainingMs:durationMs(state.timer.mode);
+  state.timer.endAt=Date.now()+rem;
+  state.timer.running=true;
+  save(); renderTimer();
+}
+function pauseTimer(){
+  if(!state.timer.running) return;
+  state.timer.remainingMs=Math.max(0,state.timer.endAt-Date.now());
+  state.timer.running=false;
+  state.timer.endAt=null;
+  save(); renderTimer();
+}
+function advance(onComplete){
+  if(state.timer.mode==='focus'&&onComplete){
+    var d=dayRec(todayKey());
+    d.pomos=(d.pomos||0)+1;
+    if(d.pomos>=state.settings.focusMin) d.done=true;
+  }
+  setMode(state.timer.mode==='focus'?'break':'focus');
+  if(state.settings.autoStart){
+    state.timer.endAt=Date.now()+durationMs(state.timer.mode);
+    state.timer.running=true;
+  }
+  save(); renderAll();
+}
+function currentRemaining(){
+  if(state.timer.running&&state.timer.endAt!=null) return Math.max(0,state.timer.endAt-Date.now());
+  if(state.timer.remainingMs!=null) return state.timer.remainingMs;
+  return durationMs(state.timer.mode);
+}
+function totalForMode(){ return durationMs(state.timer.mode); }
+
+function renderTimer(){
+  var rem=currentRemaining(), total=totalForMode();
+  var secs=Math.ceil(rem/1000);
+  var m=Math.floor(secs/60), s=secs%60;
+  var label=m+':'+(s<10?'0':'')+s;
+  el.time.textContent=label;
+  document.title=(state.timer.running?'▶ ':'') + (state.timer.mode==='focus'?'Focus ':'Break ') + label + ' · Pomodoro';
+  var frac=total>0?Math.min(1,Math.max(0,rem/total)):0;
+  el.ring.style.strokeDashoffset=String(RING_C*(1-frac));
+  el.dial.className='dial '+(state.timer.mode==='focus'?'focus':'break');
+  el.pill.className='mode-pill '+(state.timer.mode==='focus'?'focus':'break');
+  el.pill.textContent=state.timer.mode==='focus'?'Focus':'Break';
+  el.btnStart.textContent=state.timer.running?'Pause':(rem<total?'Resume':'Start');
+  el.btnStart.className='primary'+(state.timer.mode==='break'?' break':'');
+  var doneToday=dayRec(todayKey());
+  var cyc=doneToday.pomos%4, html='';
+  for(var i=0;i<4;i++) html+='<span class="dot'+(i<cyc?' on':'')+'"></span>';
+  el.dots.innerHTML=html;
+}
+
+/* ---------- habit + stats ---------- */
+function renderStats(){
+  var key=todayKey(), d=state.days[key];
+  el.todayDone.checked=!!(d&&d.done);
+  el.todayDoneSub.textContent=dayRec(key).pomos+' pomodoro'+(dayRec(key).pomos===1?'':'s')+' logged today';
+  el.stStreak.textContent=streakNow();
+  el.stBest.textContent=bestStreak();
+  el.stPomos.textContent=dayRec(key).pomos||0;
+  var total=0; for(var k in state.days) if(state.days[k]&&state.days[k].done) total++;
+  el.stTotal.textContent=total;
+}
+el.todayDone.addEventListener('change',function(){
+  dayRec(todayKey()).done=el.todayDone.checked;
+  save(); renderAll();
+});
+
+/* ---------- heatmap ---------- */
+function visibleDays(){
+  var today=noonToday(), start=addDays(today,-(VISIBLE-1));
+  var gridStart=addDays(start,-start.getDay()); /* Sunday on or before start */
+  var cells=[], months=[];
+  var d=gridStart, lastMonth=-1;
+  while(d<=today){
+    var key=fmt(d), inWindow=d>=start;
+    cells.push({key:key, date:new Date(d.getTime()), pad:!inWindow});
+    if(inWindow&&d.getMonth()!==lastMonth){ months.push({label:MONTHS[d.getMonth()], before:cells.length}); lastMonth=d.getMonth(); }
+    d=addDays(d,1);
+  }
+  while(cells.length%7!==0) cells.push({pad:true,date:null});
+  return {cells:cells,months:months};
+}
+function renderHeatmap(){
+  var v=visibleDays(), todayKeyStr=todayKey();
+  var lastReal=-1;
+  for(var i=0;i<v.cells.length;i++) if(!v.cells[i].pad) lastReal=i;
+  /* one label per month, as wide as the week columns it covers (16px cells + 5px gaps) */
+  var mHtml='';
+  for(i=0;i<v.months.length;i++){
+    var startCol=Math.floor(v.months[i].before/7);
+    var endCol=(i+1<v.months.length)?Math.floor((v.months[i+1].before-1)/7):Math.floor(lastReal/7);
+    var w=(endCol-startCol+1)*21-5;
+    mHtml+='<span style="width:'+w+'px">'+v.months[i].label+'</span>';
+  }
+  el.months.innerHTML=mHtml;
+  var dHtml='<span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>';
+  el.dayLabels.innerHTML=dHtml;
+  var wHtml='';
+  for(i=0;i<v.cells.length;i+=7){
+    wHtml+='<div class="week">';
+    for(var j=0;j<7;j++){
+      var c=v.cells[i+j];
+      if(!c||c.pad){ wHtml+='<span class="cell pad"></span>'; continue; }
+      var lv=levelOf(state.days[c.key]);
+      wHtml+='<button type="button" class="cell l'+lv+(c.key===todayKeyStr?' today':'')+'" data-key="'+c.key+'"></button>';
+    }
+    wHtml+='</div>';
+  }
+  el.weeks.innerHTML=wHtml;
+}
+function showTip(cell){
+  var key=cell.getAttribute('data-key'); if(!key) return;
+  var d=state.days[key];
+  var n=d?(d.pomos||0):0;
+  var done=d&&d.done;
+  el.tip.textContent=fmtLong(parse(key))+' — '+(done?'habit done'+(n?' · ':''):'not marked')+(n?n+' 🍅':'');
+  var r=cell.getBoundingClientRect();
+  el.tip.style.left=(r.left+r.width/2)+'px';
+  el.tip.style.top=r.top+'px';
+  el.tip.classList.add('show');
+}
+el.weeks.addEventListener('mouseover',function(e){
+  var c=e.target.closest('.cell'); if(c&&!c.classList.contains('pad')) showTip(c);
+});
+el.weeks.addEventListener('mouseout',function(){ el.tip.classList.remove('show'); });
+el.weeks.addEventListener('click',function(e){
+  var c=e.target.closest('.cell'); if(!c||c.classList.contains('pad')) return;
+  var key=c.getAttribute('data-key'), d=dayRec(key);
+  if(d.done||d.pomos){ d.done=false; d.pomos=0; if(!d.done&&!d.pomos) delete state.days[key]; }
+  else { d.done=true; }
+  save(); renderAll();
+  showTip(c);
+});
+el.btnErase.addEventListener('click',function(){
+  if(confirm('Erase all habit history and timer state? This cannot be undone.')){
+    state.days={};
+    state.timer=JSON.parse(JSON.stringify(defaults.timer));
+    save(); renderAll();
+  }
+});
+/* ---------- sound ---------- */
+var actx=null;
+function chime(kind){
+  if(!state.settings.sound) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    var t=actx.currentTime;
+    var seq=kind==='focus'?[523.25,659.25,783.99]:[783.99,659.25,523.25]; /* up for break, down for focus */
+    seq.forEach(function(f,i){
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+i*0.16);
+      g.gain.exponentialRampToValueAtTime(0.22,t+i*0.16+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.16+0.55);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t+i*0.16); o.stop(t+i*0.16+0.6);
+    });
+  }catch(e){}
+}
+
+/* ---------- ticking ---------- */
+function tick(){
+  if(state.timer.running&&state.timer.endAt!=null&&Date.now()>=state.timer.endAt){
+    var finishedFocus=state.timer.mode==='focus';
+    chime(finishedFocus?'focus':'break');
+    advance(true);
+    if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+      try{ new Notification(finishedFocus?'Break time 🎉':'Back to focus 🍅',
+        {body:finishedFocus?'Nice work! A pomodoro was logged.':'Focus for '+state.settings.focusMin+' minutes.'}); }catch(e){}
+    }
+  }
+  renderTimer();
+}
+setInterval(tick,250);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ tick(); renderStats(); renderHeatmap(); } });
+
+/* ---------- controls ---------- */
+el.btnStart.addEventListener('click',function(){
+  actx=actx||null;
+  startTimer();
+});
+el.btnSkip.addEventListener('click',function(){ advance(false); });
+el.btnReset.addEventListener('click',function(){ resetTimer(false); });
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT') return;
+  if(e.code==='Space'){ e.preventDefault(); startTimer(); }
+  else if(e.key==='r'||e.key==='R'){ resetTimer(false); }
+});
+
+/* ---------- init ---------- */
+function renderAll(){ renderTimer(); renderStats(); renderHeatmap(); }
+(function init(){
+  /* heal timer state after a reload: resume live countdown or settle expired intervals to idle */
+  var t=state.timer;
+  if(t.running&&t.endAt!=null){
+    if(Date.now()>=t.endAt){
+      var wasFocus=t.mode==='focus';
+      if(wasFocus){ var d=dayRec(todayKey()); d.pomos=(d.pomos||0)+1; if(d.pomos>=state.settings.focusMin) d.done=true; }
+      t.mode=wasFocus?'break':'focus';
+      t.running=false; t.endAt=null; t.remainingMs=durationMs(t.mode);
+    }
+  }else{
+    t.running=false; t.endAt=null;
+    if(t.remainingMs==null||t.remainingMs>durationMs(t.mode)) t.remainingMs=durationMs(t.mode);
+  }
+  el.todayLabel.textContent=fmtLong(noonToday());
+  renderSettings();
+  renderAll();
+  save();
+})();
+})();
+</script>
+</body>
+</html>
