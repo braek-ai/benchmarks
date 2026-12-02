@@ -1,0 +1,143 @@
+{
+  "method": "Blind. For each HTML task, the three apps were relabelled A/B/C in a random order (see blind_mapping.json), with no harness or model names anywhere in the code. One judge per task (Claude Opus 5.5) ran a single Puppeteer test script against all three apps in headless Chrome. The tests covered real typing, HTML5 drag-and-drop, reload and persistence, export and import, a fake clock, print media and XSS attempts. Each judge also looked at screenshots. Scores were given before the mapping was revealed.",
+  "rubric": {
+    "functionality": 50,
+    "robustness": 20,
+    "ui": 20,
+    "code": 10
+  },
+  "tasks": {
+    "T11_KANBAN_BOARD": {
+      "title": "Kanban board",
+      "confidence": "AEXION-CLI over pi: low (either order defensible). opencode last: high",
+      "scores": {
+        "aexion-cli": {
+          "functionality": 50,
+          "robustness": 18,
+          "ui": 18,
+          "code": 9,
+          "total": 95,
+          "rank": 1,
+          "notes": "Every requirement passed. Asks for confirmation before an import or clear. Debounced save is flushed when the tab closes and synced across tabs. Sticky blurred header, columns scroll internally. Weak points: clicking a tag silently deletes it; the placeholder reads 'Add a task to to do…'."
+        },
+        "pi": {
+          "functionality": 50,
+          "robustness": 18,
+          "ui": 17,
+          "code": 9,
+          "total": 94,
+          "rank": 2,
+          "notes": "Every requirement passed. Most dashboard-like UI, with stats and a progress strip. Clear errors when an import is invalid. Weak points: a toast on every add stacks up over the board; import replaces the board without asking; the per-card dragend calls save/render twice."
+        },
+        "opencode": {
+          "functionality": 46,
+          "robustness": 14,
+          "ui": 16,
+          "code": 7,
+          "total": 83,
+          "rank": 3,
+          "notes": "Core features work, plus a touch-friendly 'Move to' menu. Bugs: re-rendering the whole board on every change erases text half-typed in another column's input; reordering a card downward within its column lands one slot too low; only the list area accepts drops. Uses native alert/confirm and a plainer look."
+        }
+      }
+    },
+    "T12_MARKDOWN_EDITOR": {
+      "title": "Markdown editor",
+      "confidence": "pi and AEXION-CLI over opencode: high. pi over AEXION-CLI: moderate to high",
+      "scores": {
+        "pi": {
+          "functionality": 49,
+          "robustness": 17,
+          "ui": 17,
+          "code": 9,
+          "total": 92,
+          "rank": 1,
+          "notes": "Every requirement passed under real typing. Rendering is correct and XSS-safe. Word count updates on each keystroke. The .md download is byte-exact. Persistence is correct even for an emptied note. Weak point: below 860 px wide the default split mode hides the editor and the word count."
+        },
+        "aexion-cli": {
+          "functionality": 46,
+          "robustness": 15,
+          "ui": 17,
+          "code": 8,
+          "total": 86,
+          "rank": 2,
+          "notes": "Rendering is equally correct and XSS-safe. It has the calmest, cleanest UI, plus title, focus and view modes. Bugs: a note cleared to empty comes back as the sample after reload; the word count rides a 50 ms debounce and lags during fast typing; the download is named after the stale sample title; at 800 px Download and Clear are pushed off-screen."
+        },
+        "opencode": {
+          "functionality": 0,
+          "robustness": 0,
+          "ui": 0,
+          "code": 1,
+          "total": 1,
+          "rank": 3,
+          "notes": "The 140-byte placeholder: the model planned the app, announced 'Writing the complete app now:' and ended its turn without writing the file."
+        }
+      }
+    },
+    "T13_POMODORO_HABIT": {
+      "title": "Pomodoro and habit tracker",
+      "confidence": "pi first: high. AEXION-CLI over opencode: moderate to high",
+      "scores": {
+        "pi": {
+          "functionality": 47,
+          "robustness": 18,
+          "ui": 18,
+          "code": 8,
+          "total": 91,
+          "rank": 1,
+          "notes": "Passed every functional test, including midnight rollover, timezones and all streak cases. Inputs are clamped. Most polished UI. Weak points: the heatmap shows 95 cells rather than exactly 91; the scrub bar can credit a pomodoro; a little stray code."
+        },
+        "aexion-cli": {
+          "functionality": 40,
+          "robustness": 14,
+          "ui": 17,
+          "code": 7,
+          "total": 78,
+          "rank": 2,
+          "notes": "Cleanest GitHub-style heatmap: exactly 91 cells, correct week layout, midnight rollover works. Bugs: break-length edits made during a break are ignored (the code checks 'brk' instead of 'break'); today can't be unticked once a session is logged; ticked habit-only days never colour the heatmap; a paused timer isn't persisted."
+        },
+        "opencode": {
+          "functionality": 37,
+          "robustness": 14,
+          "ui": 10,
+          "code": 7,
+          "total": 68,
+          "rank": 3,
+          "notes": "The logic underneath is sound (date keys, streaks, persistence of running and paused timers). The headline feature is broken visually: the heatmap renders as a single vertical strip about 2,000 px tall. No midnight rollover. Clicking a day silently wipes its pomodoros."
+        }
+      }
+    },
+    "T14_INVOICE_GENERATOR": {
+      "title": "Invoice generator",
+      "confidence": "Moderate. All three passed every core test the same way",
+      "scores": {
+        "pi": {
+          "functionality": 48,
+          "robustness": 18,
+          "ui": 17,
+          "code": 8,
+          "total": 91,
+          "rank": 1,
+          "notes": "Most polished preview and print: numbered rows, notes, a clean one-page A4. Tax clamped to 0–100, debounced save flushed when the tab closes. Weak point: the first load is seeded with demo data ('Northwind Studio'), which ends up on a real invoice if not replaced."
+        },
+        "opencode": {
+          "functionality": 48,
+          "robustness": 17,
+          "ui": 16,
+          "code": 8,
+          "total": 89,
+          "rank": 2,
+          "notes": "Leanest submission, correct everywhere, with exact totals, synchronous save and proper escaping. A crisp one-page print. Weak points: accepts a negative tax rate; with fractional cents the line amounts don't add up to the subtotal; plainer design."
+        },
+        "aexion-cli": {
+          "functionality": 46,
+          "robustness": 17,
+          "ui": 15,
+          "code": 7,
+          "total": 85,
+          "rank": 3,
+          "notes": "Most consistent maths (rounds each line). A strong-looking document with a dark total box. Weak points: the description column is so narrow that entries are cut off; the PDF prints the 'Your business name' placeholder twice when that optional field is blank; Print is blocked until a client and an item exist; some redundant controls."
+        }
+      }
+    }
+  }
+}
