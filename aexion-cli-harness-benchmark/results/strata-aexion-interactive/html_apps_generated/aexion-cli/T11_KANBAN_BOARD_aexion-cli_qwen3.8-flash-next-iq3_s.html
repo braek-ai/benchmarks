@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kanban Task Board</title>
+<style>
+/* ============================================================
+   Design tokens
+   ============================================================ */
+:root {
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.06);
+  --shadow-2: 0 6px 16px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
+  --shadow-3: 0 18px 40px rgba(0,0,0,.22), 0 4px 10px rgba(0,0,0,.12);
+  --ease: cubic-bezier(.22,.68,.32,1);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+html[data-theme="dark"] {
+  --bg: #0d1117;
+  --bg-grad-1: #1b2430;
+  --bg-grad-2: #10151d;
+  --surface: rgba(255,255,255,.045);
+  --surface-solid: #161d27;
+  --surface-2: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.09);
+  --border-strong: rgba(255,255,255,.18);
+  --text: #e8edf4;
+  --text-dim: #9aa7b8;
+  --text-faint: #6b7789;
+  --accent: #6d8dff;
+  --accent-soft: rgba(109,141,255,.16);
+  --danger: #ff6b72;
+  --input-bg: rgba(255,255,255,.05);
+  --card-bg: #1a222d;
+  --card-bg-hover: #202936;
+  --placeholder: rgba(109,141,255,.35);
+  --scrim: rgba(0,0,0,.55);
+}
+
+html[data-theme="light"] {
+  --bg: #f4f6fb;
+  --bg-grad-1: #eef2fb;
+  --bg-grad-2: #e7ecf7;
+  --surface: rgba(255,255,255,.75);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(20,30,50,.045);
+  --border: rgba(20,30,50,.10);
+  --border-strong: rgba(20,30,50,.20);
+  --text: #17202c;
+  --text-dim: #55637a;
+  --text-faint: #8b97a8;
+  --accent: #3b63e0;
+  --accent-soft: rgba(59,99,224,.12);
+  --danger: #d93a45;
+  --input-bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-bg-hover: #ffffff;
+  --placeholder: rgba(59,99,224,.35);
+  --scrim: rgba(20,30,50,.45);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  background-image:
+    radial-gradient(1100px 600px at 12% -10%, var(--bg-grad-1), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, var(--bg-grad-2), transparent 55%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); background-clip: padding-box; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ============================================================
+   Header / toolbar
+   ============================================================ */
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+
+.brand-mark {
+  width: 38px; height: 38px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--accent), #a06bff);
+  box-shadow: 0 6px 18px rgba(109,141,255,.35);
+}
+.brand-mark svg { width: 20px; height: 20px; display: block; }
+
+.brand-text { min-width: 0; }
+.brand-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand-sub {
+  margin: 1px 0 0;
+  font-size: 12px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background .18s var(--ease), border-color .18s var(--ease),
+              transform .18s var(--ease), box-shadow .18s var(--ease), color .18s var(--ease);
+  white-space: nowrap;
+}
+.btn svg { width: 15px; height: 15px; flex: 0 0 auto; opacity: .8; }
+.btn:hover {
+  background: var(--surface-solid);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+.btn:active { transform: translateY(0); box-shadow: none; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+.btn-primary svg { opacity: 1; }
+.btn-primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px rgba(109,141,255,.35);
+}
+
+.btn-icon { padding: 9px; }
+
+.btn-danger:hover { color: var(--danger); border-color: var(--danger); }
+
+.save-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-faint);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: color .2s var(--ease), background .2s var(--ease);
+}
+.save-indicator .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-faint);
+  transition: background .2s var(--ease), box-shadow .2s var(--ease);
+}
+.save-indicator.is-saving { color: var(--accent); }
+.save-indicator.is-saving .dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  animation: pulse 1s var(--ease) infinite;
+}
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* ============================================================
+   Board
+   ============================================================ */
+.board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding: 22px 24px 32px;
+  align-items: start;
+  max-width: 1500px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+  max-height: calc(100vh - 150px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease),
+              background .2s var(--ease), transform .2s var(--ease);
+  overflow: hidden;
+}
+
+.column::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: var(--col-accent, var(--accent));
+  opacity: .85;
+}
+
+.column.drag-over {
+  border-color: var(--col-accent, var(--accent));
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-3);
+}
+
+.col-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+}
+.col-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--col-accent, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--col-accent, var(--accent)) 22%, transparent);
+  flex: 0 0 auto;
+}
+.col-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.col-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  min-width: 26px;
+  text-align: center;
+}
+.col-clear {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
+}
+.column:hover .col-clear { opacity: 1; }
+.col-clear:hover { color: var(--danger); background: var(--surface-2); }
+.col-clear:focus-visible { opacity: 1; outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.col-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 60px;
+}
+
+.col-foot { padding: 10px 12px 14px; border-top: 1px solid var(--border); }
+
+.add-form { display: flex; gap: 8px; }
+.add-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
+}
+.add-input::placeholder { color: var(--text-faint); }
+.add-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.add-btn {
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--col-accent, var(--accent));
+  color: #fff;
+  cursor: pointer;
+  transition: filter .18s var(--ease), transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.add-btn svg { width: 16px; height: 16px; }
+.add-btn:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.add-btn:active { transform: translateY(0); }
+.add-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.empty {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 22px 14px;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.card {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 12px 12px 15px;
+  box-shadow: var(--shadow-1);
+  cursor: grab;
+  transition: box-shadow .2s var(--ease), transform .2s var(--ease),
+              border-color .2s var(--ease), background .2s var(--ease), opacity .2s var(--ease);
+  animation: cardIn .28s var(--ease) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(6px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+.card:hover {
+  background: var(--card-bg-hover);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+.card:active { cursor: grabbing; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 10px; bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--tag-color, var(--col-accent, var(--accent)));
+  opacity: .9;
+  transition: top .2s var(--ease), bottom .2s var(--ease);
+}
+.card:hover::before { top: 4px; bottom: 4px; }
+
+.card.is-dragging {
+  opacity: .35;
+  transform: scale(.98) rotate(-.4deg);
+  box-shadow: none;
+}
+
+.card-top { display: flex; align-items: flex-start; gap: 10px; }
+.card-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.card-text[contenteditable="true"] {
+  outline: none;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  cursor: text;
+}
+
+.card-tools {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+  opacity: 0;
+  transition: opacity .18s var(--ease);
+}
+.card:hover .card-tools,
+.card:focus-within .card-tools { opacity: 1; }
+
+.tool {
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.tool svg { width: 14px; height: 14px; }
+.tool:hover { background: var(--surface-2); color: var(--text); }
+.tool.danger:hover { color: var(--danger); }
+.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; opacity: 1; }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--tag-color, var(--accent));
+  background: color-mix(in srgb, var(--tag-color, var(--accent)) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-color, var(--accent)) 35%, transparent);
+  cursor: pointer;
+  transition: transform .16s var(--ease), filter .16s var(--ease);
+}
+.tag:hover { transform: translateY(-1px); filter: brightness(1.15); }
+.stamp { font-size: 11px; color: var(--text-faint); }
+.card.done-card .card-text { color: var(--text-dim); }
+
+/* Drop placeholder */
+.placeholder {
+  border: 1.5px dashed var(--col-accent, var(--accent));
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  height: 46px;
+  flex: 0 0 auto;
+  animation: cardIn .18s var(--ease) both;
+}
+
+/* Column accent colors */
+.column[data-col="todo"]  { --col-accent: #7c9cf5; }
+.column[data-col="doing"] { --col-accent: #f2a65a; }
+.column[data-col="done"]  { --col-accent: #4ec98b; }
+
+/* ============================================================
+   Toasts
+   ============================================================ */
+.toasts {
+  position: fixed;
+  right: 18px; bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 60;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  min-width: 240px;
+  max-width: 360px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-3);
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: toastIn .26s var(--ease) both;
+}
+.toast.out { animation: toastOut .22s var(--ease) both; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(10px) scale(.97); } }
+.toast .bar { width: 4px; align-self: stretch; border-radius: 999px; background: var(--accent); flex: 0 0 auto; }
+.toast.err .bar { background: var(--danger); }
+.toast.ok .bar { background: #4ec98b; }
+
+/* ============================================================
+   Modal
+   ============================================================ */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: grid; place-items: center;
+  padding: 20px;
+  z-index: 70;
+  animation: fadeIn .18s var(--ease) both;
+}
+@keyframes fadeIn { from { opacity: 0; } }
+.modal {
+  width: min(460px, 100%);
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  padding: 22px;
+  animation: modalIn .24s var(--ease) both;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.modal h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.01em; }
+.modal p { margin: 0 0 18px; font-size: 14px; color: var(--text-dim); line-height: 1.55; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.btn-destructive { background: var(--danger); border-color: transparent; color: #fff; }
+.btn-destructive:hover { filter: brightness(1.07); box-shadow: 0 8px 22px rgba(255,107,114,.3); color: #fff; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 980px) {
+  .board { grid-template-columns: 1fr; }
+  .column { max-height: none; }
+  .col-body { overflow: visible; }
+}
+@media (max-width: 560px) {
+  .topbar { padding: 12px 14px; gap: 10px; }
+  .board { padding: 16px 14px 26px; }
+  .brand-sub { display: none; }
+  .btn .lbl { display: none; }
+  .btn { padding: 9px 11px; }
+  .toasts { left: 12px; right: 12px; }
+  .toast { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="5" height="18" rx="1.5"></rect>
+          <rect x="10" y="3" width="5" height="12" rx="1.5"></rect>
+          <rect x="17" y="3" width="4" height="8" rx="1.5"></rect>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Kanban Board</h1>
+        <p class="brand-sub" id="boardMeta">0 tasks · autosaved locally</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <span class="save-indicator" id="saveIndicator" aria-live="polite">
+        <span class="dot"></span><span id="saveText">Saved</span>
+      </span>
+
+      <button class="btn" id="exportBtn" type="button" title="Download the board as JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path>
+        </svg><span class="lbl">Export</span>
+      </button>
+
+      <button class="btn" id="importBtn" type="button" title="Import a JSON backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M4 20h16"></path>
+        </svg><span class="lbl">Import</span>
+      </button>
+      <input type="file" id="fileInput" accept="application/json,.json" class="visually-hidden" tabindex="-1" aria-hidden="true" />
+
+      <button class="btn" id="themeBtn" type="button" title="Toggle light / dark theme" aria-label="Toggle color theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+      </button>
+
+      <button class="btn btn-danger" id="clearBtn" type="button" title="Delete all tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14h10l1-14"></path>
+        </svg><span class="lbl">Clear</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="board" id="board"></main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div id="modalRoot"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Constants & helpers
+   ============================================================ */
+const STORAGE_KEY = "aexion.kanban.board.v1";
+const THEME_KEY = "aexion.kanban.theme.v1";
+
+const COLUMNS = [
+  { id: "todo",  title: "To Do",  accent: "#7c9cf5" },
+  { id: "doing", title: "Doing",  accent: "#f2a65a" },
+  { id: "done",  title: "Done",   accent: "#4ec98b" }
+];
+const COLUMN_IDS = COLUMNS.map(c => c.id);
+
+const ICONS = {
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14h10l1-14"></path></svg>',
+  move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l4-4 4 4"></path><path d="M12 2v14"></path><path d="M16 18l-4 4-4-4"></path></svg>'
+};
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+const uid = () => "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+const clampText = (s, max) => (s.length > max ? s.slice(0, max) : s);
+
+function relTime(ts) {
+  if (!ts) return "";
+  const diff = Date.now() - ts;
+  if (diff < 45000) return "just now";
+  const mins = Math.round(diff / 60000);
+  if (mins < 60) return mins + "m ago";
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return hrs + "h ago";
+  const days = Math.round(hrs / 24);
+  if (days < 30) return days + "d ago";
+  try {
+    return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  } catch (e) {
+    return "";
+  }
+}
+
+/* ============================================================
+   State
+   ============================================================ */
+let state = {
+  version: 1,
+  tasks: { todo: [], doing: [], done: [] },
+  updatedAt: Date.now()
+};
+
+function emptyBoard() {
+  const tasks = {};
+  COLUMN_IDS.forEach(id => { tasks[id] = []; });
+  return { version: 1, tasks, updatedAt: Date.now() };
+}
+
+function seedBoard() {
+  const now = Date.now();
+  const mk = (text, ago) => ({ id: uid(), text, createdAt: now - ago, updatedAt: now - ago });
+  return {
+    version: 1,
+    tasks: {
+      todo: [
+        Object.assign(mk("Write the launch announcement", 3600e3 * 26), { tag: "Marketing" }),
+        Object.assign(mk("Refactor the export helper", 3600e3 * 20), { tag: "Code" }),
+        mk("Collect feedback from beta users", 3600e3 * 5)
+      ],
+      doing: [
+        Object.assign(mk("Build the drag-and-drop board", 3600e3 * 9), { tag: "Feature" })
+      ],
+      done: [
+        Object.assign(mk("Set up localStorage persistence", 3600e3 * 48), { tag: "Done" }),
+        mk("Sketch the column layout", 3600e3 * 72)
+      ]
+    },
+    updatedAt: now
+  };
+}
+
+/* ---- persistence ---- */
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+  if (!raw) return null;
+  try {
+    return normalize(JSON.parse(raw));
+  } catch (e) {
+    console.warn("Kanban: stored board was unreadable, starting fresh.", e);
+    return null;
+  }
+}
+
+function normalize(data) {
+  const board = emptyBoard();
+  if (!data || typeof data !== "object") return null;
+
+  const src = (data.tasks && typeof data.tasks === "object") ? data.tasks : data;
+  let count = 0;
+
+  // Support both { tasks: { todo: [...] } } and a flat { todo: [], ... } shape.
+  COLUMN_IDS.forEach(id => {
+    const list = Array.isArray(src[id]) ? src[id] : null;
+    if (!list) return;
+    board.tasks[id] = list.map(normalizeTask).filter(Boolean);
+    count += board.tasks[id].length;
+  });
+
+  // Support a plain array of tasks carrying a `column`/`status` field.
+  if (Array.isArray(data)) {
+    data.forEach(t => {
+      const task = normalizeTask(t);
+      if (!task) return;
+      const col = [t.column, t.status, t.list].find(v => COLUMN_IDS.includes(v));
+      board.tasks[col || "todo"].push(task);
+      count++;
+    });
+  }
+
+  if (count === 0 && !COLUMN_IDS.some(id => Array.isArray(src[id]))) return null;
+
+  board.updatedAt = typeof data.updatedAt === "number" ? data.updatedAt : Date.now();
+  return board;
+}
+
+function normalizeTask(t) {
+  if (!t) return null;
+  let text = "";
+  if (typeof t === "string") text = t;
+  else if (typeof t.text === "string") text = t.text;
+  else if (typeof t.title === "string") text = t.title;
+  else if (typeof t.name === "string") text = t.name;
+  text = clampText(String(text || "").trim(), 500);
+  if (!text) return null;
+
+  const task = {
+    id: typeof t.id === "string" && t.id ? t.id : uid(),
+    text,
+    createdAt: Number.isFinite(t.createdAt) ? t.createdAt : Date.now(),
+    updatedAt: Number.isFinite(t.updatedAt) ? t.updatedAt : Date.now()
+  };
+  if (typeof t.tag === "string" && t.tag.trim()) task.tag = clampText(t.tag.trim(), 24);
+  return task;
+}
+
+let saveTimer = null;
+let saveFlashTimer = null;
+
+function save(immediate) {
+  state.updatedAt = Date.now();
+  flashSaving();
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+
+  const write = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      flashSaved();
+    } catch (err) {
+      console.error("Kanban: could not save to localStorage.", err);
+      toast("Could not save — localStorage is unavailable or full.", "err");
+      setSaveText("Not saved");
+    }
+  };
+
+  if (immediate) write();
+  else saveTimer = setTimeout(write, 180); // light debounce; still fires on every change
+}
+
+function flashSaving() {
+  const el = $("#saveIndicator");
+  if (!el) return;
+  el.classList.add("is-saving");
+  setSaveText("Saving…");
+  if (saveFlashTimer) clearTimeout(saveFlashTimer);
+  saveFlashTimer = setTimeout(() => {
+    el.classList.remove("is-saving");
+    setSaveText("Saved");
+  }, 650);
+}
+
+function flashSaved() {
+  const el = $("#saveIndicator");
+  if (!el) return;
+  el.classList.remove("is-saving");
+  setSaveText("Saved");
+}
+
+function setSaveText(txt) {
+  const el = $("#saveText");
+  if (el) el.textContent = txt;
+}
+
+/* ---- mutations ---- */
+function findTask(id) {
+  for (const col of COLUMN_IDS) {
+    const i = state.tasks[col].findIndex(t => t.id === id);
+    if (i !== -1) return { col, index: i, task: state.tasks[col][i] };
+  }
+  return null;
+}
+
+function addTask(colId, text) {
+  const clean = clampText(text.trim(), 500);
+  if (!clean) return null;
+  const task = { id: uid(), text: clean, createdAt: Date.now(), updatedAt: Date.now() };
+  state.tasks[colId].push(task);
+  save();
+  return task;
+}
+
+function moveTask(id, toCol, toIndex) {
+  const found = findTask(id);
+  if (!found) return;
+  state.tasks[found.col].splice(found.index, 1);
+  const list = state.tasks[toCol];
+  const at = (toIndex === null || toIndex === undefined || toIndex < 0)
+    ? list.length
+    : Math.min(toIndex, list.length);
+  list.splice(at, 0, found.task);
+  found.task.updatedAt = Date.now();
+  save();
+}
+
+function deleteTask(id) {
+  const found = findTask(id);
+  if (!found) return;
+  state.tasks[found.col].splice(found.index, 1);
+  save();
+}
+
+function clearColumn(colId) {
+  if (!state.tasks[colId].length) return;
+  confirmDialog({
+    title: "Clear this column?",
+    body: "The " + state.tasks[colId].length + " task(s) in this column will be removed. This cannot be undone.",
+    confirmLabel: "Clear column",
+    destructive: true
+  }).then(ok => {
+    if (!ok) return;
+    state.tasks[colId] = [];
+    save();
+    render();
+    toast("Column cleared.", "ok");
+  });
+}
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+const boardEl = $("#board");
+const columnEls = {};
+
+function buildSkeleton() {
+  boardEl.innerHTML = "";
+  COLUMNS.forEach(col => {
+    const section = document.createElement("section");
+    section.className = "column";
+    section.dataset.col = col.id;
+    section.setAttribute("aria-label", col.title);
+
+    section.innerHTML =
+      '<div class="col-head">' +
+        '<span class="col-dot" aria-hidden="true"></span>' +
+        '<h2 class="col-title">' + escapeHtml(col.title) + "</h2>" +
+        '<span class="col-count" data-count>0</span>' +
+        '<button class="col-clear" type="button" title="Clear this column">Clear</button>' +
+      "</div>" +
+      '<div class="col-body" data-body role="list"></div>' +
+      '<div class="col-foot">' +
+        '<form class="add-form" data-form>' +
+          '<input class="add-input" type="text" maxlength="500" autocomplete="off" ' +
+                 'placeholder="Add a task to ' + escapeHtml(col.title.toLowerCase()) + '…" ' +
+                 'aria-label="New task for ' + escapeHtml(col.title) + '" />' +
+          '<button class="add-btn" type="submit" title="Add task" aria-label="Add task">' + ICONS.plus + "</button>" +
+        "</form>" +
+      "</div>";
+
+    boardEl.appendChild(section);
+    columnEls[col.id] = {
+      root: section,
+      body: $("[data-body]", section),
+      count: $("[data-count]", section),
+      input: $(".add-input", section)
+    };
+
+    $("[data-form]", section).addEventListener("submit", ev => {
+      ev.preventDefault();
+      const input = columnEls[col.id].input;
+      const value = input.value;
+      if (!value.trim()) { input.focus(); return; }
+      addTask(col.id, value);
+      input.value = "";
+      render();
+      columnEls[col.id].input.focus();
+    });
+
+    $(".col-clear", section).addEventListener("click", () => clearColumn(col.id));
+
+    // Column-level drop target
+    section.addEventListener("dragover", ev => {
+      const drag = currentDrag;
+      if (!drag) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = "move";
+      section.classList.add("drag-over");
+      positionPlaceholder(col.id, ev.clientY);
+    });
+
+    section.addEventListener("dragenter", ev => {
+      if (!currentDrag) return;
+      ev.preventDefault();
+      section.classList.add("drag-over");
+    });
+
+    section.addEventListener("dragleave", ev => {
+      if (!section.contains(ev.relatedTarget)) {
+        section.classList.remove("drag-over");
+      }
+    });
+
+    section.addEventListener("drop", ev => {
+      ev.preventDefault();
+      section.classList.remove("drag-over");
+      if (!currentDrag) return;
+      moveTask(currentDrag.id, col.id, dropIndex);
+      currentDrag = null;
+      dropIndex = null;
+      removePlaceholder();
+      render();
+    });
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+const TAG_COLORS = ["#7c9cf5", "#f2a65a", "#4ec98b", "#e07be0", "#4fc3d9", "#ff8f6b"];
+function tagColor(tag) {
+  let h = 0;
+  for (let i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
+  return TAG_COLORS[h % TAG_COLORS.length];
+}
+
+function renderCard(task, colId) {
+  const card = document.createElement("article");
+  card.className = "card" + (colId === "done" ? " done-card" : "");
+  card.draggable = true;
+  card.tabIndex = 0;
+  card.dataset.id = task.id;
+  card.setAttribute("role", "listitem");
+  if (task.tag) card.style.setProperty("--tag-color", tagColor(task.tag));
+
+  const meta = [];
+  if (task.tag) meta.push('<button class="tag" type="button" title="Remove label">' + escapeHtml(task.tag) + "</button>");
+  const stamp = relTime(task.updatedAt || task.createdAt);
+  if (stamp) meta.push('<span class="stamp">' + escapeHtml(stamp) + "</span>");
+
+  card.innerHTML =
+    '<div class="card-top">' +
+      '<div class="card-text" data-text>' + escapeHtml(task.text) + "</div>" +
+      '<div class="card-tools">' +
+        '<button class="tool" type="button" data-act="edit" title="Edit task" aria-label="Edit task">' + ICONS.edit + "</button>" +
+        '<button class="tool danger" type="button" data-act="delete" title="Delete task" aria-label="Delete task">' + ICONS.trash + "</button>" +
+      "</div>" +
+    "</div>" +
+    (meta.length ? '<div class="card-meta">' + meta.join("") + "</div>" : "");
+
+  // --- drag ---
+  card.addEventListener("dragstart", ev => {
+    if (card.querySelector("[data-text]").isContentEditable) {
+      ev.preventDefault();
+      return;
+    }
+    currentDrag = { id: task.id, fromCol: colId };
+    ev.dataTransfer.effectAllowed = "move";
+    try {
+      ev.dataTransfer.setData("text/plain", task.id);
+      ev.dataTransfer.setData("application/x-kanban-task", task.id);
+    } catch (e) { /* older browsers */ }
+    requestAnimationFrame(() => card.classList.add("is-dragging"));
+  });
+
+  card.addEventListener("dragend", () => {
+    card.classList.remove("is-dragging");
+    Object.values(columnEls).forEach(c => c.root.classList.remove("drag-over"));
+    currentDrag = null;
+    dropIndex = null;
+    removePlaceholder();
+  });
+
+  // --- actions ---
+  card.addEventListener("click", ev => {
+    const btn = ev.target.closest("[data-act], .tag");
+    if (!btn) return;
+    if (btn.classList.contains("tag")) {
+      delete task.tag;
+      save();
+      render();
+      return;
+    }
+    const act = btn.dataset.act;
+    if (act === "delete") {
+      deleteTask(task.id);
+      render();
+      toast("Task deleted.");
+    } else if (act === "edit") {
+      startEdit(card, task);
+    }
+  });
+
+  card.addEventListener("dblclick", ev => {
+    if (ev.target.closest("[data-act], .tag")) return;
+    startEdit(card, task);
+  });
+
+  // --- keyboard moves (accessibility) ---
+  card.addEventListener("keydown", ev => {
+    if (card.querySelector("[data-text]").isContentEditable) {
+      if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); commitEdit(card, task); }
+      if (ev.key === "Escape") { ev.preventDefault(); cancelEdit(card, task); }
+      return;
+    }
+    if (ev.key === "Enter" || ev.key === " ") {
+      if (ev.target === card) { ev.preventDefault(); startEdit(card, task); }
+      return;
+    }
+    if (ev.key === "Delete" || ev.key === "Backspace") {
+      ev.preventDefault();
+      deleteTask(task.id);
+      render();
+      return;
+    }
+    const left = ev.key === "ArrowLeft" || (ev.key === "ArrowUp" && ev.altKey);
+    const right = ev.key === "ArrowRight" || (ev.key === "ArrowDown" && ev.altKey);
+    if (left || right) {
+      const i = COLUMN_IDS.indexOf(colId);
+      const next = COLUMN_IDS[Math.min(COLUMN_IDS.length - 1, Math.max(0, i + (right ? 1 : -1)))];
+      if (next !== colId) {
+        ev.preventDefault();
+        moveTask(task.id, next, null);
+        render();
+        const moved = boardEl.querySelector('[data-id="' + task.id + '"]');
+        if (moved) moved.focus();
+      }
+    }
+  });
+
+  return card;
+}
+
+function render() {
+  COLUMNS.forEach(col => {
+    const refs = columnEls[col.id];
+    const tasks = state.tasks[col.id];
+    refs.count.textContent = String(tasks.length);
+    refs.body.innerHTML = "";
+    if (!tasks.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No tasks yet. Drop one here or add it below.";
+      refs.body.appendChild(empty);
+    } else {
+      tasks.forEach(t => refs.body.appendChild(renderCard(t, col.id)));
+    }
+  });
+
+  const total = COLUMN_IDS.reduce((n, id) => n + state.tasks[id].length, 0);
+  $("#boardMeta").textContent = total + (total === 1 ? " task" : " tasks") + " · autosaved locally";
+}
+
+/* ============================================================
+   Inline editing
+   ============================================================ */
+function startEdit(card, task) {
+  const textEl = card.querySelector("[data-text]");
+  if (textEl.isContentEditable) return;
+  textEl.dataset.original = task.text;
+  textEl.contentEditable = "true";
+  textEl.spellcheck = false;
+
+  // Commit when focus leaves the editable text (click elsewhere, tab out…).
+  textEl.addEventListener("blur", function onBlur() {
+    textEl.removeEventListener("blur", onBlur);
+    if (textEl.isContentEditable) commitEdit(card, task);
+  });
+
+  textEl.focus();
+  const sel = window.getSelection();
+  sel.selectAllChildren(textEl);
+  sel.collapseToEnd();
+  card.draggable = false;
+}
+
+function commitEdit(card, task) {
+  const textEl = card.querySelector("[data-text]");
+  const value = clampText(textEl.textContent.trim(), 500);
+  textEl.contentEditable = "false";
+  card.draggable = true;
+  if (!value) {
+    deleteTask(task.id);
+    render();
+    toast("Empty task removed.");
+    return;
+  }
+  if (value !== task.text) {
+    task.text = value;
+    task.updatedAt = Date.now();
+    save();
+  }
+  render();
+}
+
+function cancelEdit(card, task) {
+  const textEl = card.querySelector("[data-text]");
+  textEl.contentEditable = "false";
+  textEl.textContent = task.text;
+  card.draggable = true;
+}
+
+/* ============================================================
+   Drag state & drop placeholder
+   ============================================================ */
+let currentDrag = null;   // { id, fromCol }
+let dropIndex = null;     // index within the target column
+let placeholder = null;
+
+function getPlaceholder() {
+  if (!placeholder) {
+    placeholder = document.createElement("div");
+    placeholder.className = "placeholder";
+    placeholder.setAttribute("aria-hidden", "true");
+  }
+  return placeholder;
+}
+
+function removePlaceholder() {
+  if (placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+}
+
+function positionPlaceholder(colId, clientY) {
+  const body = columnEls[colId].body;
+  const cards = Array.from(body.querySelectorAll(".card:not(.is-dragging)"));
+
+  let index = cards.length;
+  for (let i = 0; i < cards.length; i++) {
+    const r = cards[i].getBoundingClientRect();
+    if (clientY < r.top + r.height / 2) { index = i; break; }
+  }
+  dropIndex = index;
+
+  const ph = getPlaceholder();
+  const ref = cards[index] || null;
+  if (ph.parentNode !== body || ph.nextElementSibling !== ref) {
+    body.insertBefore(ph, ref);
+  }
+}
+
+/* ============================================================
+   Toasts
+   ============================================================ */
+function toast(message, kind) {
+  const wrap = $("#toasts");
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.innerHTML = '<span class="bar"></span><span>' + escapeHtml(message) + "</span>";
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("out");
+    el.addEventListener("animationend", () => el.remove(), { once: true });
+    setTimeout(() => el.remove(), 400);
+  }, 2600);
+}
+
+/* ============================================================
+   Confirm modal
+   ============================================================ */
+function confirmDialog(opts) {
+  return new Promise(resolve => {
+    const root = $("#modalRoot");
+    const back = document.createElement("div");
+    back.className = "modal-backdrop";
+    back.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
+        '<h2 id="modalTitle">' + escapeHtml(opts.title) + "</h2>" +
+        "<p>" + escapeHtml(opts.body) + "</p>" +
+        '<div class="modal-actions">' +
+          '<button class="btn" type="button" data-x="cancel">Cancel</button>' +
+          '<button class="btn ' + (opts.destructive ? "btn-destructive" : "btn-primary") + '" type="button" data-x="ok">' +
+            escapeHtml(opts.confirmLabel || "Confirm") + "</button>" +
+        "</div>" +
+      "</div>";
+    root.appendChild(back);
+
+    const close = value => {
+      document.removeEventListener("keydown", onKey);
+      back.remove();
+      resolve(value);
+    };
+    const onKey = ev => {
+      if (ev.key === "Escape") { ev.preventDefault(); close(false); }
+      if (ev.key === "Enter") { ev.preventDefault(); close(true); }
+    };
+
+    back.addEventListener("click", ev => {
+      const btn = ev.target.closest("[data-x]");
+      if (btn) close(btn.dataset.x === "ok");
+      else if (ev.target === back) close(false);
+    });
+    document.addEventListener("keydown", onKey);
+
+    const ok = back.querySelector('[data-x="ok"]');
+    if (ok) ok.focus();
+  });
+}
+
+/* ============================================================
+   Export / Import
+   ============================================================ */
+function exportBoard() {
+  const payload = {
+    app: "kanban-board",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    tasks: state.tasks
+  };
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "kanban-board-" + stamp + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast("Board exported as JSON.", "ok");
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (!/\.json$/i.test(file.name) && file.type !== "application/json") {
+    toast("That file doesn't look like JSON.", "err");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onerror = () => toast("Could not read that file.", "err");
+  reader.onload = () => {
+    let parsed;
+    try {
+      parsed = JSON.parse(String(reader.result));
+    } catch (e) {
+      toast("Invalid JSON file.", "err");
+      return;
+    }
+    const incoming = normalize(parsed);
+    if (!incoming) {
+      toast("JSON parsed, but no recognizable board data.", "err");
+      return;
+    }
+
+    const total = COLUMN_IDS.reduce((n, id) => n + incoming.tasks[id].length, 0);
+    confirmDialog({
+      title: "Replace the current board?",
+      body: "The backup contains " + total + " task(s). Importing replaces everything currently on the board.",
+      confirmLabel: "Import & replace",
+      destructive: true
+    }).then(ok => {
+      if (!ok) return;
+      state = incoming;
+      save(true);
+      render();
+      toast("Imported " + total + " task(s).", "ok");
+    });
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   Theme
+   ============================================================ */
+const SUN = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>';
+const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>';
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const icon = $("#themeIcon");
+  if (icon) icon.innerHTML = theme === "dark" ? SUN : MOON;
+  const btn = $("#themeBtn");
+  if (btn) btn.title = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+}
+
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* private mode */ }
+}
+
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) { saved = null; }
+  if (saved !== "light" && saved !== "dark") {
+    saved = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  }
+  applyTheme(saved);
+}
+
+/* ============================================================
+   Wire up & boot
+   ============================================================ */
+function init() {
+  initTheme();
+  buildSkeleton();
+
+  const stored = loadState();
+  state = stored || seedBoard();
+  render();
+  if (!stored) save(true);
+
+  $("#exportBtn").addEventListener("click", exportBoard);
+  $("#importBtn").addEventListener("click", () => $("#fileInput").click());
+  $("#fileInput").addEventListener("change", ev => {
+    handleFile(ev.target.files && ev.target.files[0]);
+    ev.target.value = "";
+  });
+  $("#themeBtn").addEventListener("click", toggleTheme);
+  $("#clearBtn").addEventListener("click", () => {
+    const total = COLUMN_IDS.reduce((n, id) => n + state.tasks[id].length, 0);
+    if (!total) { toast("The board is already empty."); return; }
+    confirmDialog({
+      title: "Clear the whole board?",
+      body: "All " + total + " task(s) will be deleted from this browser. Export first if you want a backup.",
+      confirmLabel: "Delete everything",
+      destructive: true
+    }).then(ok => {
+      if (!ok) return;
+      state = emptyBoard();
+      save(true);
+      render();
+      toast("Board cleared.", "ok");
+    });
+  });
+
+  // Keep tabs in sync
+  window.addEventListener("storage", ev => {
+    if (ev.key !== STORAGE_KEY) return;
+    const next = loadState();
+    if (!next) return;
+    state = next;
+    render();
+    toast("Board synced from another tab.");
+  });
+
+  // Flush pending writes before the tab goes away
+  const flush = () => {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  };
+  window.addEventListener("beforeunload", flush);
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+  });
+
+  // Refresh relative timestamps — but never mid-drag or mid-edit,
+  // since re-rendering would destroy the element being interacted with.
+  setInterval(() => {
+    if (currentDrag) return;
+    if (document.querySelector(".card-text[contenteditable=\"true\"]")) return;
+    render();
+  }, 60000);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>

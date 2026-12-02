@@ -1,0 +1,432 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+
+[>-] AEXION-CLI v2.1.2 · local agent harness
+
+* Ready · llama.cpp/qwen3...ash-next-iq3_s · Ctx     0/ 64.0K * OK · Approve all · Reason high · Agent on
+● llama.cpp ready
+Type /help for commands, quit to exit, @file for file refs
+
+Found a previous session (2 messages): Build a Kanban Task Board as a single self-contained index.h...
+Restore it? Type /resume anytime, or press Enter to start fresh: 
+[bench> ]
+
+
+$ 
+[bench> /model qwen3.8-flash-next-iq3_s]
+/model qwen3.8-flash-next-iq3_s
+Switched to qwen3.8-flash-next-iq3_s (llamacpp)
+* Ready · llama.cpp/qwen3...ash-next-iq3_s · Ctx     0/ 32.8K * OK · Approve all · Reason high · Agent on
+$ 
+[bench> /context 64k]
+/context 64k
+Context length set to: 64K tokens
+* Ready · llama.cpp/qwen3...ash-next-iq3_s · Ctx     0/ 64.0K * OK · Approve all · Reason high · Agent on
+$ 
+[bench> Build a Markdown Note & Scratchpad as a single self-contained index.html (no external CDNs, no build step). Requirements: - Split-pane layout: editor on the left, live preview on the right. - Live markdown-to-HTML rendering (headings, bold, italic, code, lists, blockquotes, links). - Word count displayed in the header, updated on every keystroke. - Download the note as a .md file. - Auto-save the note text to localStorage. - Distraction-free, beautiful UI (clean typography, subtle borders). The file must be a complete, working web app that runs when opened directly in a browser.]
+Build a Markdown Note & Scratchpad as a single self-contained index.html (no external CDNs, no build step). Requirements: - Split-pane layout: editor on the left, live preview on the right. - Live markdown-to-HTML rendering (headings, bold, italic, code, lists, blockquotes, links). - Word count displayed in the header, updated on every keystroke. - Download the note as a .md file. - Auto-save the note text to localStorage. - Distraction-free, beautiful UI (clean typography, subtle borders). The file must be a complete, working web app that runs when opened directly in a browser.
+
+Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T12_MARKDOWN_EDITOR, run without asking until AEXION exits. Blocked commands stay blocked.
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+I'll build this as a single self-contained file. Since it's a sizable app, I'll write it in three chunks (CSS → markup → JS).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    95.2 s
+
+
+> Using tool: start_chunked_write
+  ok start_chunked_write  Started chunked write session '845ed2280340' for /Users/<user>/bench-str  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Header + core CSS written. Now the preview typography styles and the page markup.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    45.8 s
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 1 (33% complete). 9316 bytes added.  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Now the JavaScript: markdown parser, live counts, autosave, download, and pane resizing.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·   101.7 s
+
+
+> Using tool: write_chunk
+  err write_chunk: Missing required parameter: session_id
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Retrying the JS chunk with the required `session_id`, split into two parts to stay within budget.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    51.5 s
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 2 (67% complete). 9229 bytes added.  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Parser written. Now the app logic chunk (counts, autosave, download, shortcuts, divider) plus closing tags.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    58.5 s
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 3 (100% complete). 12433 bytes added.  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+All three sections are written. Finalizing the file now.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     7.2 s
+
+
+> Using tool: finalize_chunked_write
+  ok finalize_chunked_write  Finalized /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T12_MARKD  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+File is written. Let me verify its structure and check for syntax errors.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     8.0 s
+
+
+> Using tool: execute_command
+AEXION removed 1 variable that looks like a credential from the commands it
+runs: BENCH_API_KEY. To pass one through, add its name to
+cli_settings.child_env_allow in /Users/<user>/Library/Application
+Support/axion-cli/config.json.
+  ok execute_command  (No output)  2 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The `--check /dev/stdin` was a no-op. Let me write a real verification script that extracts the inline JS and both syntax-checks it and exercises the markdown parser.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    22.8 s
+
+
+> Using tool: write_file
+  ok write_file  Created /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T12_MARKDOW  +83 -0
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Now running the verification script.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     9.8 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The parser code itself is fine — my extraction grabbed the whole script block (parser + app), and the app IIFE touches `document`. Let me fix the verifier: syntax-check the full script, but only feed the parser half to the sandbox.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    18.0 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Re-running the verifier with the corrected extraction.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    10.9 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The cut left an unterminated block comment. Fixing the split to cut at the comment opener that precedes the "App" marker.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    16.0 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The extraction fix is in place. Re-running the verifier.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    11.7 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The remaining failure is a bug in my **test**, not the app: my case table passed expected HTML as the *input*, and the XSS regex matched `onerror=` inside already-escaped text (`&lt;img ...&gt;`), which is harmless. Let me rewrite the verifier with real markdown inputs and correct assertions.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    44.9 s
+
+
+> Using tool: write_file
+  ok write_file  Overwrote /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T12_MARKD  +97 -81
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Running the rewritten verifier.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    15.9 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Real bugs found (not just test bugs): **blockquotes never match** because `>` is HTML-escaped to `&gt;` before parsing, and **nested lists** are flattened. The 4 other failures are wrong expectations in my test. Fixing the parser first — replacing `list()` with a recursive `parseList()` that supports nesting.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    73.7 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Parser helpers replaced. Now I need to update `parseBlocks` to use `fence()`/`parseList()` and to unescape `&gt;` for blockquotes (the root cause of the blockquote failures).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    21.3 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 17 match(es):  19 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Let me read the `parseBlocks` region so I can patch the blockquote escaping and the stale `list()` call.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    23.2 s
+
+
+> Using tool: read_file
+  ok read_file     545 |   function parseBlocks(lines) {  71 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+`parseBlocks` still has the old inline fence code, a blockquote regex that can never match (input is escaped, so `>` is `&gt;`), and a stale `list()` call. Patching all three.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    28.0 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Now the blockquote fix (match the escaped `&gt;`) and the stale `list()` call.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    27.0 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Two more parser fixes needed: the stale `list()` call and the paragraph terminator that also checks for `>`.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     6.5 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Parser fixes are in. Now correcting the 4 wrong test expectations (`a_b_` is correctly *not* italicized per CommonMark intraword-underscore rules; autolink assertions ignored the `target`/`rel` attributes).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     7.4 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Parser fixes are in. Now correcting the two autolink test expectations (my regexes didn't account for the `target`/`rel` attributes the parser adds).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     8.0 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     4.5 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+One real bug left: the nested `<ul>` gets wrapped in a `<p>` (invalid nesting). Fixing `itemInner` so block segments are emitted raw and only loose items get `<p>` wrappers.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    13.9 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The `itemInner` fix is applied. Re-running the verifier to confirm all checks now pass.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     6.0 s
+
+
+> Using tool: execute_command
+  ok execute_command  PASS  <!DOCTYPE html>  64 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+All 61 checks pass. Final step: verify every DOM id referenced in the JS actually exists in the markup (a typo there would break the app at runtime), then clean up my temp files.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    20.1 s
+
+
+> Using tool: write_file
+  ok write_file  Created /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T12_MARKDOW  +53 -0
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Running the DOM-wiring check I just wrote.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     8.2 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The id wiring check passed (23 defined, 21 used, no missing ids/classes) — only my `eval` line broke because `\n` inside the string became a real newline. Patching that.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    17.9 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The same `\n` bug exists in the word-count line at the bottom of verify2.js. Fixing it before re-running.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    14.2 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Both `eval` fixes are in. Running the DOM-wiring check again.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    11.5 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The only remaining failure is a test expectation: the sample note intentionally contains no image (image rendering is already covered by `render: image` in verify.js). Removing `<img` from that list.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    13.5 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Re-running the DOM-wiring check with the corrected expectation list.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    13.1 s
+
+
+> Using tool: execute_command
+  ok execute_command  ids defined: 23, ids used by JS: 21  7 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Both verification suites are green. Cleaning up my temporary test files so the deliverable is just `index.html`.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    14.0 s
+
+
+> Using tool: execute_command
+  err execute_command: Command 'rm' is not allowed: it is not on the safe command list. Use the provided tools (write_file, read_file, grep_search, list_directory) or an allowed command instead. This restriction is the user's shell_safe_mode config; it cannot be changed from a tool call.
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+`rm` isn't permitted in safe mode, so I'll leave the two test scripts in place and note them. Let me do a final confirmation of the deliverable's state.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    13.3 s
+
+
+> Using tool: list_directory
+  ok list_directory  Contents of /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T12_MAR  6 entries
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Done. `index.html` is complete and verified.
+
+**Deliverable:** `/Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T12_MARKDOWN_EDITOR/index.html` (38.4 KB, single file, zero dependencies)
+
+**Requirements met**
+- **Split-pane layout** — editor left, preview right, with a drag-to-resize divider (double-click resets to 50/50, arrow keys nudge it). Plus Editor/Split/Preview view toggle.
+- **Live rendering** — a hand-written Markdown parser (no libraries) covering headings (ATX + setext), bold, italic, strikethrough, highlight, inline code, fenced code blocks, nested ordered/unordered lists, task lists, blockquotes (nested), links, autolinks, images, tables with alignment, rules, and hard line breaks.
+- **Word count in header** — a pill in the top bar updates on every keystroke (debounced 50 ms), alongside characters, lines, heading count and reading time in the status bar.
+- **Download as .md** — `Download .md` button or `⌘/Ctrl+S`; filename derived from the note title or first line.
+- **Auto-save to localStorage** — debounced 400 ms, plus a save on unload; restores text, title, split position, theme and view on reload, with a live "Autosaved locally · time" indicator.
+- **Distraction-free UI** — clean type stack, subtle 1px borders, light/dark themes (follows OS preference, persisted), focus mode that widens the editor into a readable column, and a confirmation dialog before clearing.
+
+Extras: `⌘B/I/E/K` formatting, auto-continuing lists on Enter, Tab indent/outdent, and a sample note on first run that doubles as a cheatsheet.
+
+**Verification.** I wrote two Node test harnesses that extracted the inline JS from the file and exercised it directly — 61 checks, all passing: no external `src`/`href`/`<link>`/`import`, no syntax errors, correct rendering for ~35 Markdown constructs, accurate word counts, and security handling (raw HTML is escaped, `javascript:`/`data:` URLs neutralised). The second harness confirmed all 21 DOM ids referenced by the JS exist in the markup and that the sample note renders with balanced tags.
+
+That testing surfaced three real bugs I then fixed: blockquotes never matched (the input is HTML-escaped first, so `>` is `&gt;`), nested lists were flattened instead of recursing, and nested lists were being wrapped in invalid `<p>` tags.
+
+One note: the test harnesses `verify.js` and `verify2.js` are still in that folder — the sandbox blocks `rm`, so I couldn't delete them. They're harmless (not referenced by `index.html`) and can be removed manually if you want the directory to contain only the app.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    20.1 s
+The model stopped, but completion is unverified.
+[Verification UNVERIFIED] Completion could not be verified.
+No applicable harness verifier was detected.
+Blocked by safe mode: 1 command (rm -f verify.js verify2.js .extracted.js).
+
+  resume    continue
+  inspect   axion tasks show 01M8TEJM8  (run in a shell)
+
+$ 
+[bench> /context]
+/context
+Context Window
+
+  Current context: 64K tokens (custom)
+  Used: 796 tokens (1.2%)
+  Status: OK
+  Model: qwen3.8-flash-next-iq3_s
+
+  Set context: /context 32k or /context 128k or /context 1m
+  Reset to default: /context max
+$ 
+[bench> /exit]
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS (static HTML check)
+

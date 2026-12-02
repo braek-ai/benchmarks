@@ -1,5 +1,7 @@
 # Strata run: Qwen3.8-Flash-Next IQ3_S on a Mac Studio
 
+> **Don't use these numbers. The comparison isn't fair.** In this run, AEXION used one-shot mode (`axion -a`), which gives qwen3 models only about 16K tokens of input. opencode and pi had 64K. See the AEXION rerun in interactive mode with 64K context in [`../strata-aexion-interactive`](../strata-aexion-interactive), where it passed 14/14. opencode and pi are being rerun in interactive mode with matching limits, and those results will go in `../strata-oc-pi-interactive`.
+
 AEXION-CLI, opencode and pi, all pointed at the same [Strata](https://github.com/Niko1221/Strata) server, run one after another on 2026-12-01.
 
 | | |

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro &amp; Habit Tracker</title>
+<style>
+  :root{
+    --bg:#080b12;
+    --bg-2:#0d1220;
+    --card:#121a29;
+    --card-2:#16203355;
+    --line:#22304a;
+    --line-soft:#1a2437;
+    --text:#e8eefc;
+    --muted:#8b9ab5;
+    --muted-2:#64748b;
+    --accent:#7c5cff;
+    --accent-2:#22d3ee;
+    --focus:#ff6b6b;
+    --break:#2dd4bf;
+    --l0:#1a2333;
+    --l1:#154034;
+    --l2:#1c6b4a;
+    --l3:#28a465;
+    --l4:#5ee78f;
+    --radius:18px;
+    --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1100px 620px at 12% -10%, rgba(124,92,255,.20), transparent 60%),
+      radial-gradient(900px 520px at 92% 0%, rgba(34,211,238,.14), transparent 55%),
+      radial-gradient(700px 500px at 50% 110%, rgba(94,231,143,.10), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    min-height:100%;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 22px 56px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--accent),var(--accent-2));
+    box-shadow:0 10px 26px -12px rgba(124,92,255,.9);
+    font-size:22px;
+  }
+  .brand h1{font-size:20px;margin:0;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .today-pill{
+    display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--muted)
+  }
+  .today-pill b{color:var(--text);font-weight:600}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(320px,380px) 1fr;gap:22px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:linear-gradient(180deg,var(--card),#0f1626);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--shadow);
+  }
+  .card + .card{margin-top:22px}
+  .card h2{margin:0 0 4px;font-size:15px;letter-spacing:.3px}
+  .card .sub{margin:0 0 18px;font-size:12.5px;color:var(--muted)}
+  .col-left{display:flex;flex-direction:column}
+
+  /* ---------- timer ---------- */
+  .ring-wrap{position:relative;display:grid;place-items:center;margin:6px 0 18px}
+  svg.ring{transform:rotate(-90deg);display:block}
+  .ring-bg{stroke:var(--line-soft)}
+  .ring-fg{stroke:url(#grad);stroke-linecap:round;transition:stroke-dashoffset .35s linear,stroke .3s}
+  .ring-center{position:absolute;text-align:center;pointer-events:none}
+  .time{font-size:44px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
+  .mode{margin-top:8px;font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+  .mode.focus{color:var(--focus)}
+  .mode.break{color:var(--break)}
+
+  .controls{display:flex;gap:10px}
+  button{
+    font:inherit;color:var(--text);cursor:pointer;border-radius:12px;border:1px solid var(--line);
+    background:var(--card-2);padding:11px 14px;transition:transform .12s ease,background .2s,border-color .2s,box-shadow .2s;
+  }
+  button:hover{background:#1b2740;border-color:#2c3d5e}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+  button.primary{
+    flex:1;border:none;font-weight:650;
+    background:linear-gradient(135deg,var(--accent),#5b8cff);
+    box-shadow:0 12px 26px -14px rgba(124,92,255,.95);
+  }
+  button.primary:hover{filter:brightness(1.08)}
+  button.primary.running{background:linear-gradient(135deg,#f0a35c,#ff6b6b);box-shadow:0 12px 26px -14px rgba(255,107,107,.9)}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .field label{display:block;font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:#0e1524;overflow:hidden}
+  .stepper button{border:none;border-radius:0;background:transparent;padding:9px 12px;font-size:15px;color:var(--muted)}
+  .stepper button:hover{background:#182339;color:var(--text)}
+  .stepper input{
+    flex:1;min-width:0;width:100%;background:transparent;border:none;color:var(--text);
+    font:inherit;font-size:16px;font-weight:600;text-align:center;padding:9px 0;font-variant-numeric:tabular-nums
+  }
+  .stepper input:focus{outline:none}
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .stepper input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  .hint{margin-top:12px;font-size:12px;color:var(--muted-2);line-height:1.5}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{background:#0e1524;border:1px solid var(--line-soft);border-radius:14px;padding:14px}
+  .stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .stat .k{margin-top:6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .stat.hot .v{color:var(--l4)}
+
+  /* ---------- done checkbox ---------- */
+  .done-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;
+    padding:14px;border:1px solid var(--line-soft);border-radius:14px;background:#0e1524}
+  .done-row .t{font-size:13.5px}
+  .done-row .t small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+  .check{
+    --s:26px;position:relative;width:var(--s);height:var(--s);flex:0 0 auto;border-radius:9px;
+    border:1.5px solid #35476b;background:#121b2c;cursor:pointer;transition:background .2s,border-color .2s,transform .12s
+  }
+  .check:hover{border-color:var(--l3)}
+  .check svg{width:100%;height:100%;opacity:0;transform:scale(.6);transition:opacity .18s,transform .18s}
+  .check.on{background:linear-gradient(135deg,var(--l3),var(--l4));border-color:transparent}
+  .check.on svg{opacity:1;transform:scale(1)}
+
+  /* ---------- heatmap ---------- */
+  .heat-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .heat-scroll{overflow-x:auto;padding-bottom:6px}
+  .heat-inner{min-width:560px}
+  .months{display:grid;grid-auto-flow:column;grid-auto-columns:16px;gap:4px;margin:0 0 6px 26px;font-size:11px;color:var(--muted-2);height:14px}
+  .months span{grid-row:1;white-space:nowrap}
+  .heat-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,16px);grid-auto-columns:16px;gap:4px}
+  .heat-rowlabels{display:grid;grid-template-rows:repeat(7,16px);gap:4px;margin-right:8px;font-size:10.5px;color:var(--muted-2)}
+  .heat-rowlabels span{line-height:16px}
+  .heat-flex{display:flex}
+  .cell{
+    width:16px;height:16px;border-radius:4px;background:var(--l0);
+    transition:transform .1s ease,box-shadow .1s ease,background .25s;
+    cursor:default;position:relative
+  }
+  .cell.pad{background:transparent;pointer-events:none}
+  .cell[data-lv="1"]{background:var(--l1)}
+  .cell[data-lv="2"]{background:var(--l2)}
+  .cell[data-lv="3"]{background:var(--l3)}
+  .cell[data-lv="4"]{background:var(--l4)}
+  .cell.today{box-shadow:0 0 0 1.5px var(--accent-2)}
+  .cell.done{cursor:pointer}
+  .cell.done:hover{transform:scale(1.28);box-shadow:0 0 0 1.5px #fff8}
+  .cell.future{background:transparent;border:1px dashed #22304a;pointer-events:none}
+  .legend{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted-2);margin-top:12px;flex-wrap:wrap}
+  .legend .cell{cursor:default}
+  .legend .spacer{width:8px}
+  .legend .note{margin-left:auto}
+  .tip{
+    position:fixed;z-index:50;pointer-events:none;opacity:0;transform:translate(-50%,-115%);
+    background:#0a1120;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;
+    box-shadow:0 12px 28px -14px #000;transition:opacity .12s;white-space:nowrap
+  }
+  .tip.show{opacity:1}
+  .tip b{display:block;margin-bottom:2px;font-size:12.5px}
+  .tip span{color:var(--muted)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;
+    background:#0f1728;border:1px solid var(--line);border-left:3px solid var(--accent-2);
+    padding:12px 18px;border-radius:12px;font-size:13.5px;box-shadow:var(--shadow);
+    transition:opacity .25s,transform .25s;pointer-events:none;z-index:60;max-width:min(90vw,420px)
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted-2)}
+  footer code{background:#0e1524;padding:2px 6px;border-radius:6px;border:1px solid var(--line-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">&#127813;</div>
+      <div>
+        <h1>Pomodoro &amp; Habit Tracker</h1>
+        <p>Focus in intervals &middot; keep the chain unbroken</p>
+      </div>
+    </div>
+    <div class="today-pill">Today <b id="todayLabel">&mdash;</b></div>
+  </header>
+
+  <div class="grid">
+    <!-- ============ LEFT COLUMN ============ -->
+    <div class="col-left">
+      <section class="card">
+        <h2>Interval Timer</h2>
+        <p class="sub">Customize focus &amp; break lengths, then start.</p>
+
+        <div class="ring-wrap">
+          <svg class="ring" width="230" height="230" viewBox="0 0 230 230" aria-hidden="true">
+            <defs>
+              <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7c5cff"/>
+                <stop offset="55%" stop-color="#5b8cff"/>
+                <stop offset="100%" stop-color="#22d3ee"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="115" cy="115" r="102" fill="none" stroke-width="12"/>
+            <circle class="ring-fg" id="ringFg" cx="115" cy="115" r="102" fill="none" stroke-width="12"/>
+          </svg>
+          <div class="ring-center">
+            <div class="time" id="timeLabel">25:00</div>
+            <div class="mode" id="modeLabel">Focus</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="startBtn" type="button">Start</button>
+          <button id="resetBtn" type="button" title="Reset the current interval">Reset</button>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="focusMin">Focus (min)</label>
+            <div class="stepper">
+              <button type="button" data-step="-1" data-target="focusMin" aria-label="Decrease focus minutes">&minus;</button>
+              <input id="focusMin" type="number" min="1" max="180" step="1" value="25" inputmode="numeric">
+              <button type="button" data-step="1" data-target="focusMin" aria-label="Increase focus minutes">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="breakMin">Break (min)</label>
+            <div class="stepper">
+              <button type="button" data-step="-1" data-target="breakMin" aria-label="Decrease break minutes">&minus;</button>
+              <input id="breakMin" type="number" min="1" max="120" step="1" value="5" inputmode="numeric">
+              <button type="button" data-step="1" data-target="breakMin" aria-label="Increase break minutes">+</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint">Focus sessions completed today light up the heatmap. Finishing a focus interval also ticks today&rsquo;s habit box automatically.</p>
+      </section>
+
+      <section class="card">
+        <h2>Today</h2>
+        <p class="sub">Mark the day as completed to keep your streak alive.</p>
+        <div class="done-row">
+          <div class="t">Completed today?
+            <small id="doneMeta">No sessions yet</small>
+          </div>
+          <div class="check" id="dayCheck" role="checkbox" aria-checked="false" tabindex="0" aria-label="Mark today as completed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#06231a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12.6l5.2 5.2L20 6.8"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ RIGHT COLUMN ============ -->
+    <div class="col-right">
+      <section class="card">
+        <h2>Activity</h2>
+        <p class="sub">Your last 91 days at a glance.</p>
+        <div class="stats">
+          <div class="stat hot">
+            <div class="v" id="streakVal">0</div>
+            <div class="k">Current streak</div>
+          </div>
+          <div class="stat">
+            <div class="v" id="bestVal">0</div>
+            <div class="k">Best streak</div>
+          </div>
+          <div class="stat">
+            <div class="v" id="totalVal">0</div>
+            <div class="k">Sessions (91d)</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="heat-head">
+          <div>
+            <h2>Contribution Heatmap</h2>
+            <p class="sub">Darker = more focus sessions. Click a past day to toggle it complete.</p>
+          </div>
+        </div>
+        <div class="heat-scroll">
+          <div class="heat-inner">
+            <div class="months" id="monthsRow"></div>
+            <div class="heat-flex">
+              <div class="heat-rowlabels">
+                <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+              </div>
+              <div class="heat-grid" id="heatGrid"></div>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span>Less</span>
+          <i class="cell" data-lv="0"></i>
+          <i class="cell" data-lv="1"></i>
+          <i class="cell" data-lv="2"></i>
+          <i class="cell" data-lv="3"></i>
+          <i class="cell" data-lv="4"></i>
+          <span>More</span>
+          <span class="note" id="heatNote"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>Everything lives in your browser &mdash; state is saved to <code>localStorage</code> under <code>br.pomodoro.v1</code>.</footer>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  "use strict";
+
+  /* ==========================================================
+     Constants & helpers
+     ========================================================== */
+  var KEY = "br.pomodoro.v1";
+  var DAYS = 91;
+  var DAY_MS = 86400000;
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  // Local (not UTC) yyyy-mm-dd key
+  function keyOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function fromKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function startOfToday() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+  function fmtLong(d) { return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
+
+  /* ==========================================================
+     State
+     ========================================================== */
+  var defaults = {
+    settings: { focus: 25, brk: 5 },
+    days: {},          // "2024-05-01" -> { s: sessions, d: done }
+    timer: null        // { mode, endAt, total } while running (survives reload)
+  };
+
+  function load() {
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    if (!raw) return JSON.parse(JSON.stringify(defaults));
+    try {
+      var p = JSON.parse(raw);
+      var s = (p && typeof p === "object") ? p : {};
+      var set = (s.settings && typeof s.settings === "object") ? s.settings : {};
+      return {
+        settings: {
+          focus: clamp(parseInt(set.focus, 10) || defaults.settings.focus, 1, 180),
+          brk: clamp(parseInt(set.brk, 10) || defaults.settings.brk, 1, 120)
+        },
+        days: (s.days && typeof s.days === "object") ? s.days : {},
+        timer: (s.timer && typeof s.timer === "object") ? s.timer : null
+      };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaults));
+    }
+  }
+
+  var state = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function dayRec(k, create) {
+    var r = state.days[k];
+    if (!r && create) r = state.days[k] = { s: 0, d: false };
+    if (r) { r.s = Math.max(0, parseInt(r.s, 10) || 0); r.d = !!r.d; }
+    return r || { s: 0, d: false };
+  }
+
+  // A day counts toward the streak when explicitly completed
+  // or when at least one focus session was logged on it.
+  function isActive(k) {
+    var r = state.days[k];
+    if (!r) return false;
+    return !!r.d || (parseInt(r.s, 10) || 0) > 0;
+  }
+
+  /* ==========================================================
+     DOM refs
+     ========================================================== */
+  function $(id) { return document.getElementById(id); }
+  var timeLabel = $("timeLabel"), modeLabel = $("modeLabel"), ringFg = $("ringFg");
+  var startBtn = $("startBtn"), resetBtn = $("resetBtn");
+  var focusInput = $("focusMin"), breakInput = $("breakMin");
+  var heatGrid = $("heatGrid"), monthsRow = $("monthsRow"), heatNote = $("heatNote");
+  var streakVal = $("streakVal"), bestVal = $("bestVal"), totalVal = $("totalVal");
+  var dayCheck = $("dayCheck"), doneMeta = $("doneMeta"), todayLabel = $("todayLabel");
+  var tip = $("tip"), toastEl = $("toast");
+
+  var R = 102, CIRC = 2 * Math.PI * R;
+  ringFg.style.strokeDasharray = CIRC + " " + CIRC;
+  ringFg.style.strokeDashoffset = "0";
+
+  /* ==========================================================
+     Stats
+     ========================================================== */
+  function computeStreaks() {
+    var today = startOfToday();
+    var cur = 0, guard = 0;
+
+    // If today isn't done yet the streak is still alive if yesterday was.
+    var cursor = isActive(keyOf(today)) ? today : addDays(today, -1);
+    while (guard < 4000 && isActive(keyOf(cursor))) { cur++; cursor = addDays(cursor, -1); guard++; }
+
+    var keys = Object.keys(state.days).filter(isActive).sort();
+    var best = 0, run = 0, prev = null;
+    for (var j = 0; j < keys.length; j++) {
+      var d = fromKey(keys[j]);
+      if (prev && Math.round((d - prev) / DAY_MS) === 1) run++; else run = 1;
+      if (run > best) best = run;
+      prev = d;
+    }
+    if (cur > best) best = cur;
+    return { current: cur, best: best };
+  }
+
+  function levelOf(n) {
+    if (n <= 0) return 0;
+    if (n <= 1) return 1;
+    if (n <= 3) return 2;
+    if (n <= 6) return 3;
+    return 4;
+  }
+
+  /* ==========================================================
+     Heatmap: last 91 days in GitHub-style week columns
+     ========================================================== */
+  var cellIndex = {};
+
+  function renderHeatmap() {
+    var today = startOfToday();
+    var start = addDays(today, -(DAYS - 1));
+
+    heatGrid.innerHTML = "";
+    monthsRow.innerHTML = "";
+    cellIndex = {};
+
+    for (var p = 0; p < start.getDay(); p++) {
+      var padCell = document.createElement("i");
+      padCell.className = "cell pad";
+      heatGrid.appendChild(padCell);
+    }
+
+    var total = 0, activeDays = 0, lastMonth = -1, lastLabelCol = -9;
+    var wk = Math.ceil((start.getDay() + DAYS) / 7);
+
+    for (var i = 0; i < DAYS; i++) {
+      var d = addDays(start, i);
+      var k = keyOf(d);
+      var rec = state.days[k];
+      var n = rec ? (parseInt(rec.s, 10) || 0) : 0;
+      var done = rec ? !!rec.d : false;
+      var slot = start.getDay() + i;
+
+      var col = Math.floor(slot / 7);
+      if (d.getMonth() !== lastMonth) {
+        // Label the week a month starts in, but only if there is room
+        // since the previous label (avoids overlapping text).
+        if (col - lastLabelCol >= 3 && col < wk) {
+          var m = document.createElement("span");
+          m.textContent = d.toLocaleDateString(undefined, { month: "short" });
+          m.style.gridColumn = (col + 1) + " / span " + Math.min(4, wk - col);
+          monthsRow.appendChild(m);
+          lastLabelCol = col;
+        }
+        lastMonth = d.getMonth();
+      }
+
+      var c = document.createElement("i");
+      c.className = "cell" + (n > 0 || done ? " done" : "") + (k === keyOf(today) ? " today" : "");
+      c.setAttribute("data-lv", String(levelOf(n)));
+      c.setAttribute("data-k", k);
+      c.setAttribute("role", "button");
+      c.setAttribute("tabindex", "0");
+      c.setAttribute("aria-label", fmtLong(d) + ": " + n + " sessions" + (done ? ", completed" : ""));
+      heatGrid.appendChild(c);
+      cellIndex[k] = c;
+
+      total += n;
+      if (isActive(k)) activeDays++;
+    }
+
+    monthsRow.style.gridTemplateColumns = "repeat(" + wk + ", 16px)";
+
+    heatNote.textContent = activeDays + " active day" + (activeDays === 1 ? "" : "s") +
+      " \u00B7 " + total + " session" + (total === 1 ? "" : "s");
+  }
+
+  function renderStats() {
+    var s = computeStreaks();
+    streakVal.textContent = s.current;
+    bestVal.textContent = s.best;
+
+    var today = startOfToday(), tot = 0;
+    for (var i = 0; i < DAYS; i++) {
+      var r = state.days[keyOf(addDays(today, -i))];
+      if (r) tot += parseInt(r.s, 10) || 0;
+    }
+    totalVal.textContent = tot;
+  }
+
+  function renderToday() {
+    var rec = dayRec(keyOf(startOfToday()), false);
+    var active = rec.d || rec.s > 0;
+    dayCheck.classList.toggle("on", active);
+    dayCheck.setAttribute("aria-checked", active ? "true" : "false");
+    doneMeta.textContent = rec.s > 0
+      ? rec.s + " focus session" + (rec.s === 1 ? "" : "s") + (rec.d ? " \u00B7 marked complete" : " \u00B7 not marked yet")
+      : (rec.d ? "Marked complete \u00B7 no sessions logged" : "No sessions yet");
+    todayLabel.textContent = fmtLong(startOfToday());
+  }
+
+  function renderAll() { renderHeatmap(); renderStats(); renderToday(); }
+  /* ==========================================================
+     Timer
+     ========================================================== */
+  var running = false;
+  var mode = "focus";              // "focus" | "break"
+  var remaining = state.settings.focus * 60;
+  var tickId = null;
+  var audioCtx = null;
+
+  function totalFor(m) { return (m === "focus" ? state.settings.focus : state.settings.brk) * 60; }
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return pad2(m) + ":" + pad2(s);
+  }
+
+  function paintTimer() {
+    var total = totalFor(mode);
+    timeLabel.textContent = fmtTime(remaining);
+    modeLabel.textContent = mode === "focus" ? "Focus" : "Break";
+    modeLabel.className = "mode " + mode;
+    var frac = total > 0 ? clamp(remaining / total, 0, 1) : 0;
+    ringFg.style.strokeDashoffset = String(CIRC * (1 - frac));
+    ringFg.style.stroke = mode === "focus" ? "url(#grad)" : "#2dd4bf";
+    startBtn.textContent = running ? "Pause" : (remaining < totalFor(mode) && remaining > 0 ? "Resume" : "Start");
+    startBtn.classList.toggle("running", running);
+    document.title = (running ? fmtTime(remaining) + " \u00B7 " : "") + "Pomodoro & Habit Tracker";
+  }
+
+  function chime(kind) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var notes = kind === "focus" ? [523.25, 659.25, 783.99] : [659.25, 523.25];
+      var t0 = audioCtx.currentTime;
+      for (var i = 0; i < notes.length; i++) {
+        var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[i];
+        g.gain.setValueAtTime(0.0001, t0 + i * 0.16);
+        g.gain.exponentialRampToValueAtTime(0.22, t0 + i * 0.16 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.16 + 0.42);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t0 + i * 0.16); osc.stop(t0 + i * 0.16 + 0.45);
+      }
+    } catch (e) { /* audio not available */ }
+  }
+
+  function logSession() {
+    var rec = dayRec(keyOf(startOfToday()), true);
+    rec.s += 1;
+    rec.d = true;                 // finishing a focus block completes the day
+    save();
+  }
+
+  function completeInterval(finishedMode) {
+    stopTicking();
+    running = false;
+    state.timer = null;
+    if (finishedMode === "focus") {
+      logSession();
+      toast("Focus session complete \u2014 day marked done. Press Start for your break.");
+      chime("focus");
+      mode = "break";
+    } else {
+      toast("Break over \u2014 ready for the next focus block.");
+      chime("break");
+      mode = "focus";
+    }
+    remaining = totalFor(mode);
+    save();
+    paintTimer();
+    renderAll();
+  }
+
+  function stopTicking() { if (tickId !== null) { clearInterval(tickId); tickId = null; } }
+
+  function tick() {
+    if (!state.timer) return;
+    var left = (state.timer.endAt - Date.now()) / 1000;
+    if (left <= 0) {
+      var doneMode = state.timer.mode;
+      remaining = 0;
+      paintTimer();
+      completeInterval(doneMode);
+      return;
+    }
+    remaining = left;
+    timeLabel.textContent = fmtTime(remaining);
+    var total = totalFor(mode);
+    ringFg.style.strokeDashoffset = String(CIRC * (1 - clamp(left / total, 0, 1)));
+    if (running) document.title = fmtTime(remaining) + " \u00B7 Pomodoro & Habit Tracker";
+  }
+
+  function start() {
+    if (running) return;
+    if (remaining <= 0) remaining = totalFor(mode);
+    running = true;
+    state.timer = { mode: mode, endAt: Date.now() + remaining * 1000, total: totalFor(mode) };
+    save();
+    stopTicking();
+    tickId = setInterval(tick, 250);
+    paintTimer();
+  }
+
+  function pause() {
+    if (!running) return;
+    running = false;
+    stopTicking();
+    if (state.timer) remaining = Math.max(0, (state.timer.endAt - Date.now()) / 1000);
+    state.timer = null;
+    save();
+    paintTimer();
+  }
+
+  function resetTimer() {
+    running = false;
+    stopTicking();
+    state.timer = null;
+    remaining = totalFor(mode);
+    save();
+    paintTimer();
+    toast(mode === "focus" ? "Focus interval reset." : "Break interval reset.");
+  }
+
+  /* ==========================================================
+     Toast + tooltip
+     ========================================================== */
+  var toastId = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastId) clearTimeout(toastId);
+    toastId = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  function showTip(cell, evt) {
+    var k = cell.getAttribute("data-k");
+    if (!k) return;
+    var rec = state.days[k] || { s: 0, d: false };
+    var d = fromKey(k);
+    tip.innerHTML = "<b>" + fmtLong(d) + "</b><span>" +
+      (rec.s > 0 ? rec.s + " focus session" + (rec.s === 1 ? "" : "s") : "No sessions") +
+      (rec.d ? " \u00B7 completed" : "") + "</span>";
+    var r = cell.getBoundingClientRect();
+    tip.style.left = (r.left + r.width / 2) + "px";
+    tip.style.top = (r.top - 6) + "px";
+    tip.classList.add("show");
+  }
+  function hideTip() { tip.classList.remove("show"); }
+
+  /* ==========================================================
+     Events
+     ========================================================== */
+  startBtn.addEventListener("click", function () {
+    if (running) pause(); else start();
+  });
+  resetBtn.addEventListener("click", resetTimer);
+
+  function bindNumber(input, which) {
+    function commit() {
+      var lo = which === "focus" ? 1 : 1;
+      var hi = which === "focus" ? 180 : 120;
+      var v = clamp(parseInt(input.value, 10) || (which === "focus" ? 25 : 5), lo, hi);
+      input.value = v;
+      state.settings[which] = v;
+      if (!running && (mode === which || remaining === totalFor(which))) {
+        if (mode === which) remaining = v * 60;
+      }
+      save();
+      paintTimer();
+    }
+    input.addEventListener("change", commit);
+    input.addEventListener("blur", commit);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { commit(); input.blur(); }
+    });
+  }
+  bindNumber(focusInput, "focus");
+  bindNumber(breakInput, "brk");
+
+  Array.prototype.forEach.call(document.querySelectorAll(".stepper button"), function (b) {
+    b.addEventListener("click", function () {
+      var target = $(b.getAttribute("data-target"));
+      var step = parseInt(b.getAttribute("data-step"), 10);
+      var v = clamp((parseInt(target.value, 10) || 0) + step,
+        parseInt(target.min, 10), parseInt(target.max, 10));
+      target.value = v;
+      target.dispatchEvent(new Event("change"));
+    });
+  });
+
+  function toggleToday() {
+    var rec = dayRec(keyOf(startOfToday()), true);
+    rec.d = !rec.d;
+    save();
+    renderAll();
+    toast(rec.d ? "Today marked complete." : "Today unmarked.");
+  }
+  dayCheck.addEventListener("click", toggleToday);
+  dayCheck.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleToday(); }
+  });
+
+  heatGrid.addEventListener("click", function (e) {
+    var cell = e.target.closest ? e.target.closest(".cell[data-k]") : null;
+    if (!cell) return;
+    var k = cell.getAttribute("data-k");
+    var rec = dayRec(k, true);
+    rec.d = !rec.d;
+    save();
+    renderAll();
+    toast(fromKey(k).toLocaleDateString(undefined, { month: "short", day: "numeric" }) +
+      (rec.d ? " marked complete." : " unmarked."));
+  });
+  heatGrid.addEventListener("keydown", function (e) {
+    if (e.key !== " " && e.key !== "Enter") return;
+    var cell = e.target.closest ? e.target.closest(".cell[data-k]") : null;
+    if (!cell) return;
+    e.preventDefault();
+    cell.click();
+  });
+  heatGrid.addEventListener("mouseover", function (e) {
+    var cell = e.target.closest ? e.target.closest(".cell[data-k]") : null;
+    if (cell) showTip(cell, e);
+  });
+  heatGrid.addEventListener("mouseout", hideTip);
+  heatGrid.addEventListener("mouseleave", hideTip);
+  window.addEventListener("scroll", hideTip, true);
+
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA" || e.target.isContentEditable) return;
+    if (e.key === " " && !e.target.closest(".cell, .check")) { e.preventDefault(); running ? pause() : start(); }
+    if (e.key === "r" || e.key === "R") resetTimer();
+  });
+
+  /* ==========================================================
+     Init
+     ========================================================== */
+  focusInput.value = state.settings.focus;
+  breakInput.value = state.settings.brk;
+
+  (function resume() {
+    var t = state.timer;
+    if (!t) return;
+    mode = t.mode === "break" ? "break" : "focus";
+    if (typeof t.endAt === "number" && t.endAt > Date.now()) {
+      remaining = (t.endAt - Date.now()) / 1000;
+      running = true;
+      tickId = setInterval(tick, 250);
+      toast("Timer resumed where you left off.");
+    } else {
+      // The interval finished while the page was closed: credit it, then move on.
+      state.timer = null;
+      if (mode === "focus") { logSession(); toast("A focus session finished while you were away."); }
+      mode = mode === "focus" ? "break" : "focus";
+      remaining = totalFor(mode);
+      save();
+    }
+  })();
+
+  if (remaining == null || isNaN(remaining) || remaining < 0) remaining = totalFor(mode);
+  paintTimer();
+  renderAll();
+
+  // Roll the day over without a reload (e.g. tab left open past midnight).
+  var lastDay = keyOf(startOfToday());
+  setInterval(function () {
+    var k = keyOf(startOfToday());
+    if (k !== lastDay) { lastDay = k; renderAll(); }
+  }, 20000);
+})();
+</script>
+</body>
+</html>

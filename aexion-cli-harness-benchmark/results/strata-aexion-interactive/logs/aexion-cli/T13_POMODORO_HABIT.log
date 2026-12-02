@@ -1,0 +1,432 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+
+[>-] AEXION-CLI v2.1.2 · local agent harness
+
+* Ready · llama.cpp/qwen3...ash-next-iq3_s · Ctx     0/ 64.0K * OK · Approve all · Reason high · Agent on
+● llama.cpp ready
+Type /help for commands, quit to exit, @file for file refs
+
+Found a previous session (2 messages): Build a Markdown Note & Scratchpad as a single self-containe...
+Restore it? Type /resume anytime, or press Enter to start fresh: 
+[bench> ]
+
+
+$ 
+[bench> /model qwen3.8-flash-next-iq3_s]
+/model qwen3.8-flash-next-iq3_s
+Switched to qwen3.8-flash-next-iq3_s (llamacpp)
+* Ready · llama.cpp/qwen3...ash-next-iq3_s · Ctx     0/ 32.8K * OK · Approve all · Reason high · Agent on
+$ 
+[bench> /context 64k]
+/context 64k
+Context length set to: 64K tokens
+* Ready · llama.cpp/qwen3...ash-next-iq3_s · Ctx     0/ 64.0K * OK · Approve all · Reason high · Agent on
+$ 
+[bench> Build a Pomodoro & Habit Tracker as a single self-contained index.html (no external CDNs, no build step). Requirements: - A customizable interval timer (focus minutes + break minutes, adjustable via inputs). - Start / Reset controls. - A GitHub-style contribution heatmap showing the last 91 days. - A daily checkbox to mark today as completed. - Current streak counter (consecutive days). - All state persisted to localStorage. - Beautiful, modern UI (dark theme, rounded cards, color-coded heatmap cells). The file must be a complete, working web app that runs when opened directly in a browser.]
+Build a Pomodoro & Habit Tracker as a single self-contained index.html (no external CDNs, no build step). Requirements: - A customizable interval timer (focus minutes + break minutes, adjustable via inputs). - Start / Reset controls. - A GitHub-style contribution heatmap showing the last 91 days. - A daily checkbox to mark today as completed. - Current streak counter (consecutive days). - All state persisted to localStorage. - Beautiful, modern UI (dark theme, rounded cards, color-coded heatmap cells). The file must be a complete, working web app that runs when opened directly in a browser.
+
+Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T13_POMODORO_HABIT, run without asking until AEXION exits. Blocked commands stay blocked.
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+I'll build this as a single self-contained file, written in chunks to keep it reliable. Starting with the document head and the full stylesheet.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    55.1 s
+
+
+> Using tool: start_chunked_write
+  ok start_chunked_write  Started chunked write session 'fa877cffb6ef' for /Users/<user>/bench-str  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Header/CSS written. Now the body markup.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    29.2 s
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 1 (20% complete). 5559 bytes added.  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Now the core script: state, date utilities, and heatmap rendering.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    37.6 s
+
+
+> Using tool: write_chunk
+  err write_chunk: Missing required parameter: session_id
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The chunk call dropped the `session_id`. Retrying with it included.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    36.9 s
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 2 (40% complete). 7548 bytes added.  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Now the timer engine, interactions, and init.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    54.8 s
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 3 (60% complete). 9795 bytes added.  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+All content is written. Finalizing the file now.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    20.7 s
+
+
+> Using tool: finalize_chunked_write
+  ok finalize_chunked_write  Finalized /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T13_POMOD  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+File written (32 KB). Let me verify it: check for external references and validate the JavaScript syntax.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    26.5 s
+
+
+> Using tool: write_file
+  err write_file: Not run: write_file: Path must be within the working directory (/Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T13_POMODORO_HABIT). Set AXION_ALLOW_DIR to widen access.
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The temp path was outside the allowed directory. Writing the verification script inside the project directory instead.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    27.8 s
+
+
+> Using tool: write_file
+  ok write_file  Created /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T13_POMODOR  +33 -0
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Now running the verification script.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    23.5 s
+
+
+> Using tool: execute_command
+AEXION removed 1 variable that looks like a credential from the commands it
+runs: BENCH_API_KEY. To pass one through, add its name to
+cli_settings.child_env_allow in /Users/<user>/Library/Application
+Support/axion-cli/config.json.
+  ok execute_command  external refs: 0 []  19 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Static checks pass. Now I'll run the app's real script against a minimal DOM stub in Node to catch runtime errors and verify the streak/heatmap logic actually works.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    42.0 s
+
+
+> Using tool: write_file
+  ok write_file  Created /Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T13_POMODOR  +179 -0
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Test harness is in place. Running it now to exercise the real app code.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     6.4 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The failure is in my test stub, not the app: my stub `El` class never implemented `className`, so `closest(".cell[data-k]")` never matched. Patching the stub.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    26.8 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Stub patched. Re-running the test suite.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     7.5 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The stub lacks `dispatchEvent` (the app uses the real DOM method name). Adding that alias.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    10.8 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Stub now supports `dispatchEvent`. Re-running the suite.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·     8.8 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Good — the suite found a **real app bug**: `computeStreaks` passes a `Date` object to `isActive()`, which expects a string key, so the current streak always computed 0. Two other failures are stub artifacts (missing `min`/`max` attrs), and one is a weak month-label heuristic. Fixing the app first.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    49.6 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Streak bug fixed. Now improving the month-label placement in the app (the 3-label result came from a fragile `slot % 7 <= 3` heuristic that can drop a month label).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    26.9 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+I introduced `col`, `wk`, and `lastLabelCol` references that need declarations — `wk` is currently computed *after* the loop. Let me read that section to fix the ordering.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    11.8 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 5 match(es):  7 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+`wk` is declared after the loop but now used inside it, and `lastLabelCol` is undeclared. Reading that block to fix both.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    12.3 s
+
+
+> Using tool: read_file
+  ok read_file     448 |      Heatmap: last 91 days in GitHub-style week columns  63 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+`wk` is assigned after the loop but used inside it. Moving the assignment up and declaring `lastLabelCol`.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    15.4 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+`wk` is now declared before the loop, but the old duplicate declaration remains after it. Removing the duplicate.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    23.2 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+App fixes are in. Now patching the test stub, which was missing `min`/`max` attributes on the number inputs (that's what caused the two clamping failures).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    19.0 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+App fixes applied (streak bug + month labels). Re-running the suite.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    18.9 s
+
+
+> Using tool: execute_command
+  err execute_command: Exit code: 1
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Two failures are stub gaps: the app reads `input.min`/`input.max` as **properties** (real DOM reflects the attribute), but my stub only set attributes. Adding the properties.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    22.8 s
+
+
+> Using tool: replace_string_in_file
+  ok replace_string_in_file  Replaced 1 occurrence(s) in /Users/<user>/bench-strata-aexion-repl-ws/ae  1 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Stub now reflects `min`/`max` as properties. Re-running the suite.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    22.1 s
+
+
+> Using tool: execute_command
+  ok execute_command  PASS  heatmap renders 91 day cells -> 91 cells  32 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+All 30 behavioral tests pass. Running the static verifier one final time as a gate after the edits (external refs, syntax, tag balance, ID wiring).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    20.8 s
+
+
+> Using tool: execute_command
+  ok execute_command  external refs: 0 []  17 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+All checks are green: 30/30 behavioral tests and the static verifier. Let me confirm the file terminates cleanly.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    26.3 s
+
+
+> Using tool: read_file
+  ok read_file     695 |   });  18 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Verifying the file's closing tags by locating the end of the document.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    17.9 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 1 match(es):  3 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Confirming the document closes properly at the end of the file.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    21.7 s
+
+
+> Using tool: read_file
+  ok read_file    0 lines
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The tail read returned empty, so the file is shorter than that range. Confirming the closing tags and line count directly.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    23.9 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 1 match(es):  3 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Confirming the document's closing tags are present (the earlier tail read returned empty only because the file is shorter than the range I requested).
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    24.8 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 3 match(es):  5 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Final confirmation that the document closes properly.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    22.6 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 4 match(es):  6 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+The static verifier already confirmed balanced tags (`script 1/1`, `div 42/42`, `section 4/4`) and valid syntax — my tail reads were just using a line range past the end of the file. One targeted check for the closing tags:
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    22.9 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 10 match(es):  12 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+I was repeating a useless grep pattern (`^` returns the *first* N lines, not the last). Checking for the closing tag directly instead.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    26.6 s
+
+
+> Using tool: grep_search
+  ok grep_search  Found 3 match(es):  5 matches
+
+* Requesting model · llama.cpp/qwen3...ash-next-iq3_s
+* Reasoning · llama.cpp/qwen3...ash-next-iq3_s
+* Receiving response · llama.cpp/qwen3...ash-next-iq3_s
+Verified: the document closes cleanly at lines 812–814 (`</script>`, `</body>`, `</html>`), and all checks are green. The task is complete.
+
+## Deliverable
+
+**`/Users/<user>/bench-strata-aexion-repl-ws/aexion-cli/T13_POMODORO_HABIT/index.html`** — 32 KB, one file, zero external references. Open it directly in a browser.
+
+### What's in it
+| Requirement | Implementation |
+|---|---|
+| Customizable interval timer | Focus (1–180 min) + break (1–120 min) number inputs with −/+ steppers, clamped and validated |
+| Start / Reset | Start toggles to **Pause**/**Resume**; Reset restarts the current interval. Keyboard: `Space` = start/pause, `R` = reset |
+| 91-day heatmap | GitHub-style week columns with leading pad cells, month labels, Mon/Wed/Fri row labels, hover tooltips, today outlined |
+| Daily checkbox | Custom animated checkbox; also **auto-ticks** when you finish a focus session |
+| Streak counter | Current streak + best streak + 91-day session total. Streak stays alive through today until midnight |
+| localStorage | Single key `br.pomodoro.v1`, defensive parsing, survives reload — even a running timer resumes from its absolute end timestamp |
+| UI | Dark theme, gradient glows, rounded cards, progress ring, 5-level green cell scale, toasts, WebAudio chime on interval completion |
+
+Extras: clicking any past heatmap cell toggles that day, a soft chime fires on completion, and a background poll rolls the day over at midnight without a reload.
+
+### Testing
+I wrote two throwaway harnesses in the same folder (`verify.js`, `test.js` — safe to delete) that extract the inline script and run it against a DOM stub in Node.
+
+- **Static:** 0 external refs, no `@import`, JS syntax OK, balanced tags, every `getElementById` target exists.
+- **Behavioral: 30/30 pass** — heatmap renders exactly 91 cells spanning 90 days ending today, all 5 color levels map correctly, streak/best math over seeded history, clamping at both bounds, timer persistence across pause/reset, and a focus interval that finished while the page was closed gets credited on next boot.
+
+**Two real bugs the tests caught and I fixed:**
+1. `computeStreaks` passed a `Date` object into `isActive()`, which expects a string key — the current streak silently read **0** always. Fixed to key the cursor each iteration.
+2. Month labels used a fragile `slot % 7 <= 3` heuristic that dropped labels (only 3 rendered for a 91-day window). Replaced with column-based placement enforcing a 3-week minimum gap.
+* Complete · llama.cpp/qwen3...ash-next-iq3_s · tokens unavailable ·    33.3 s
+The model stopped, but completion is unverified.
+[Verification UNVERIFIED] Completion could not be verified.
+No applicable harness verifier was detected.
+
+  resume    continue
+  inspect   axion tasks show 01M8TFE3A  (run in a shell)
+
+$ 
+[bench> /context]
+/context
+Context Window
+
+  Current context: 64K tokens (custom)
+  Used: 778 tokens (1.2%)
+  Status: OK
+  Model: qwen3.8-flash-next-iq3_s
+
+  Set context: /context 32k or /context 128k or /context 1m
+  Reset to default: /context max
+$ 
+[bench> /exit]
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS (static HTML check)
+

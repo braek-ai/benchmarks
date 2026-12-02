@@ -1,0 +1,319 @@
+{
+  "meta": {
+    "started": "2026-12-01T19:30:16",
+    "model": "qwen3.8-flash-next-iq3_s",
+    "api_base": "http://127.0.0.1:8080/v1",
+    "endpoint_ok": true,
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "task_timeout": 300,
+    "html_task_timeout": 900
+  },
+  "skipped": {},
+  "results": [
+    {
+      "harness": "aexion-cli",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 34.9,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py",
+        "__pycache__/search.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 61.18,
+      "exit_code": 0,
+      "changed_files": [
+        "finance.py",
+        "main.py",
+        "__pycache__/finance.cpython-315.pyc",
+        "__pycache__/main.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 42.83,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py",
+        "__pycache__/parser.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 42.2,
+      "exit_code": 0,
+      "changed_files": [
+        "a.txt",
+        "b.txt",
+        "docs/a.txt",
+        "docs/b.txt"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 47.92,
+      "exit_code": 0,
+      "changed_files": [
+        "log_writer.py",
+        "__pycache__/log_writer.cpython-315.pyc",
+        "run.log"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 106.04,
+      "exit_code": 0,
+      "changed_files": [
+        "fib.py",
+        "__pycache__/fib.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 187.44,
+      "exit_code": 0,
+      "changed_files": [
+        "jsonlib.py",
+        "__pycache__/jsonlib.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 51.32,
+      "exit_code": 0,
+      "changed_files": [
+        "lru.py",
+        "__pycache__/lru.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": true,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 300.22,
+      "exit_code": -9,
+      "changed_files": [
+        "topo.py",
+        "__pycache__/topo.cpython-315.pyc",
+        "_scratch_checks.py"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 101.97,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py",
+        "__pycache__/diff.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 831.26,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        ".verify-kanban.js"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 899.97,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        ".extracted.js",
+        "verify.js",
+        "verify2.js"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 893.22,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        "test.js",
+        "verify.js"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 574.98,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        ".test_invoice.js",
+        ".verify_invoice.js"
+      ],
+      "models_seen": [
+        "llama.cpp/qwen3...ash-next-iq3_s"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    }
+  ]
+}

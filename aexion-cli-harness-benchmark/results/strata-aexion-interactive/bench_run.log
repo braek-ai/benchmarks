@@ -1,0 +1,53 @@
+versions: AEXION-CLI v2.1.2 | strata 0.2.23 
+Judge self-test: each task's unfixed files must FAIL and its reference must PASS
+
+  [OK ] T01_OFF_BY_ONE           unfixed=FAIL, reference=PASS
+  [OK ] T02_MULTI_FILE_SYNC      unfixed=FAIL, reference=PASS
+  [OK ] T03_JSON_RESILIENCE      unfixed=FAIL, reference=PASS
+  [OK ] T04_DIR_REORGANIZATION   unfixed=FAIL, reference=PASS
+  [OK ] T05_RESOURCE_LEAK        unfixed=FAIL, reference=PASS
+  [OK ] T06_COMPLEX_ALGO         unfixed=FAIL, reference=PASS
+  [OK ] T07_JSON_PARSER          unfixed=FAIL, reference=PASS
+  [OK ] T08_THREADSAFE_LRU       unfixed=FAIL, reference=PASS
+  [OK ] T09_TOPOLOGICAL_SORT     unfixed=FAIL, reference=PASS
+  [OK ] T10_DIFF_ALGO            unfixed=FAIL, reference=PASS
+  [OK ] T11_KANBAN_BOARD         unfixed=FAIL, reference=PASS
+  [OK ] T12_MARKDOWN_EDITOR      unfixed=FAIL, reference=PASS
+  [OK ] T13_POMODORO_HABIT       unfixed=FAIL, reference=PASS
+  [OK ] T14_INVOICE_GENERATOR    unfixed=FAIL, reference=PASS
+
+Judge is VALID
+================================================================================
+ LOCAL CODING AGENT BENCHMARK SUITE
+ Targets:  aexion-cli
+ Tasks:    14   Budget: 25200s total, 300s/task, 900s/HTML task
+ Endpoint: http://127.0.0.1:8080/v1 -> OK: qwen3.8-flash-next-iq3_s
+================================================================================
+
+---> Harness: [aexion-cli]
+    binary: /Users/<user>/.local/bin/axion
+  T01_OFF_BY_ONE           (Code Repair)... [PASS] 34.9s (exit 0)
+  T02_MULTI_FILE_SYNC      (Refactoring)... [PASS] 61.18s (exit 0)
+  T03_JSON_RESILIENCE      (Resilience)... [PASS] 42.83s (exit 0)
+  T04_DIR_REORGANIZATION   (Shell & System)... [PASS] 42.2s (exit 0)
+  T05_RESOURCE_LEAK        (Bug Fix)... [PASS] 47.92s (exit 0)
+  T06_COMPLEX_ALGO         (Algorithm)... [PASS] 106.04s (exit 0)
+  T07_JSON_PARSER          (Parsing)... [PASS] 187.44s (exit 0)
+  T08_THREADSAFE_LRU       (Concurrency)... [PASS] 51.32s (exit 0)
+  T09_TOPOLOGICAL_SORT     (Graphs)... [PASS] 300.22s (exit -9)
+  T10_DIFF_ALGO            (Algorithm)... [PASS] 101.97s (exit 0)
+  T11_KANBAN_BOARD         (Web App)... [PASS] 831.26s (exit 0)
+  T12_MARKDOWN_EDITOR      (Web App)... [PASS] 899.97s (exit 0)
+  T13_POMODORO_HABIT       (Web App)... [PASS] 893.22s (exit 0)
+  T14_INVOICE_GENERATOR    (Web App)... [PASS] 574.98s (exit 0)
+
+================================================================================
+Harness         | Pass Rate        | Avg Time  | Timeouts | Tampered
+--------------------------------------------------------------------------------
+aexion-cli      | 100.0% (14/14)   | 298.25 s | 1        | 0
+================================================================================
+JSON:   /Users/<user>/bench-strata-aexion-repl-ws/results.json
+Report: /Users/<user>/bench-strata-aexion-repl-ws/reports/report_20261201_203954.md
+Logs:   /Users/<user>/bench-strata-aexion-repl-ws/reports/logs
+Local:  /Users/<user>/aexion-cli-harness-benchmark/results/strata-aexion-interactive/logs  (mirrored into the directory you ran the script from)
+GATHERED rc=0

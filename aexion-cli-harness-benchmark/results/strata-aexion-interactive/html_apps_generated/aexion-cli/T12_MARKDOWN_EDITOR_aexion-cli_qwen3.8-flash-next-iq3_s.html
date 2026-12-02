@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Note &amp; Scratchpad</title>
+<meta name="description" content="A distraction-free Markdown editor with live preview, word count, autosave and .md download.">
+<style>
+/* ============================ Design tokens ============================ */
+:root{
+  --bg:            #fbfbfa;
+  --bg-raised:     #ffffff;
+  --bg-sunken:     #f4f4f2;
+  --fg:            #1c1e21;
+  --fg-muted:      #6b7078;
+  --fg-faint:      #9aa0a8;
+  --border:        #e4e4e0;
+  --border-strong: #d3d3cd;
+  --accent:        #2f6f5e;
+  --accent-soft:   #e8f1ee;
+  --code-bg:       #f2f2ef;
+  --mark-bg:       #fff3bf;
+  --shadow:        0 1px 2px rgba(20,22,25,.04), 0 8px 24px -18px rgba(20,22,25,.18);
+  --radius:        10px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --editor-w: 50%;
+}
+html[data-theme="dark"]{
+  --bg:            #14161a;
+  --bg-raised:     #191c21;
+  --bg-sunken:     #101215;
+  --fg:            #e6e8ea;
+  --fg-muted:      #98a0aa;
+  --fg-faint:      #6c747e;
+  --border:        #262a31;
+  --border-strong: #343a43;
+  --accent:        #6fbfa5;
+  --accent-soft:   #1d2b28;
+  --code-bg:       #1e2228;
+  --mark-bg:       #4a4322;
+  --shadow:        0 1px 2px rgba(0,0,0,.3), 0 10px 30px -20px rgba(0,0,0,.7);
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  overflow:hidden;
+}
+::selection{ background:var(--accent-soft); }
+button{ font:inherit; color:inherit; }
+
+/* ============================ Top bar ============================ */
+.topbar{
+  display:flex; align-items:center; gap:14px;
+  padding:12px 18px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-raised);
+}
+.brand{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+.mark{
+  width:26px; height:26px; border-radius:7px;
+  background:var(--accent); color:#fff;
+  display:grid; place-items:center;
+  font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:-.5px;
+}
+.mark span{ transform:translateY(.5px); }
+.brand-name{ font-size:13px; font-weight:600; color:var(--fg-muted); letter-spacing:.02em; }
+
+.title-input{
+  flex:1 1 auto; min-width:0;
+  background:transparent; border:1px solid transparent; border-radius:8px;
+  padding:6px 10px; font-size:15px; font-weight:600; color:var(--fg);
+  transition:border-color .15s, background .15s;
+}
+.title-input:hover{ background:var(--bg-sunken); }
+.title-input:focus{ outline:none; background:var(--bg-raised); border-color:var(--border-strong); }
+.title-input::placeholder{ color:var(--fg-faint); font-weight:500; }
+
+.counter{
+  flex:0 0 auto; display:flex; align-items:baseline; gap:6px;
+  padding:5px 11px; border:1px solid var(--border); border-radius:999px;
+  background:var(--bg-sunken);
+}
+.counter b{ font-size:14px; font-weight:650; font-variant-numeric:tabular-nums; }
+.counter small{ font-size:11.5px; color:var(--fg-muted); letter-spacing:.03em; }
+
+.actions{ display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+.btn{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 11px; border:1px solid var(--border-strong); border-radius:8px;
+  background:var(--bg-raised); cursor:pointer;
+  font-size:13px; font-weight:550; color:var(--fg);
+  transition:background .15s, border-color .15s, transform .05s;
+  white-space:nowrap;
+}
+.btn:hover{ background:var(--bg-sunken); border-color:var(--fg-faint); }
+.btn:active{ transform:translateY(1px); }
+.btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+html[data-theme="dark"] .btn.primary{ color:#10201c; }
+.btn.primary:hover{ filter:brightness(1.07); background:var(--accent); }
+.btn.icon{ padding:7px 9px; }
+.btn svg{ width:15px; height:15px; }
+
+.segmented{ display:flex; border:1px solid var(--border-strong); border-radius:8px; overflow:hidden; }
+.segmented button{
+  border:0; background:var(--bg-raised); padding:7px 10px; cursor:pointer;
+  font-size:12.5px; color:var(--fg-muted); border-right:1px solid var(--border);
+}
+.segmented button:last-child{ border-right:0; }
+.segmented button[aria-pressed="true"]{ background:var(--accent-soft); color:var(--fg); font-weight:600; }
+.segmented button:hover{ background:var(--bg-sunken); }
+
+/* ============================ Panes ============================ */
+.panes{
+  display:grid;
+  grid-template-columns:var(--editor-w) 9px 1fr;
+  min-height:0; background:var(--bg);
+}
+body[data-view="editor"]  .panes{ grid-template-columns:1fr; }
+body[data-view="editor"]  .gutter,
+body[data-view="editor"]  .preview-pane{ display:none; }
+body[data-view="preview"] .panes{ grid-template-columns:1fr; }
+body[data-view="preview"] .gutter,
+body[data-view="preview"] .editor-pane{ display:none; }
+
+.pane{ min-width:0; min-height:0; display:flex; flex-direction:column; position:relative; }
+.pane-head{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:8px 18px; border-bottom:1px solid var(--border);
+  font-size:11px; font-weight:600; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--fg-faint); background:var(--bg-raised);
+}
+.editor-pane{ background:var(--bg-raised); border-right:1px solid var(--border); }
+.preview-pane{ background:var(--bg); }
+
+#editor{
+  flex:1 1 auto; width:100%; height:100%; resize:none; border:0; outline:none;
+  background:transparent; color:var(--fg);
+  font-family:var(--mono); font-size:14.5px; line-height:1.75;
+  padding:26px 28px 30vh; tab-size:2; caret-color:var(--accent);
+}
+#editor::placeholder{ color:var(--fg-faint); }
+.editor-pane.focus #editor{
+  max-width:44rem; margin:0 auto; font-size:16px; line-height:1.85;
+  font-family:var(--sans);
+}
+
+.gutter{ cursor:col-resize; background:var(--bg); position:relative; }
+.gutter::after{
+  content:""; position:absolute; inset:0 4px; border-radius:3px; background:transparent;
+  transition:background .15s;
+}
+.gutter:hover::after, .gutter.dragging::after{ background:var(--border-strong); }
+
+/* ============================ Status bar ============================ */
+.statusbar{
+  display:flex; align-items:center; gap:16px;
+  padding:7px 18px; border-top:1px solid var(--border);
+  background:var(--bg-raised); font-size:12px; color:var(--fg-muted);
+}
+.statusbar .dot{ width:6px; height:6px; border-radius:50%; background:var(--fg-faint); display:inline-block; margin-right:6px; }
+.statusbar .dot.on{ background:var(--accent); }
+.statusbar .spacer{ flex:1; }
+.statusbar kbd{
+  font-family:var(--mono); font-size:10.5px; border:1px solid var(--border-strong);
+  border-bottom-width:2px; border-radius:4px; padding:1px 5px; background:var(--bg-sunken); color:var(--fg-muted);
+}
+.hint{ display:flex; gap:12px; align-items:center; }
+.hint span{ white-space:nowrap; }
+@media (max-width:900px){ .hint{ display:none; } }
+</style>
+<style>
+/* ============================ Preview typography ============================ */
+#preview{
+  flex:1 1 auto; overflow:auto; padding:30px 34px 30vh;
+  scroll-behavior:smooth;
+}
+.preview-scroll{ max-width:46rem; margin:0 auto; }
+#preview h1,#preview h2,#preview h3,#preview h4,#preview h5,#preview h6{
+  font-weight:650; line-height:1.25; letter-spacing:-.015em;
+  margin:1.6em 0 .55em; scroll-margin-top:12px;
+}
+#preview h1:first-child,#preview>*:first-child{ margin-top:0; }
+#preview h1{ font-size:2.05em; padding-bottom:.28em; border-bottom:1px solid var(--border); }
+#preview h2{ font-size:1.55em; padding-bottom:.24em; border-bottom:1px solid var(--border); }
+#preview h3{ font-size:1.25em; }
+#preview h4{ font-size:1.08em; }
+#preview h5,#preview h6{ font-size:.98em; color:var(--fg-muted); }
+#preview p{ margin:0 0 1.05em; }
+#preview a{ color:var(--accent); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+#preview a:hover{ border-bottom-color:var(--accent); }
+#preview strong{ font-weight:680; }
+#preview em{ font-style:italic; }
+#preview del{ color:var(--fg-muted); }
+#preview mark{ background:var(--mark-bg); color:inherit; padding:.05em .25em; border-radius:3px; }
+#preview ul,#preview ol{ margin:0 0 1.05em; padding-left:1.5em; }
+#preview li{ margin:.28em 0; }
+#preview li>ul,#preview li>ol{ margin:.28em 0; }
+#preview ul.task-list{ list-style:none; padding-left:.2em; }
+#preview li.task{ display:flex; gap:.6em; align-items:flex-start; }
+#preview li.task input{ margin-top:.38em; accent-color:var(--accent); width:14px; height:14px; }
+#preview li.task.done{ color:var(--fg-muted); }
+#preview blockquote{
+  margin:0 0 1.05em; padding:.15em 0 .15em 1.1em;
+  border-left:3px solid var(--border-strong); color:var(--fg-muted);
+}
+#preview blockquote blockquote{ margin:.6em 0; }
+#preview blockquote p:last-child{ margin-bottom:0; }
+#preview hr{ border:0; border-top:1px solid var(--border); margin:2em 0; }
+#preview code{
+  font-family:var(--mono); font-size:.87em;
+  background:var(--code-bg); border:1px solid var(--border);
+  border-radius:5px; padding:.12em .35em;
+}
+#preview pre{
+  margin:0 0 1.15em; padding:14px 16px; border-radius:var(--radius);
+  background:var(--code-bg); border:1px solid var(--border);
+  overflow:auto; line-height:1.6;
+}
+#preview pre code{ background:none; border:0; padding:0; font-size:13.2px; color:var(--fg); }
+#preview table{ border-collapse:collapse; margin:0 0 1.15em; width:100%; font-size:.94em; }
+#preview th,#preview td{ border:1px solid var(--border); padding:7px 11px; text-align:left; }
+#preview th{ background:var(--bg-sunken); font-weight:650; }
+#preview tbody tr:nth-child(even){ background:color-mix(in srgb, var(--bg-sunken) 55%, transparent); }
+#preview img{ max-width:100%; height:auto; border-radius:var(--radius); border:1px solid var(--border); }
+#preview .empty{ color:var(--fg-faint); font-style:italic; }
+#preview .md-error{ color:#b3423a; font-family:var(--mono); font-size:13px; }
+
+/* ============================ Toast + modal ============================ */
+.toast{
+  position:fixed; left:50%; bottom:56px; transform:translate(-50%,14px);
+  background:var(--fg); color:var(--bg); padding:9px 16px; border-radius:999px;
+  font-size:13px; font-weight:550; box-shadow:var(--shadow);
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:50;
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
+
+dialog{
+  border:1px solid var(--border-strong); border-radius:var(--radius);
+  background:var(--bg-raised); color:var(--fg); padding:0; max-width:26rem; width:90%;
+  box-shadow:var(--shadow);
+}
+dialog::backdrop{ background:rgba(15,17,20,.42); backdrop-filter:blur(2px); }
+.modal{ padding:20px 22px; }
+.modal h2{ margin:0 0 6px; font-size:17px; }
+.modal p{ margin:0 0 16px; color:var(--fg-muted); font-size:14px; }
+.modal .row{ display:flex; gap:8px; justify-content:flex-end; }
+
+/* ============================ Responsive ============================ */
+@media (max-width:760px){
+  body{ font-size:15px; }
+  .topbar{ flex-wrap:wrap; gap:10px; padding:10px 14px; }
+  .brand-name{ display:none; }
+  .title-input{ order:5; flex-basis:100%; }
+  .panes{ grid-template-columns:1fr !important; grid-template-rows:1fr 1fr; }
+  .gutter{ display:none; }
+  body[data-view="split"] .editor-pane,
+  body[data-view="split"] .preview-pane{ border:0; }
+  body[data-view="split"] .preview-pane{ border-top:1px solid var(--border); }
+  .editor-pane{ border-right:0; }
+  #editor,#preview{ padding-left:18px; padding-right:18px; }
+  .segmented{ display:none; }
+}
+@media print{
+  .topbar,.statusbar,.gutter,.editor-pane,.toast{ display:none !important; }
+  body{ display:block; overflow:visible; }
+  .panes{ display:block !important; }
+  .preview-pane{ background:#fff; }
+}
+</style>
+</head>
+<body data-view="split">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark"><span>M↓</span></div>
+    <div class="brand-name">Scratchpad</div>
+  </div>
+
+  <input id="title" class="title-input" type="text" placeholder="Untitled note"
+         aria-label="Note title" autocomplete="off" spellcheck="false" maxlength="120">
+
+  <div class="counter" title="Live counts, updated on every keystroke">
+    <b id="wordCount">0</b><small>words</small>
+    <small id="readTime" hidden>· 0 min read</small>
+  </div>
+
+  <div class="actions">
+    <div class="segmented" role="group" aria-label="Layout">
+      <button type="button" data-view-btn="editor" aria-pressed="false">Editor</button>
+      <button type="button" data-view-btn="split"   aria-pressed="true">Split</button>
+      <button type="button" data-view-btn="preview" aria-pressed="false">Preview</button>
+    </div>
+
+    <button type="button" class="btn icon" id="btnFormat" title="Bold  ⌘B" aria-label="Toggle bold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"/><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"/></svg>
+    </button>
+    <button type="button" class="btn icon" id="btnItalic" title="Italic  ⌘I" aria-label="Toggle italic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 5h-4M14 19h-4M15 5l-6 14"/></svg>
+    </button>
+    <button type="button" class="btn icon" id="btnCode" title="Inline code  ⌘E" aria-label="Toggle inline code">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l-6-6 6-6M15 6l6 6-6 6"/></svg>
+    </button>
+    <button type="button" class="btn icon" id="btnTheme" title="Toggle light / dark" aria-label="Toggle theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+    </button>
+    <button type="button" class="btn" id="btnDownload" title="Download as .md  ⌘S">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>
+      Download .md
+    </button>
+    <button type="button" class="btn icon" id="btnClear" title="New / clear note" aria-label="Clear note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="panes" id="panes">
+  <section class="pane editor-pane" id="editorPane">
+    <div class="pane-head">
+      <span>Markdown</span>
+      <span id="charInfo">0 chars</span>
+    </div>
+    <textarea id="editor" spellcheck="true" autocomplete="off" autocapitalize="off"
+              placeholder="# Start typing…&#10;&#10;Write Markdown on the left; it renders on the right as you type."></textarea>
+  </section>
+
+  <div class="gutter" id="gutter" role="separator" aria-orientation="vertical"
+       aria-label="Resize panes" tabindex="0"></div>
+
+  <section class="pane preview-pane">
+    <div class="pane-head">
+      <span>Preview</span>
+      <span id="headCount">0 headings</span>
+    </div>
+    <div id="preview"><div class="preview-scroll" id="previewInner"></div></div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span id="saveState"><span class="dot"></span>Not saved yet</span>
+  <span id="counts">0 words · 0 characters · 0 lines</span>
+  <span class="spacer"></span>
+  <span class="hint">
+    <span><kbd>⌘</kbd><kbd>S</kbd> download</span>
+    <span><kbd>⌘</kbd><kbd>B</kbd> bold</span>
+    <span><kbd>⌘</kbd><kbd>/</kbd> toggle preview</span>
+    <span>Autosaved locally</span>
+  </span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="clearDialog">
+  <form method="dialog" class="modal">
+    <h2>Clear this note?</h2>
+    <p>The current text and title will be erased from local storage. Download it first if you want to keep it.</p>
+    <div class="row">
+      <button type="submit" class="btn" value="cancel">Cancel</button>
+      <button type="submit" class="btn primary" value="confirm">Clear note</button>
+    </div>
+  </form>
+</dialog>
+<script>
+"use strict";
+/* =====================================================================
+   Markdown -> HTML  (small, dependency-free)
+   Supports: headings, setext headings, bold/italic/strike/mark,
+   inline code, fenced code, blockquotes, nested ordered/unordered
+   lists, task lists, links, autolinks, images, tables, hr, hard breaks.
+   All input is HTML-escaped before parsing.
+   ===================================================================== */
+const Markdown = (() => {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  const safeUrl = u => {
+    const t = String(u).trim();
+    if (/^(javascript|data|vbscript):/i.test(t.replace(/[\u0000-\u001f\s]/g, ""))) return "#";
+    return t;
+  };
+  const slug = s => s.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
+
+  /* ---------------- inline ---------------- */
+  function inline(text) {
+    const codes = [];
+    let t = text.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (m, f, body) => {
+      codes.push("<code>" + body.replace(/^ | $/g, "") + "</code>");
+      return "\u0000C" + (codes.length - 1) + "\u0000";
+    });
+
+    t = t.replace(/!\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+&quot;([^&]*)&quot;)?\s*\)/g,
+      (m, alt, src, title) => '<img src="' + safeUrl(src) + '" alt="' + alt + '"' +
+        (title ? ' title="' + title + '"' : "") + ' loading="lazy">');
+
+    t = t.replace(/\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+&quot;([^&]*)&quot;)?\s*\)/g,
+      (m, label, href, title) => '<a href="' + safeUrl(href) + '"' +
+        (title ? ' title="' + title + '"' : "") +
+        ' target="_blank" rel="noopener noreferrer">' + label + "</a>");
+
+    t = t.replace(/&lt;((?:https?|mailto):[^\s&]+)&gt;/g,
+      (m, u) => '<a href="' + safeUrl(u) + '" target="_blank" rel="noopener noreferrer">' + u + "</a>");
+
+    t = t.replace(/(^|[\s(])((?:https?:\/\/)[^\s<)\u0000]+[^\s<)\u0000.,;:!?'"])/g,
+      (m, pre, u) => pre + '<a href="' + safeUrl(u) + '" target="_blank" rel="noopener noreferrer">' + u + "</a>");
+
+    t = t.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, "<strong>$1</strong>")
+         .replace(/(^|[^A-Za-z0-9_])__([^\s_](?:[^_\n]*?[^\s_])?)__(?![A-Za-z0-9_])/g, "$1<strong>$2</strong>")
+         .replace(/(^|[^A-Za-z0-9_*])\*([^\s*](?:[^*\n]*?[^\s*])?)\*(?!\*)/g, "$1<em>$2</em>")
+         .replace(/(^|[^A-Za-z0-9_])_([^\s_](?:[^_\n]*?[^\s_])?)_(?![A-Za-z0-9_])/g, "$1<em>$2</em>")
+         .replace(/~~(?=\S)([\s\S]*?\S)~~/g, "<del>$1</del>")
+         .replace(/==(?=\S)([\s\S]*?\S)==/g, "<mark>$1</mark>");
+
+    return t.replace(/\u0000C(\d+)\u0000/g, (m, i) => codes[+i]);
+  }
+
+  const RE_UL = /^(\s*)([-*+])\s+(.*)$/;
+  const RE_OL = /^(\s*)(\d{1,9})([.)])\s+(.*)$/;
+  const RE_HR = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
+  const RE_HEAD = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+  const RE_FENCE = /^\s{0,3}(```|~~~)\s*([^\s`]*)\s*$/;
+
+  const splitRow = row => row.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map(c => c.trim());
+
+  /* ---------------- table ---------------- */
+  function table(lines, i) {
+    const head = splitRow(lines[i]);
+    const delim = splitRow(lines[i + 1]);
+    if (!head.length || delim.length !== head.length ||
+        !delim.every(c => /^:?-{1,}:?$/.test(c))) return null;
+    const align = delim.map(c => (c.startsWith(":") && c.endsWith(":")) ? "center"
+                  : c.endsWith(":") ? "right" : c.startsWith(":") ? "left" : "");
+    let j = i + 2;
+    const rows = [];
+    while (j < lines.length && lines[j].includes("|") && lines[j].trim()) { rows.push(splitRow(lines[j])); j++; }
+    let html = "<table><thead><tr>";
+    head.forEach((c, k) => { html += "<th" + (align[k] ? ' style="text-align:' + align[k] + '"' : "") + ">" + inline(c) + "</th>"; });
+    html += "</tr></thead><tbody>";
+    rows.forEach(r => {
+      html += "<tr>";
+      head.forEach((_, k) => { html += "<td" + (align[k] ? ' style="text-align:' + align[k] + '"' : "") + ">" + inline(r[k] || "") + "</td>"; });
+      html += "</tr>";
+    });
+    return { html: html + "</tbody></table>", next: j };
+  }
+
+  /* ---------------- fenced code ---------------- */
+  const indentOf = l => (l.match(/^[ \t]*/)||[""])[0].length;
+
+  function fence(lines, i) {
+    const f = lines[i].match(RE_FENCE);
+    const marker = f[1], lang = f[2];
+    const close = new RegExp("^\\s{0,3}" + marker + "\\s*$");
+    const buf = [];
+    let j = i + 1;
+    while (j < lines.length && !close.test(lines[j])) { buf.push(lines[j]); j++; }
+    return { html: "<pre><code" + (lang ? ' class="language-' + esc(lang) + '"' : "") +
+                    ">" + buf.join("\n") + "</code></pre>", next: j + 1 };
+  }
+
+  /* ---------------- list (recursive, supports nesting) ---------------- */
+  function parseList(lines, i) {
+    const first = lines[i].match(RE_UL) || lines[i].match(RE_OL);
+    const baseIndent = first[1].length;
+    const ordered = /^\d/.test(first[2]);
+    const start = ordered ? parseInt(first[2], 10) : 1;
+    const items = [];
+    let j = i;
+
+    while (j < lines.length) {
+      const line = lines[j];
+      if (!line.trim()) {
+        const rest = lines.slice(j + 1).find(l => l.trim());
+        if (rest && indentOf(rest) > baseIndent) { if (items.length) items[items.length - 1].push(""); j++; continue; }
+        break;
+      }
+      const m = line.match(RE_UL) || line.match(RE_OL);
+      const ind = indentOf(line);
+      if (m && ind <= baseIndent) {
+        if (ind < baseIndent || ordered !== /^\d/.test(m[2])) break;   // different list type ends the block
+        items.push([line.replace(/^\s*([-*+]|\d{1,9}[.)])\s+/, "")]);
+        j++; continue;
+      }
+      if (ind > baseIndent && items.length) {                          // continuation / nested list
+        items[items.length - 1].push(line.slice(Math.min(ind, baseIndent + 2)));
+        j++; continue;
+      }
+      if (items.length && !m) { items[items.length - 1].push(line.trim()); j++; continue; }  // lazy continuation
+      break;
+    }
+
+    const bodies = items.map(raw => raw.join("\n"));
+    const hasTask = bodies.some(b => /^(\[[ xX]\])\s+/.test(b));
+
+    let html = ordered ? "<ol" + (start !== 1 ? ' start="' + start + '"' : "") + ">" : "<ul>";
+    for (const body of bodies) {
+      let checked = false, text = body;
+      const task = /^(\[[ xX]\])\s+([\s\S]*)$/.exec(body);
+      if (task) { checked = /[xX]/.test(task[1]); text = task[2]; }
+      const inner = itemInner(text);
+      html += hasTask
+        ? '<li class="task' + (checked ? " done" : "") + '"><input type="checkbox"' +
+          (checked ? " checked" : "") + " disabled>" + inner + "</li>"
+        : "<li>" + inner + "</li>";
+    }
+    return { html: html + (ordered ? "</ol>" : "</ul>"), next: j };
+  }
+
+  /* one list item: inline text, plus any nested lists / fences inside it */
+  function itemInner(body) {
+    const lines = body.split("\n");
+    const segs = [];
+    let para = [], k = 0;
+    const flush = () => {
+      if (!para.length) return;
+      segs.push({ block: false, html: inline(para.join("\n").replace(/ {2,}\n/g, "<br>\n")) });
+      para = [];
+    };
+    while (k < lines.length) {
+      const l = lines[k];
+      if (!l.trim()) { flush(); k++; continue; }
+      if (RE_UL.test(l) || RE_OL.test(l)) { flush(); const s = parseList(lines, k); segs.push({ block: true, html: s.html }); k = s.next; continue; }
+      if (RE_FENCE.test(l)) { flush(); const f = fence(lines, k); segs.push({ block: true, html: f.html }); k = f.next; continue; }
+      para.push(l); k++;
+    }
+    flush();
+    const loose = /\n\s*\n/.test(body);
+    return segs.map(s => s.block ? s.html : (loose ? "<p>" + s.html + "</p>" : s.html)).join("");
+  }
+
+  /* ---------------- blocks ---------------- */
+  function parseBlocks(lines) {
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+
+      if (RE_FENCE.test(line)) { const f = fence(lines, i); out.push(f.html); i = f.next; continue; }
+
+      const h = line.match(RE_HEAD);
+      if (h) {
+        const lvl = h[1].length;
+        out.push('<h' + lvl + ' id="' + slug(h[2]) + '">' + inline(h[2]) + "</h" + lvl + ">");
+        i++; continue;
+      }
+
+      if (i + 1 < lines.length && /^\s{0,3}=+\s*$/.test(lines[i + 1]) && line.trim() && !RE_HR.test(line)) {
+        out.push('<h1 id="' + slug(line) + '">' + inline(line.trim()) + "</h1>"); i += 2; continue;
+      }
+      if (i + 1 < lines.length && /^\s{0,3}-+\s*$/.test(lines[i + 1]) && line.trim() &&
+          !RE_HR.test(line) && !RE_UL.test(line) && !RE_OL.test(line)) {
+        out.push('<h2 id="' + slug(line) + '">' + inline(line.trim()) + "</h2>"); i += 2; continue;
+      }
+
+      if (RE_HR.test(line)) { out.push("<hr>"); i++; continue; }
+
+      if (/^\s{0,3}&gt;/.test(line)) {
+        const buf = [];
+        while (i < lines.length && lines[i].trim() && (/^\s{0,3}&gt;/.test(lines[i]) || (buf.length && !RE_HEAD.test(lines[i])))) {
+          buf.push(lines[i].replace(/^\s{0,3}&gt;\s?/, "")); i++;
+        }
+        out.push("<blockquote>" + parseBlocks(buf) + "</blockquote>");
+        continue;
+      }
+
+      if (line.includes("|") && i + 1 < lines.length && lines[i + 1].includes("-")) {
+        const t = table(lines, i);
+        if (t) { out.push(t.html); i = t.next; continue; }
+      }
+
+      if (RE_UL.test(line) || RE_OL.test(line)) { const l = parseList(lines, i); out.push(l.html); i = l.next; continue; }
+
+      const para = [];
+      while (i < lines.length && lines[i].trim() &&
+             !RE_HEAD.test(lines[i]) && !RE_HR.test(lines[i]) && !RE_FENCE.test(lines[i]) &&
+             !/^\s{0,3}&gt;/.test(lines[i]) && !RE_UL.test(lines[i]) && !RE_OL.test(lines[i])) {
+        para.push(lines[i]); i++;
+      }
+      if (para.length) {
+        out.push("<p>" + inline(para.join("\n").replace(/ {2,}\n/g, "<br>\n").replace(/\\\n/g, "<br>\n")) + "</p>");
+      }
+    }
+    return out.join("\n");
+  }
+
+  return {
+    render(src) {
+      const text = esc(String(src).replace(/\r\n?/g, "\n"));
+      return parseBlocks(text.split("\n"));
+    }
+  };
+})();
+/* =====================================================================
+   App
+   ===================================================================== */
+(() => {
+  const KEY = { text: "ax.scratch.text", title: "ax.scratch.title",
+                view: "ax.scratch.view", theme: "ax.scratch.theme", split: "ax.scratch.split" };
+
+  const $ = id => document.getElementById(id);
+  const editor = $("editor"), preview = $("preview"), previewInner = $("previewInner");
+  const titleEl = $("title"), wordCount = $("wordCount"), readTime = $("readTime");
+  const counts = $("counts"), charInfo = $("charInfo"), headCount = $("headCount");
+  const saveState = $("saveState"), toastEl = $("toast"), panes = $("panes"), gutter = $("gutter");
+  const clearDialog = $("clearDialog"), editorHead = document.querySelector(".editor-pane .pane-head span");
+
+  const store = {
+    get(k, fb) { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  };
+
+  /* ---------- stats (every keystroke) ---------- */
+  const countWords = s => (s.trim().match(/[^\s]+/g) || []).length;
+
+  function updateStats(src) {
+    const words = countWords(src);
+    const chars = src.length;
+    const lines = src ? src.split("\n").length : 0;
+    wordCount.textContent = words.toLocaleString();
+    charInfo.textContent = chars.toLocaleString() + " chars";
+    counts.textContent = words.toLocaleString() + " words \u00b7 " +
+                         chars.toLocaleString() + " characters \u00b7 " +
+                         lines.toLocaleString() + " lines";
+    readTime.hidden = words === 0;
+    readTime.textContent = "\u00b7 " + (words ? Math.max(1, Math.round(words / 220)) : 0) + " min read";
+  }
+
+  /* ---------- render ---------- */
+  let renderTimer = null;
+  function render(keepScroll) {
+    const src = editor.value;
+    updateStats(src);
+    const top = preview.scrollTop;
+    previewInner.innerHTML = src.trim()
+      ? Markdown.render(src)
+      : '<p class="empty">Nothing yet. Type on the left and your note appears here.</p>';
+    headCount.textContent = previewInner.querySelectorAll("h1,h2,h3,h4,h5,h6").length + " headings";
+    if (keepScroll) preview.scrollTop = top;
+  }
+  const scheduleRender = () => { clearTimeout(renderTimer); renderTimer = setTimeout(() => render(true), 50); };
+
+  /* ---------- autosave ---------- */
+  let saveTimer = null;
+  const stamp = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const paintSave = (on, label) => { saveState.innerHTML = '<span class="dot' + (on ? " on" : "") + '"></span>' + label; };
+
+  function save() {
+    const a = store.set(KEY.text, editor.value);
+    const b = store.set(KEY.title, titleEl.value);
+    paintSave(a && b, a && b ? "Autosaved locally \u00b7 " + stamp() : "Storage unavailable \u2014 not saved");
+  }
+  const scheduleSave = () => {
+    paintSave(false, "Typing\u2026");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 400);
+  };
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  /* ---------- download .md ---------- */
+  function download() {
+    const body = editor.value;
+    if (!body.trim()) { toast("Nothing to download yet"); return; }
+    const raw = (titleEl.value.trim() || body.split("\n").find(l => l.trim()) || "note")
+      .replace(/^#+\s*/, "").replace(/[^\w\d ._-]+/g, "").trim().slice(0, 60);
+    const name = raw || "note";
+    const file = /\.md$/i.test(name) ? name : name + ".md";
+    const url = URL.createObjectURL(new Blob([body], { type: "text/markdown;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = file;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("Downloaded " + file);
+  }
+
+  /* ---------- view + theme ---------- */
+  function setView(v) {
+    document.body.dataset.view = v;
+    document.querySelectorAll("[data-view-btn]").forEach(b =>
+      b.setAttribute("aria-pressed", String(b.dataset.viewBtn === v)));
+    store.set(KEY.view, v);
+  }
+  const setTheme = t => { document.documentElement.dataset.theme = t; store.set(KEY.theme, t); };
+
+  /* ---------- formatting helpers ---------- */
+  function wrapSelection(before, after, placeholder) {
+    const ta = editor, s = ta.selectionStart, e = ta.selectionEnd, val = ta.value;
+    const sel = val.slice(s, e) || placeholder;
+    const already = val.slice(Math.max(0, s - before.length), s) === before && val.slice(e, e + after.length) === after;
+    if (already) {
+      ta.value = val.slice(0, s - before.length) + sel + val.slice(e + after.length);
+      ta.setSelectionRange(s - before.length, s - before.length + sel.length);
+    } else {
+      ta.value = val.slice(0, s) + before + sel + after + val.slice(e);
+      ta.setSelectionRange(s + before.length, s + before.length + sel.length);
+    }
+    ta.focus(); scheduleRender(); scheduleSave();
+  }
+
+  function prefixLines(prefix) {
+    const ta = editor, s = ta.selectionStart, e = ta.selectionEnd, val = ta.value;
+    const start = val.lastIndexOf("\n", s - 1) + 1;
+    const nl = val.indexOf("\n", e);
+    const end = nl === -1 ? val.length : nl;
+    const block = val.slice(start, end);
+    const on = block.split("\n").every(l => l.startsWith(prefix));
+    const next = block.split("\n").map(l => on ? l.slice(prefix.length) : prefix + l).join("\n");
+    ta.value = val.slice(0, start) + next + val.slice(end);
+    ta.setSelectionRange(start, start + next.length);
+    ta.focus(); scheduleRender(); scheduleSave();
+  }
+
+  /* ---------- events ---------- */
+  editor.addEventListener("input", () => { scheduleRender(); scheduleSave(); });
+  titleEl.addEventListener("input", scheduleSave);
+
+  $("btnDownload").addEventListener("click", download);
+  $("btnFormat").addEventListener("click", () => wrapSelection("**", "**", "bold text"));
+  $("btnItalic").addEventListener("click", () => wrapSelection("*", "*", "italic text"));
+  $("btnCode").addEventListener("click", () => wrapSelection("`", "`", "code"));
+  $("btnTheme").addEventListener("click", () =>
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+  document.querySelectorAll("[data-view-btn]").forEach(b =>
+    b.addEventListener("click", () => setView(b.dataset.viewBtn)));
+
+  $("btnClear").addEventListener("click", () => {
+    if (!editor.value.trim() && !titleEl.value.trim()) { toast("Already empty"); return; }
+    clearDialog.showModal();
+  });
+  clearDialog.addEventListener("close", () => {
+    if (clearDialog.returnValue !== "confirm") return;
+    editor.value = ""; titleEl.value = "";
+    save(); render(false); toast("Note cleared"); editor.focus();
+  });
+
+  editorHead.addEventListener("click", () => {
+    const pane = document.getElementById("editorPane");
+    const on = pane.classList.toggle("focus");
+    editorHead.textContent = on ? "Focus mode" : "Markdown";
+  });
+
+  editor.addEventListener("keydown", ev => {
+    const mod = ev.metaKey || ev.ctrlKey;
+    if (ev.key === "Tab" && !mod) {
+      ev.preventDefault();
+      const s = editor.selectionStart, e = editor.selectionEnd;
+      if (s !== e && editor.value.slice(s, e).indexOf("\n") !== -1) { prefixLines("  "); return; }
+      editor.setRangeText("  ", s, e, "end");
+      scheduleRender(); scheduleSave();
+      return;
+    }
+    if (ev.key === "Enter" && !ev.shiftKey && !mod && editor.selectionStart === editor.selectionEnd) {
+      const ls = editor.value.lastIndexOf("\n", editor.selectionStart - 1) + 1;
+      const line = editor.value.slice(ls, editor.selectionStart);
+      const cont = line.match(/^(\s*)([-*+]\s|\[[ xX]\]\s|\d{1,9}[.)]\s)/);
+      if (!cont) return;
+      ev.preventDefault();
+      if (line.trim() === cont[2].trim()) {
+        editor.setRangeText("", ls, editor.selectionStart, "end");
+      } else {
+        const bullet = cont[2].replace(/\d{1,9}(?=[.)])/, m => String(+m + 1));
+        editor.setRangeText("\n" + cont[1] + bullet, editor.selectionStart, editor.selectionEnd, "end");
+      }
+      scheduleRender(); scheduleSave();
+    }
+  });
+
+  document.addEventListener("keydown", ev => {
+    if (!(ev.metaKey || ev.ctrlKey)) return;
+    const k = ev.key.toLowerCase();
+    const inEditor = document.activeElement === editor;
+    if (k === "s") { ev.preventDefault(); download(); }
+    else if (k === "b" && inEditor) { ev.preventDefault(); wrapSelection("**", "**", "bold text"); }
+    else if (k === "i" && inEditor) { ev.preventDefault(); wrapSelection("*", "*", "italic text"); }
+    else if (k === "e" && inEditor) { ev.preventDefault(); wrapSelection("`", "`", "code"); }
+    else if (k === "k" && inEditor) { ev.preventDefault(); wrapSelection("[", "](https://)", "link text"); }
+    else if (k === "/") { ev.preventDefault(); setView(document.body.dataset.view === "preview" ? "split" : "preview"); }
+  });
+
+  /* ---------- draggable divider ---------- */
+  let dragging = false;
+  function setSplit(pct) {
+    const p = Math.min(80, Math.max(20, pct));
+    document.documentElement.style.setProperty("--editor-w", p + "%");
+    store.set(KEY.split, String(p));
+  }
+  gutter.addEventListener("pointerdown", ev => {
+    dragging = true; gutter.classList.add("dragging");
+    try { gutter.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  gutter.addEventListener("pointermove", ev => {
+    if (!dragging) return;
+    const r = panes.getBoundingClientRect();
+    if (r.width) setSplit(((ev.clientX - r.left) / r.width) * 100);
+  });
+  const stopDrag = () => { dragging = false; gutter.classList.remove("dragging"); };
+  gutter.addEventListener("pointerup", stopDrag);
+  gutter.addEventListener("pointercancel", stopDrag);
+  gutter.addEventListener("dblclick", () => setSplit(50));
+  gutter.addEventListener("keydown", ev => {
+    const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--editor-w")) || 50;
+    if (ev.key === "ArrowLeft") { setSplit(cur - 3); ev.preventDefault(); }
+    if (ev.key === "ArrowRight") { setSplit(cur + 3); ev.preventDefault(); }
+  });
+
+  window.addEventListener("beforeunload", () => { clearTimeout(saveTimer); save(); });
+
+  /* ---------- boot ---------- */
+  const SAMPLE = [
+    "# Markdown Scratchpad",
+    "",
+    "A distraction-free editor. Everything you type is **autosaved in your browser** \u2014",
+    "no account, no server, nothing uploaded.",
+    "",
+    "## What it does",
+    "",
+    "- Live preview while you type",
+    "- Word, character and line counts in the header",
+    "- `Download .md` exports the current note",
+    "- Drag the divider between the two panes",
+    "",
+    "## Cheatsheet",
+    "",
+    "| Syntax | Result |",
+    "| --- | :--- |",
+    "| `*italic*` | *italic* |",
+    "| `**bold**` | **bold** |",
+    "| `~~strike~~` | ~~strike~~ |",
+    "| `[link](https://example.com)` | [link](https://example.com) |",
+    "",
+    "1. Ordered lists",
+    "2. Nest by indenting",
+    "   - like this",
+    "   - and this",
+    "",
+    "- [x] Write the note",
+    "- [ ] Download it later",
+    "",
+    "> Blockquotes are handy for the bits you want to keep.",
+    "",
+    "```js",
+    'const text = localStorage.getItem("ax.scratch.text") || "";',
+    'console.log(text.split("\\n").length + " lines");',
+    "```",
+    "",
+    "Inline `code`, bare links like https://example.com, and a rule:",
+    "",
+    "---",
+    "",
+    "Setext headings work too.",
+    "",
+    "Second level",
+    "-------------",
+    ""
+  ].join("\n");
+
+  const saved = store.get(KEY.text, null);
+  if (saved !== null && saved !== "") {
+    editor.value = saved;
+    titleEl.value = store.get(KEY.title, "");
+    paintSave(true, "Restored from local storage");
+  } else {
+    editor.value = SAMPLE;
+    titleEl.value = "Welcome to your scratchpad";
+    paintSave(false, "Sample note \u2014 clear it or start typing");
+  }
+
+  setView(store.get(KEY.view, "split"));
+  setTheme(store.get(KEY.theme,
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  setSplit(parseFloat(store.get(KEY.split, "50")) || 50);
+  render(false);
+  editor.focus();
+})();
+</script>
+</body>
+</html>

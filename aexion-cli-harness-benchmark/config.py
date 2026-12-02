@@ -3,6 +3,8 @@ config.py - Benchmark Configuration
 Every value can be overridden with an environment variable (shown in brackets) so you
 never have to edit this file to point at a different server/model/binary.
 """
+from __future__ import annotations
+
 import os
 import shlex
 import tempfile
@@ -39,6 +41,22 @@ class HarnessSpec:
     args_template: list[str]
     env_overrides: dict[str, str] = field(default_factory=dict)
     notes: str = ""
+    # If set, drive the harness's interactive REPL in a pseudo-terminal instead of a
+    # one-shot run: send these slash commands, then the task, then quit (POSIX only).
+    repl_setup: list[str] | None = None
+    repl_exit: str = "/exit"
+    # If set ("pi" or "opencode"), run the harness's full-screen interactive UI in a
+    # pseudo-terminal with the task as its first message, and read the harness's own
+    # session store to tell when the task has finished (POSIX only).
+    tui: str | None = None
+
+
+def _repl_setup(env_var: str) -> list[str] | None:
+    """BENCH_AEXION_REPL_SETUP='/model {model};/context 64k' -> ['/model <model>', '/context 64k']."""
+    raw = os.environ.get(env_var)
+    if raw is None:
+        return None
+    return [c.strip().replace("{model}", MODEL_NAME) for c in raw.split(";") if c.strip()]
 
 
 def _args(env_var: str, default: list[str]) -> list[str]:
@@ -61,6 +79,9 @@ HARNESSES: dict[str, HarnessSpec] = {
             "OPENAI_BASE_URL": API_BASE_URL,
             "OPENAI_API_KEY": API_KEY,
         },
+        # Interactive mode [BENCH_AEXION_REPL_SETUP]: e.g. '/model {model};/context 64k' with
+        # BENCH_AEXION_ARGS='--dangerously-skip-approvals'. One-shot `-a` ignores /context.
+        repl_setup=_repl_setup("BENCH_AEXION_REPL_SETUP"),
     ),
     "aider": HarnessSpec(
         name="aider",
@@ -83,6 +104,8 @@ HARNESSES: dict[str, HarnessSpec] = {
             "{prompt}",
         ]),
         env_overrides={"OPENAI_BASE_URL": API_BASE_URL, "OPENAI_API_KEY": API_KEY},
+        # Interactive TUI [BENCH_OPENCODE_TUI=1], e.g. BENCH_OPENCODE_ARGS='--auto --prompt {prompt} {workspace}'
+        tui="opencode" if os.environ.get("BENCH_OPENCODE_TUI") == "1" else None,
         notes="opencode uses ~/.config/opencode/opencode.json for provider config. "
               "Model reference is ollama/<model>. qwen3.8:27b added with _launch=true.",
     ),
@@ -103,6 +126,8 @@ HARNESSES: dict[str, HarnessSpec] = {
             "{prompt}",
         ]),
         env_overrides={"PI_OFFLINE": "1"},  # skip startup update checks / network
+        # Interactive TUI [BENCH_PI_TUI=1], e.g. BENCH_PI_ARGS='--model M --session-dir {session_dir} {prompt}'
+        tui="pi" if os.environ.get("BENCH_PI_TUI") == "1" else None,
         notes="pi (pi.dev) non-interactive mode. Provider+model come from ~/.pi/agent "
               "config (ollama @ :11434). The pi-llama-cpp extension warns about :8080 "
               "but does not block runs when --provider/--model are passed explicitly.",
