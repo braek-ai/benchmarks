@@ -205,3 +205,7 @@ python tools/make_pdf_report.py --results <results.json> --out report.pdf   # si
 - **One reviewer per task.** The web-app review was blind and every deduction cites a test or a line of code, but it's one model's judgement.
 - **Harness defaults were kept.** On Flash-Next, AEXION-CLI sends temperature 0.7, and opencode and pi get the server's 1.0.
 - **Time limits shape the web-app results.** Several agents were still working when they were stopped.
+
+## License
+
+[MIT](../LICENSE).
