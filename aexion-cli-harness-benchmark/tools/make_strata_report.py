@@ -3,11 +3,11 @@ make_strata_report.py - Build results/benchmark_comparison_report_strata.pdf
 
 Two models, the same three harnesses (AEXION-CLI, opencode, pi) and the same 14 tasks:
   1. Qwen3.8-Flash-Next IQ3_S on Strata (Mac Studio), interactive mode, 64K context
-       results/strata-aexion-interactive/results.json, results/strata-oc-pi-interactive/results.json
-       results/strata-html-quality/            blind, browser-tested web-app scores + screenshots
+       results/qwen3.8-flash-next-strata/{aexion-interactive,opencode-pi-interactive}/results.json
+       results/qwen3.8-flash-next-strata/quality-review/   blind, browser-tested web-app scores + screenshots
   2. qwen3.8:27b on Ollama (RTX A6000 workstation), one-shot mode
-       results/last_run_results.json
-       results/qwen3.8-27b-html-quality/        blind, browser-tested web-app scores + screenshots
+       results/qwen3.8-27b-ollama/results.json
+       results/qwen3.8-27b-ollama/quality-review/          blind, browser-tested web-app scores + screenshots
 
 Writes the report as HTML, then prints it to PDF with headless Chrome (no Python deps).
   python tools/make_strata_report.py [--chrome PATH] [--keep-html]
@@ -28,6 +28,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
+FLASH = RES / "qwen3.8-flash-next-strata"
+Q27 = RES / "qwen3.8-27b-ollama"
 OUT = RES / "benchmark_comparison_report_strata.pdf"
 
 HARNESSES = ["aexion-cli", "opencode", "pi"]
@@ -41,8 +43,8 @@ MODELS = [
     {
         "key": "flash", "num": 1, "name": "Qwen3.8-Flash-Next IQ3_S", "short": "Flash-Next IQ3_S",
         "where": "Strata on a Mac Studio", "mode": "interactive",
-        "runs": [RES / "strata-aexion-interactive" / "results.json", RES / "strata-oc-pi-interactive" / "results.json"],
-        "quality": RES / "strata-html-quality", "py_limit": 300, "html_limit": 900,
+        "runs": [FLASH / "aexion-interactive" / "results.json", FLASH / "opencode-pi-interactive" / "results.json"],
+        "quality": FLASH / "quality-review", "py_limit": 300, "html_limit": 900,
         "setup": {
             "Model": "qwen3.8-flash-next-iq3_s: Qwen3.8-Flash-Next, a mixture-of-experts model, IQ3_S quantisation",
             "Server": "Strata Terminal 0.2.23, preset <code>IQ3_S 64K</code>: 65,536-token context, one slot",
@@ -58,8 +60,8 @@ MODELS = [
     {
         "key": "q27", "num": 2, "name": "qwen3.8:27b", "short": "qwen3.8:27b",
         "where": "Ollama on an RTX A6000 workstation", "mode": "one-shot",
-        "runs": [RES / "last_run_results.json"],
-        "quality": RES / "qwen3.8-27b-html-quality", "py_limit": 300, "html_limit": 300,
+        "runs": [Q27 / "results.json"],
+        "quality": Q27 / "quality-review", "py_limit": 300, "html_limit": 300,
         "setup": {
             "Model": "qwen3.8:27b: a 27B dense model, Q4_K_M quantisation (Ollama)",
             "Server": "Ollama, OpenAI-compatible API on localhost:11434",
@@ -477,16 +479,16 @@ def build_html(models: list[dict]) -> str:
       <h2>Reproduce</h2>
       <ol>
         <li><b>Model 1:</b> <code>strata launch --preset "IQ3_S 64K"</code>, then <code>strata connect opencode --write</code> and <code>strata connect pi --write</code>. Set the reply cap to 16,384 in both, and opencode's input limit to 49,152.
-            Then run <code>results/strata-aexion-interactive/run_aexion_repl.sh</code> and <code>results/strata-oc-pi-interactive/run_oc_pi_tui.sh</code>.</li>
-        <li><b>Model 2:</b> <code>ollama pull qwen3.8:27b</code>, then <code>python run_ollama.py</code> (see the repo README).</li>
-        <li><b>This report:</b> <code>python tools/make_strata_report.py</code>. It needs Google Chrome.</li>
+            Then, in <code>results/qwen3.8-flash-next-strata/</code>, run <code>aexion-interactive/run_aexion_repl.sh</code> and <code>opencode-pi-interactive/run_oc_pi_tui.sh</code>.</li>
+        <li><b>Model 2:</b> <code>ollama pull qwen3.8:27b</code>, then <code>python run_ollama.py --only aexion-cli,opencode,pi</code> (see the repo README).</li>
+        <li><b>This report:</b> <code>python tools/make_strata_report.py</code>. It needs Google Chrome or Microsoft Edge.</li>
       </ol>
       <h3>Files</h3>
       <table class="kv">
-        <tr><th>Model 1 runs</th><td><code>results/strata-aexion-interactive/</code> and <code>results/strata-oc-pi-interactive/</code>: results, a log per task, the apps</td></tr>
-        <tr><th>Model 2 run</th><td><code>results/last_run_results.json</code>, <code>logs/</code>, <code>results/html_apps_generated/</code></td></tr>
-        <tr><th>Quality reviews</th><td><code>results/strata-html-quality/</code> and <code>results/qwen3.8-27b-html-quality/</code>: scores.json, blind_mapping.json, screenshots</td></tr>
-        <tr><th>Discarded run</th><td><code>results/strata/</code>: the first Flash-Next one-shot run, kept for the record and marked as unfair</td></tr>
+        <tr><th>Model 1 runs</th><td><code>results/qwen3.8-flash-next-strata/</code>: <code>aexion-interactive/</code> and <code>opencode-pi-interactive/</code>, each with results, a log per task and the apps</td></tr>
+        <tr><th>Model 2 run</th><td><code>results/qwen3.8-27b-ollama/</code>: results.json, a log per task, the apps</td></tr>
+        <tr><th>Quality reviews</th><td><code>quality-review/</code> in each model's folder: scores.json, blind_mapping.json, screenshots</td></tr>
+        <tr><th>Discarded run</th><td><code>results/qwen3.8-flash-next-strata/one-shot-superseded/</code>: the first Flash-Next one-shot run, kept for the record and marked as unfair</td></tr>
       </table>
     """
     pages = [page(cover, "cover"), page(setup), page(overview), *sections, page(caveats)]

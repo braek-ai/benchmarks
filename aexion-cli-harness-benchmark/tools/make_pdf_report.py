@@ -1,17 +1,19 @@
 """
 make_pdf_report.py - Render the benchmark results into a clean comparison PDF.
 
-Reads:
-  last_run_results.json   (the results.json from the latest run, copied into this folder)
-  tasks.py                (task prompts / categories)
+A simple pass/fail PDF for one run (needs `pip install reportlab`). This is how the
+PDFs in results/qwen3.8-27b-ollama/reports/ were made. The two-model report is
+tools/make_strata_report.py.
 
-Writes:
-  benchmark_comparison_report.pdf
+  python tools/make_pdf_report.py [--results RESULTS_JSON] [--out PDF]
 
-Works for any number of harnesses (aexion-cli, pi, aider, ...).
+Defaults: results/qwen3.8-27b-ollama/results.json -> benchmark_comparison_report.pdf
+in the current folder. Works for any number of harnesses (aexion-cli, pi, aider, ...).
 """
+import argparse
 import json
 import os
+import sys
 from datetime import datetime
 
 from reportlab.lib import colors
@@ -28,11 +30,12 @@ from reportlab.platypus import (
 )
 from reportlab.graphics.shapes import Drawing, Rect, String, Line
 
-from tasks import TASKS
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from tasks import TASKS  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS_PATH = os.path.join(HERE, "last_run_results.json")
-OUTPUT_PATH = os.path.join(HERE, "benchmark_comparison_report.pdf")
+RESULTS_PATH = os.path.join(ROOT, "results", "qwen3.8-27b-ollama", "results.json")
+OUTPUT_PATH = os.path.abspath("benchmark_comparison_report.pdf")
 
 ACCENT = colors.HexColor("#1a5fb4")
 PASS_GREEN = colors.HexColor("#1e7d32")
@@ -353,6 +356,12 @@ def build_pdf(data):
 
 
 def main():
+    global RESULTS_PATH, OUTPUT_PATH
+    ap = argparse.ArgumentParser(description="Render one run's results.json as a PDF.")
+    ap.add_argument("--results", default=RESULTS_PATH, help="a results.json written by runner.py")
+    ap.add_argument("--out", default=OUTPUT_PATH, help="where to write the PDF")
+    a = ap.parse_args()
+    RESULTS_PATH, OUTPUT_PATH = os.path.abspath(a.results), os.path.abspath(a.out)
     data = load_results()
     out = build_pdf(data)
     print(f"PDF written: {out}")

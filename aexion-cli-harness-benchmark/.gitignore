@@ -3,3 +3,11 @@ __pycache__/
 *.pyo
 .DS_Store
 Thumbs.db
+.venv/
+node_modules/
+
+# Written by runner.py when run from this folder (copies of the per-task logs)
+/logs/
+# Written by tools/make_pdf_report.py and tools/make_strata_report.py --keep-html
+/benchmark_comparison_report.pdf
+/results/benchmark_comparison_report_strata.html
