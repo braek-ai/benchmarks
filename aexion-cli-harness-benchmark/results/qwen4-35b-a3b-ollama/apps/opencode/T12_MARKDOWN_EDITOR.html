@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Markdown Scratchpad</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --border: #e6e4e1;
+    --text: #1f1e1c;
+    --text-soft: #6f6c68;
+    --accent: #4f46e5;
+    --accent-soft: rgba(79, 70, 229, 0.16);
+    --btn: #4f46e5;
+    --code-bg: #f1f0ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101114;
+      --surface: #16171b;
+      --border: #27282e;
+      --text: #e8e8ea;
+      --text-soft: #9a9aa3;
+      --accent: #8b93f8;
+      --accent-soft: rgba(139, 147, 248, 0.18);
+      --btn: #6366f1;
+      --code-bg: #1c1d22;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ---------- header ---------- */
+  header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 54px;
+    padding: 0 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--btn);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .v-divider { width: 1px; height: 18px; background: var(--border); }
+  #word-count {
+    font-size: 12.5px;
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .save-state {
+    font-size: 12px;
+    color: var(--text-soft);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  #download-btn {
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--btn);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: filter 0.12s ease, transform 0.05s ease;
+  }
+  #download-btn:hover { filter: brightness(1.1); }
+  #download-btn:active { filter: brightness(0.94); transform: translateY(1px); }
+  #download-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- split panes ---------- */
+  main { flex: 1; display: flex; min-height: 0; }
+  .pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .preview-pane { border-left: 1px solid var(--border); }
+  .pane-label {
+    flex: none;
+    padding: 12px 20px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    opacity: 0.85;
+  }
+
+  #editor {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--text);
+    caret-color: var(--accent);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13.5px;
+    line-height: 1.8;
+    padding: 4px 20px 48px;
+    tab-size: 2;
+  }
+  #editor::placeholder { color: var(--text-soft); opacity: 0.6; }
+
+  .preview-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 24px 64px;
+  }
+
+  /* ---------- preview typography ---------- */
+  .markdown-body {
+    max-width: 720px;
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+  .markdown-body:empty::before {
+    content: "Nothing to preview yet — start typing on the left.";
+    color: var(--text-soft);
+    opacity: 0.7;
+  }
+  .markdown-body > :first-child { margin-top: 0; }
+  .markdown-body h1, .markdown-body h2, .markdown-body h3,
+  .markdown-body h4, .markdown-body h5, .markdown-body h6 {
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+    margin: 1.6em 0 0.5em;
+  }
+  .markdown-body h1 { font-size: 1.85em; margin-top: 1.1em; }
+  .markdown-body h2 { font-size: 1.4em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+  .markdown-body h3 { font-size: 1.17em; }
+  .markdown-body h4 { font-size: 1.04em; }
+  .markdown-body h5 { font-size: 0.95em; }
+  .markdown-body h6 { font-size: 0.9em; color: var(--text-soft); }
+  .markdown-body p { margin: 0 0 1em; }
+  .markdown-body a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent-soft);
+  }
+  .markdown-body a:hover { border-bottom-color: var(--accent); }
+  .markdown-body strong { font-weight: 650; }
+  .markdown-body del { color: var(--text-soft); }
+  .markdown-body code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 6px;
+  }
+  .markdown-body pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 0 0 1.2em;
+  }
+  .markdown-body pre code {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .markdown-body blockquote {
+    margin: 1.2em 0;
+    padding: 0.1em 0 0.1em 1.1em;
+    border-left: 3px solid var(--accent);
+    color: var(--text-soft);
+  }
+  .markdown-body blockquote > :last-child { margin-bottom: 0; }
+  .markdown-body ul, .markdown-body ol { margin: 0 0 1em; padding-left: 1.6em; }
+  .markdown-body li { margin: 0.3em 0; }
+  .markdown-body li::marker { color: var(--text-soft); }
+  .markdown-body li.task { list-style: none; margin-left: -1.35em; }
+  .markdown-body li.task input[type="checkbox"] {
+    accent-color: var(--accent);
+    margin: 0 0.5em 0 0;
+    transform: translateY(1px);
+  }
+  .markdown-body hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 2.2em 0;
+  }
+  .markdown-body img { max-width: 100%; border-radius: 8px; }
+
+  /* ---------- narrow screens ---------- */
+  @media (max-width: 720px) {
+    main { flex-direction: column; }
+    .preview-pane { border-left: 0; border-top: 1px solid var(--border); }
+    #word-count { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <h1>Markdown Note</h1>
+  </div>
+  <span class="v-divider" aria-hidden="true"></span>
+  <span id="word-count" title="Words in this note">0 words</span>
+  <div class="header-actions">
+    <span id="save-state" class="save-state" role="status">Saved</span>
+    <button id="download-btn" type="button" title="Download this note as a .md file">Download .md</button>
+  </div>
+</header>
+
+<main>
+  <section class="pane editor-pane">
+    <div class="pane-label">Markdown</div>
+    <textarea id="editor" placeholder="Start typing…" spellcheck="false" aria-label="Markdown editor"></textarea>
+  </section>
+  <section class="pane preview-pane">
+    <div class="pane-label">Preview</div>
+    <div class="preview-scroll">
+      <div id="preview" class="markdown-body" aria-label="Rendered preview" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+
+/* ================= tiny markdown renderer ================= */
+
+function escapeHtml(s) {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* Inline spans. Input must already be HTML-escaped. */
+function renderInline(text) {
+  const stash = [];
+  // 1. protect code spans
+  text = text.replace(/`([^`]+)`/g, function (_, c) {
+    stash.push(c);
+    return '\u0001' + (stash.length - 1) + '\u0001';
+  });
+  // 2. autolinks <https://…>
+  text = text.replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g,
+    '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  // 3. images
+  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1">');
+  // 4. links
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]*)\)/g, function (_, t, href) {
+    if (/^\s*javascript:/i.test(href)) return t;
+    return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + t + '</a>';
+  });
+  // 5. bold / italic / strikethrough
+  text = text.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/(^|[^\w_])__([^_]+)__/g, '$1<strong>$2</strong>');
+  text = text.replace(/(^|[^\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  text = text.replace(/(^|[^\w_])_([^_\s][^_]*)_/g, '$1<em>$2</em>');
+  text = text.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  // 6. restore code spans
+  text = text.replace(/\u0001(\d+)\u0001/g, function (_, i) {
+    return '<code>' + stash[+i] + '</code>';
+  });
+  return text;
+}
+
+/* Block renderer: headings, lists (nested + task items), blockquotes,
+   fenced code, horizontal rules, paragraphs. */
+function renderMarkdown(src) {
+  const lines = String(src).replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  const listStack = [];
+  let para = [];
+  let inFence = false, fenceChar = '', fenceLen = 0, codeBuf = [];
+  let i = 0;
+
+  function flushPara() {
+    if (!para.length) return;
+    const raw = escapeHtml(para.join('\n'));
+    out.push('<p>' + renderInline(raw).replace(/\n/g, '<br>') + '</p>');
+    para = [];
+  }
+
+  function closeLists() {
+    while (listStack.length) {
+      const t = listStack.pop();
+      if (t.liOpen) out.push('</li>');
+      out.push('</' + t.type + '>');
+    }
+  }
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // fenced code blocks
+    const fence = line.match(/^\s*(`{3,}|~{3,})\s*(\S*)\s*$/);
+    if (fence && !inFence) {
+      flushPara();
+      closeLists();
+      inFence = true;
+      fenceChar = fence[1][0];
+      fenceLen = fence[1].length;
+      codeBuf = [];
+      i++;
+      continue;
+    }
+    if (inFence) {
+      if (fence && fence[1][0] === fenceChar && fence[1].length >= fenceLen && !fence[2]) {
+        out.push('<pre><code>' + escapeHtml(codeBuf.join('\n')) + '</code></pre>');
+        inFence = false;
+      } else {
+        codeBuf.push(line);
+      }
+      i++;
+      continue;
+    }
+
+    // blank line
+    if (!line.trim()) {
+      flushPara();
+      closeLists();
+      i++;
+      continue;
+    }
+
+    // heading
+    const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if (heading) {
+      flushPara();
+      closeLists();
+      const lvl = heading[1].length;
+      out.push('<h' + lvl + '>' + renderInline(escapeHtml(heading[2])) + '</h' + lvl + '>');
+      i++;
+      continue;
+    }
+
+    // horizontal rule
+    if (/^\s{0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line)) {
+      flushPara();
+      closeLists();
+      out.push('<hr>');
+      i++;
+      continue;
+    }
+
+    // blockquote (recursively rendered)
+    if (/^\s{0,3}>/.test(line)) {
+      flushPara();
+      closeLists();
+      const buf = [];
+      while (i < lines.length && /^\s{0,3}>/.test(lines[i])) {
+        buf.push(lines[i].replace(/^\s{0,3}>\s?/, ''));
+        i++;
+      }
+      out.push('<blockquote>\n' + renderMarkdown(buf.join('\n')) + '\n</blockquote>');
+      continue;
+    }
+
+    // list items (unordered, ordered, nested, task items)
+    const item = line.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+    if (item) {
+      flushPara();
+      const indent = item[1].replace(/\t/g, '    ').length;
+      const ordered = /^\d/.test(item[2]);
+      const type = ordered ? 'ol' : 'ul';
+      const startNum = ordered ? parseInt(item[2], 10) : 1;
+
+      // close deeper lists
+      while (listStack.length && indent < listStack[listStack.length - 1].indent) {
+        const t = listStack.pop();
+        if (t.liOpen) out.push('</li>');
+        out.push('</' + t.type + '>');
+      }
+      let top = listStack[listStack.length - 1];
+      // same indent, different list type -> switch
+      if (top && indent === top.indent && top.type !== type) {
+        if (top.liOpen) { out.push('</li>'); top.liOpen = false; }
+        out.push('</' + top.type + '>');
+        listStack.pop();
+        top = null;
+      }
+      if (!top || indent > top.indent) {
+        const startAttr = (type === 'ol' && startNum !== 1) ? ' start="' + startNum + '"' : '';
+        out.push('<' + type + startAttr + '>');
+        listStack.push({ indent: indent, type: type, liOpen: false });
+      } else if (top.liOpen) {
+        out.push('</li>');
+      }
+
+      const cb = item[3].match(/^\[([ xX])\]\s+(.*)$/);
+      if (cb) {
+        out.push('<li class="task"><input type="checkbox" disabled' +
+          (cb[1].toLowerCase() === 'x' ? ' checked' : '') + '> ' +
+          renderInline(escapeHtml(cb[2])));
+      } else {
+        out.push('<li>' + renderInline(escapeHtml(item[3])));
+      }
+      listStack[listStack.length - 1].liOpen = true;
+      i++;
+      continue;
+    }
+
+    // paragraph line
+    para.push(line.trim());
+    i++;
+  }
+
+  if (inFence && codeBuf.length) {
+    out.push('<pre><code>' + escapeHtml(codeBuf.join('\n')) + '</code></pre>');
+  }
+  flushPara();
+  closeLists();
+  return out.join('\n');
+}
+
+/* ================= app ================= */
+
+const STORAGE_KEY = 'md-scratchpad-note-v1';
+
+const DEFAULT_NOTE = `# Welcome to your scratchpad
+
+Everything you type is **saved automatically** in this browser — close the tab and come right back.
+
+## Try it out
+
+- **Bold**, *italic*, and ~~strikethrough~~
+- \`inline code\`, plus fenced code blocks
+- Links, like [example.com](https://example.com)
+- Lists — ordered, unordered, and nested
+
+> Tip: press **Tab** to indent, **⌘S / Ctrl+S** to save, and the download button to export a \`.md\` file.
+
+## A little code
+
+\`\`\`js
+const idea = "write it down";
+console.log(idea);
+\`\`\`
+
+## Today
+
+- [x] Open the scratchpad
+- [ ] Write something wonderful
+- [ ] Take a break
+
+---
+
+1. First, capture the thought
+2. Then, shape it
+   - nested details live here
+3. Finally, let it go
+`.trim();
+
+const editorEl = document.getElementById('editor');
+const previewEl = document.getElementById('preview');
+const wordCountEl = document.getElementById('word-count');
+const saveStateEl = document.getElementById('save-state');
+const downloadBtn = document.getElementById('download-btn');
+
+let saveTimer = null;
+let statusTimer = null;
+
+function countWords(text) {
+  const t = text.trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+function flashStatus(msg) {
+  clearTimeout(statusTimer);
+  saveStateEl.textContent = msg;
+  if (msg !== 'Saving…') {
+    statusTimer = setTimeout(function () { saveStateEl.textContent = 'Saved'; }, 2200);
+  }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, editorEl.value);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function scheduleSave() {
+  flashStatus('Saving…');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    saveStateEl.textContent = persist() ? 'Saved' : 'Could not save';
+  }, 350);
+}
+
+function render() {
+  const text = editorEl.value;
+  previewEl.innerHTML = renderMarkdown(text);
+  const words = countWords(text);
+  wordCountEl.textContent = words.toLocaleString() + (words === 1 ? ' word' : ' words');
+  scheduleSave();
+}
+
+function downloadNote() {
+  const text = editorEl.value;
+  const heading = text.match(/^\s*#{1,6}\s+(.+?)\s*#*\s*$/m);
+  const slug = heading
+    ? heading[1].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
+    : '';
+  const name = (slug || 'note') + '.md';
+
+  const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+
+  clearTimeout(saveTimer);
+  saveStateEl.textContent = 'Downloaded ' + name;
+  statusTimer = setTimeout(function () { saveStateEl.textContent = 'Saved'; }, 2200);
+}
+
+editorEl.addEventListener('input', render);
+downloadBtn.addEventListener('click', downloadNote);
+
+editorEl.addEventListener('keydown', function (e) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    clearTimeout(saveTimer);
+    saveStateEl.textContent = persist() ? 'Saved' : 'Could not save';
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = editorEl.selectionStart;
+    const end = editorEl.selectionEnd;
+    editorEl.value = editorEl.value.slice(0, start) + '  ' + editorEl.value.slice(end);
+    editorEl.selectionStart = editorEl.selectionEnd = start + 2;
+    render();
+  }
+});
+
+/* restore the note (or seed the welcome note), then render */
+const saved = localStorage.getItem(STORAGE_KEY);
+editorEl.value = saved !== null ? saved : DEFAULT_NOTE;
+render();
+</script>
+</body>
+</html>

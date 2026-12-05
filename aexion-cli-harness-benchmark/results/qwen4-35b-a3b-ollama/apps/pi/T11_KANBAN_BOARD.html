@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban Board</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #1a1d27;
+    --panel-hover: #22263333;
+    --card: #242837;
+    --card-hover: #2c3145;
+    --text: #e8eaf2;
+    --text-dim: #9aa0b4;
+    --accent: #7c6cff;
+    --accent-soft: #7c6cff2a;
+    --danger: #ff5c72;
+    --done: #3ecf8e;
+    --radius: 14px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --transition: 180ms cubic-bezier(.4, 0, .2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #1e2233 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px 28px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand .logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #b061ff);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+  .brand span.sub { display: block; font-size: 12px; color: var(--text-dim); font-weight: 400; }
+
+  .toolbar { display: flex; gap: 10px; }
+
+  .btn {
+    border: 1px solid #2e3346;
+    background: var(--panel);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), transform var(--transition), border-color var(--transition);
+  }
+  .btn:hover { background: var(--card-hover); transform: translateY(-1px); border-color: #3b415c; }
+  .btn:active { transform: translateY(0); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), #9a5cff);
+    border-color: transparent;
+  }
+  .btn.primary:hover { filter: brightness(1.1); }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(260px, 1fr));
+    gap: 20px;
+    padding: 8px 28px 28px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .column {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 320px;
+    border: 1px solid #23283a;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .column.drag-over {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+  }
+
+  .column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px;
+  }
+
+  .column-header h2 {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .col-todo .dot { background: #7c6cff; }
+  .col-doing .dot { background: #ffb020; }
+  .col-done .dot { background: var(--done); }
+
+  .count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    background: #23283a;
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+
+  .cards {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 60px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    cursor: grab;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border: 1px solid #2b3044;
+    transition: background var(--transition), transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+    position: relative;
+    user-select: none;
+  }
+
+  .card:hover {
+    background: var(--card-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .card:active { cursor: grabbing; }
+
+  .card.dragging { opacity: 0.45; transform: scale(0.98); }
+
+  .card .text { flex: 1; word-break: break-word; }
+
+  .col-done .card .text { color: var(--text-dim); text-decoration: line-through; text-decoration-color: #3ecf8e88; }
+
+  .card .del {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity var(--transition), color var(--transition), background var(--transition);
+  }
+  .card:hover .del { opacity: 1; }
+  .card .del:hover { color: var(--danger); background: #ff5c721a; }
+
+  .add-form { display: flex; gap: 8px; }
+
+  .add-form input {
+    flex: 1;
+    background: #14171f;
+    border: 1px solid #2b3044;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    min-width: 0;
+  }
+  .add-form input::placeholder { color: #5b6175; }
+  .add-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .add-form button {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    width: 38px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter var(--transition), transform var(--transition);
+    flex-shrink: 0;
+  }
+  .add-form button:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .add-form button:active { transform: translateY(0); }
+
+  .empty-hint {
+    color: #4a5065;
+    font-size: 13px;
+    text-align: center;
+    padding: 18px 8px;
+    border: 1.5px dashed #2b3044;
+    border-radius: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card);
+    border: 1px solid #3b415c;
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 260ms cubic-bezier(.34,1.4,.64,1), opacity 260ms;
+    z-index: 10;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">📋</div>
+    <div>
+      <h1>Kanban Board <span class="sub">Drag cards between columns · auto-saved locally</span></h1>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="importBtn">⬆ Import</button>
+    <button class="btn primary" id="exportBtn">⬇ Export JSON</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<main id="board"></main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'kanban-board-v1';
+
+  const COLUMNS = [
+    { id: 'todo',  title: 'To Do' },
+    { id: 'doing', title: 'Doing' },
+    { id: 'done',  title: 'Done' },
+  ];
+
+  let board = loadBoard();
+
+  function defaultBoard() {
+    return {
+      todo: [
+        { id: uid(), text: 'Try dragging me between columns 👋' },
+        { id: uid(), text: 'Add a task using the input below' },
+      ],
+      doing: [],
+      done: [],
+    };
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function loadBoard() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultBoard();
+      const data = JSON.parse(raw);
+      return sanitize(data);
+    } catch (e) {
+      return defaultBoard();
+    }
+  }
+
+  function sanitize(data) {
+    const clean = { todo: [], doing: [], done: [] };
+    if (!data || typeof data !== 'object') return clean;
+    for (const col of COLUMNS) {
+      const items = data[col.id];
+      if (Array.isArray(items)) {
+        clean[col.id] = items
+          .filter(it => it && typeof it.text === 'string')
+          .map(it => ({ id: typeof it.id === 'string' && it.id ? it.id : uid(), text: it.text }));
+      }
+    }
+    return clean;
+  }
+
+  function saveBoard() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
+    } catch (e) { /* storage may be unavailable */ }
+  }
+
+  // ---------- Rendering ----------
+
+  const boardEl = document.getElementById('board');
+
+  function render() {
+    boardEl.innerHTML = '';
+    for (const col of COLUMNS) {
+      boardEl.appendChild(renderColumn(col));
+    }
+  }
+
+  function renderColumn(col) {
+    const section = document.createElement('section');
+    section.className = 'column col-' + col.id;
+    section.dataset.column = col.id;
+
+    const header = document.createElement('div');
+    header.className = 'column-header';
+    header.innerHTML =
+      '<h2><span class="dot"></span>' + col.title + '</h2>' +
+      '<span class="count">' + board[col.id].length + '</span>';
+    section.appendChild(header);
+
+    const cards = document.createElement('div');
+    cards.className = 'cards';
+    cards.dataset.column = col.id;
+
+    if (board[col.id].length === 0) {
+      const hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = 'No tasks — drop one here';
+      cards.appendChild(hint);
+    }
+
+    for (const task of board[col.id]) {
+      cards.appendChild(renderCard(task, col.id));
+    }
+
+    section.appendChild(cards);
+
+    // Drop zone events
+    cards.addEventListener('dragover', onDragOver);
+    cards.addEventListener('dragenter', onDragEnter);
+    cards.addEventListener('dragleave', onDragLeave);
+    cards.addEventListener('drop', onDrop);
+
+    // Add form
+    const form = document.createElement('form');
+    form.className = 'add-form';
+    form.autocomplete = 'off';
+    form.innerHTML =
+      '<input type="text" placeholder="Add a task…" maxlength="200" aria-label="Add a task to ' + col.title + '">' +
+      '<button type="submit" aria-label="Add task">+</button>';
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const input = form.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      board[col.id].push({ id: uid(), text: text });
+      saveBoard();
+      render();
+      // Keep focus in the same input after re-render
+      const newInput = boardEl.querySelector('[data-column="' + col.id + '"]')
+        .closest('.column').querySelector('.add-form input');
+      if (newInput) newInput.focus();
+    });
+    section.appendChild(form);
+
+    return section;
+  }
+
+  function renderCard(task, columnId) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.draggable = true;
+    card.dataset.id = task.id;
+    card.dataset.from = columnId;
+
+    const text = document.createElement('span');
+    text.className = 'text';
+    text.textContent = task.text;
+    card.appendChild(text);
+
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.title = 'Delete task';
+    del.textContent = '✕';
+    del.addEventListener('click', function (e) {
+      e.stopPropagation();
+      board[columnId] = board[columnId].filter(t => t.id !== task.id);
+      saveBoard();
+      render();
+    });
+    card.appendChild(del);
+
+    card.addEventListener('dragstart', function (e) {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ id: task.id, from: columnId }));
+      e.dataTransfer.effectAllowed = 'move';
+      requestAnimationFrame(() => card.classList.add('dragging'));
+    });
+
+    card.addEventListener('dragend', function () {
+      card.classList.remove('dragging');
+      clearDropHighlights();
+    });
+
+    return card;
+  }
+
+  // ---------- Drag & drop ----------
+
+  let dragCounter = 0;
+
+  function onDragEnter(e) {
+    e.preventDefault();
+    dragCounter++;
+    e.currentTarget.closest('.column').classList.add('drag-over');
+  }
+
+  function onDragLeave(e) {
+    e.preventDefault();
+    dragCounter--;
+    if (dragCounter <= 0) {
+      dragCounter = 0;
+      e.currentTarget.closest('.column').classList.remove('drag-over');
+    }
+  }
+
+  function onDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  }
+
+  function onDrop(e) {
+    e.preventDefault();
+    dragCounter = 0;
+    clearDropHighlights();
+
+    let payload;
+    try {
+      payload = JSON.parse(e.dataTransfer.getData('text/plain'));
+    } catch (err) {
+      return;
+    }
+    if (!payload || !payload.id || !board[payload.from]) return;
+
+    const toColumn = e.currentTarget.dataset.column;
+    if (!board[toColumn]) return;
+
+    const idx = board[payload.from].findIndex(t => t.id === payload.id);
+    if (idx === -1) return;
+
+    const [task] = board[payload.from].splice(idx, 1);
+    if (payload.from === toColumn) {
+      board[toColumn].push(task);
+    } else {
+      board[toColumn].push(task);
+    }
+    saveBoard();
+    render();
+  }
+
+  function clearDropHighlights() {
+    document.querySelectorAll('.column.drag-over').forEach(c => c.classList.remove('drag-over'));
+  }
+
+  // ---------- Export / Import ----------
+
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    const blob = new Blob([JSON.stringify(board, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    a.href = url;
+    a.download = 'kanban-board-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('Board exported ⬇');
+  });
+
+  document.getElementById('importBtn').addEventListener('click', function () {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const data = JSON.parse(reader.result);
+        board = sanitize(data);
+        saveBoard();
+        render();
+        toast('Board imported ✓');
+      } catch (err) {
+        toast('Import failed — invalid JSON');
+      }
+      e.target.value = '';
+    };
+    reader.onerror = function () {
+      toast('Could not read file');
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // ---------- Toast ----------
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

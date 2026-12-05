@@ -2,33 +2,37 @@
 
 Coding agents are usually compared on different models, which says more about the models than the agents. This benchmark holds the model fixed. It runs three coding-agent CLIs (**AEXION-CLI**, **opencode** and **pi**) on the same local model, with the same 14 tasks and the same limits. It judges every result automatically, then reviews the web apps the agents built, blind, in a real browser.
 
-**Full report:** [`results/benchmark_comparison_report_strata.pdf`](results/benchmark_comparison_report_strata.pdf) (20 pages, both models).
+**Full report:** [`results/benchmark_comparison_report_strata.pdf`](results/benchmark_comparison_report_strata.pdf) (28 pages, three models, with a screenshot of every web app).
 
 ## Results
 
-Two local models, three harnesses, 14 tasks each.
+Three local models, three harnesses, 14 tasks each.
 
 | | AEXION-CLI | opencode | pi |
 |---|---|---|---|
 | **Tasks passed** | | | |
 | Qwen3.8-Flash-Next, Strata, interactive, 64K | **14/14** | 13/14 | 12/14 |
 | qwen3.8:27b, Ollama, one-shot | **14/14** | 10/14 | 11/14 |
+| Qwen4 35B-A3B, Ollama, interactive, 64K | 12/14 | **14/14** | **14/14** |
+| All 42 | **40/42** | 37/42 | 37/42 |
 | **Web-app quality**, blind browser review, average out of 100 | | | |
 | Qwen3.8-Flash-Next | 86 | 60 | **92** |
 | qwen3.8:27b | **90** | 41 | 48 |
-| All 8 apps | **88** | 51 | 70 |
+| Qwen4 35B-A3B | 47 | **90** | 76 |
+| All 12 apps | **74** | 64 | 72 |
 | **Average time per task** | | | |
 | Qwen3.8-Flash-Next | 298 s | 235 s | **216 s** |
 | qwen3.8:27b | 78 s | 97 s | **75 s** |
+| Qwen4 35B-A3B | 141 s | 117 s | **31 s** |
 
 What this shows:
 
-- **AEXION-CLI was the most reliable.** It passed all 28 task runs across the two models. opencode and pi each failed 5.
-- **On qwen3.8:27b, AEXION-CLI built clearly better web apps.** It was first on all four. Several opencode and pi apps look finished but don't work: buttons that do nothing, card titles that never appear, a script that doesn't compile.
-- **On Qwen3.8-Flash-Next, pi built the best web apps.** It scored 92 against AEXION-CLI's 86. opencode's 60 is mostly one empty app; on the three it wrote, it averaged 80.
-- **AEXION-CLI was slower on Flash-Next.** opencode and pi took about half as long on the Python tasks. On qwen3.8:27b, pi was fastest and AEXION-CLI second.
+- **No harness is best on every model.** The best web apps came from pi on Flash-Next, AEXION-CLI on qwen3.8:27b and opencode on Qwen4 (first on all four apps). Averaged over all 12 apps, AEXION-CLI is ahead (74), then pi (72) and opencode (64).
+- **AEXION-CLI was the most reliable on the two Qwen3.8 models** (all 28 tasks), but passed 12/14 on Qwen4. Two of its web-app replies ran past the 16,384-token reply cap, which its thinking also counts against, and it stopped instead of continuing; those two apps scored 7 and 11. Its other two Qwen4 apps scored 86 and 84.
+- **On Qwen4, pi was about 4× faster** than the other two (7 minutes for all 14 tasks, against 27 for opencode and 33 for AEXION-CLI) and used about a sixth of their input tokens (175K against about 1.1M each, measured for every request).
+- **On qwen3.8:27b, AEXION-CLI built clearly better web apps** (first on all four). Several opencode and pi apps look finished but don't work.
 
-Each harness ran once per model, and the two model runs differ in more than the model (mode, time limits, server, hardware). Compare the harnesses within a model. The [limits](#limits) section has more.
+Each harness ran once per model, and the model runs differ in more than the model (server, hardware and, for qwen3.8:27b, mode and time limits). Compare the harnesses within a model. The [limits](#limits) section has more.
 
 ## Repository layout
 
@@ -45,11 +49,13 @@ Each harness ran once per model, and the two model runs differ in more than the 
 │   ├── make_strata_report.py   builds results/benchmark_comparison_report_strata.pdf (needs Chrome)
 │   ├── make_pdf_report.py      a simple pass/fail PDF for any one run (needs reportlab)
 │   ├── setup_opencode.py       sets opencode's model and permissions for an Ollama run
-│   └── probe_ollama.py         lists the models an Ollama server is serving
+│   ├── probe_ollama.py         lists the models an Ollama server is serving
+│   └── usage_proxy.py          logs every model request (tokens in and out) between a harness and the server
 └── results/
     ├── benchmark_comparison_report_strata.pdf
     ├── qwen3.8-flash-next-strata/   interactive runs, web-app review, and the superseded one-shot run
-    └── qwen3.8-27b-ollama/          one-shot run and its web-app review
+    ├── qwen3.8-27b-ollama/          one-shot run and its web-app review
+    └── qwen4-35b-a3b-ollama/        interactive run, its web-app review, and tokens for every request
 ```
 
 [`results/README.md`](results/README.md) explains what's in each run folder.
@@ -201,9 +207,9 @@ python tools/make_pdf_report.py --results <results.json> --out report.pdf   # si
 ## Limits
 
 - **One run per harness per model.** Agents vary from run to run. Close scores, such as 95 against 94 on the Flash-Next Kanban board, could flip on a rerun. Gaps such as 90 against 41–48 on qwen3.8:27b are much less likely to.
-- **The two model runs aren't a model comparison.** They differ in mode, time limits, server and hardware. The qwen3.8:27b run also had looser controls: context and reply limits weren't recorded, and the web apps had only 300 s.
+- **The model runs aren't a model comparison.** They differ in server and hardware, and the qwen3.8:27b run also in mode and time limits. It had looser controls too: context and reply limits weren't recorded, and the web apps had only 300 s.
 - **One reviewer per task.** The web-app review was blind and every deduction cites a test or a line of code, but it's one model's judgement.
-- **Harness defaults were kept.** On Flash-Next, AEXION-CLI sends temperature 0.7, and opencode and pi get the server's 1.0.
+- **Harness defaults were kept.** On Flash-Next, AEXION-CLI sends temperature 0.7, and opencode and pi get the server's 1.0. On Qwen4, AEXION-CLI sends temperature 0.5 with thinking on (its saved reasoning level is high); opencode and pi send neither. Thinking tokens count against the same 16,384-token reply cap.
 - **Time limits shape the web-app results.** Several agents were still working when they were stopped.
 
 ## License

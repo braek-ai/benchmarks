@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Pomodoro &amp; Habit Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#0a0e17;
+    --card:#111726;
+    --card-border:rgba(255,255,255,0.08);
+    --text:#e7eaf0;
+    --muted:#98a2b3;
+    --accent:#8b5cf6;
+    --accent2:#6366f1;
+    --focus:#8b5cf6;
+    --break:#34d399;
+    --l0:#1c2333;
+    --l1:#0e4429;
+    --l2:#006d32;
+    --l3:#26a641;
+    --l4:#39d353;
+    --cell:14px;
+    --gap:4px;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.4;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(600px 320px at 18% -5%, rgba(139,92,246,0.14), transparent 70%),
+      radial-gradient(520px 320px at 92% 8%, rgba(52,211,153,0.10), transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:36px 20px 60px;}
+
+  /* Header */
+  .head{display:flex;align-items:center;gap:16px;margin-bottom:28px;}
+  .logo{
+    width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;
+    background:linear-gradient(135deg,rgba(139,92,246,0.28),rgba(99,102,241,0.14));
+    border:1px solid var(--card-border);
+    box-shadow:0 8px 24px rgba(139,92,246,0.18);
+  }
+  h1{font-size:25px;margin:0;font-weight:750;letter-spacing:-0.02em;}
+  .tagline{color:var(--muted);font-size:14px;margin-top:3px;}
+
+  /* Cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:0 12px 34px rgba(0,0,0,0.28);
+  }
+  .card h2{
+    font-size:13px;text-transform:uppercase;letter-spacing:0.09em;
+    color:var(--muted);margin:0 0 18px;font-weight:650;
+  }
+  .heatmap-card{grid-column:1 / -1;}
+
+  /* Timer */
+  .timer-wrap{position:relative;width:224px;height:224px;margin:4px auto 20px;}
+  .ring{width:100%;height:100%;transform:rotate(-90deg);}
+  .ring-track{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:10;}
+  .ring-progress{
+    fill:none;stroke-width:10;stroke-linecap:round;stroke:var(--focus);
+    transition:stroke-dashoffset 0.2s linear, stroke 0.35s ease;
+  }
+  .timer-wrap.break .ring-progress{stroke:var(--break);}
+  .timer-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:7px;
+  }
+  .mode-pill{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--muted);letter-spacing:0.04em;}
+  .mode-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--focus);box-shadow:0 0 10px var(--focus);}
+  .timer-wrap.break .mode-pill .dot{background:var(--break);box-shadow:0 0 10px var(--break);}
+  .time{font-size:46px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;}
+  .timer-sub{font-size:12px;color:var(--muted);}
+
+  .controls{display:flex;gap:12px;justify-content:center;margin-bottom:20px;}
+  .btn{
+    border:none;border-radius:12px;padding:12px 26px;font-size:15px;font-weight:650;
+    cursor:pointer;transition:transform 0.06s ease, opacity 0.2s, background 0.25s, box-shadow 0.25s;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(0.96);}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;
+    box-shadow:0 8px 20px rgba(139,92,246,0.35);min-width:120px;
+  }
+  .btn.primary.running{background:linear-gradient(135deg,#f59e0b,#f97316);box-shadow:0 8px 20px rgba(249,115,22,0.3);}
+  .btn.ghost{background:rgba(255,255,255,0.06);color:var(--text);border:1px solid var(--card-border);}
+  .btn.ghost:hover{background:rgba(255,255,255,0.11);}
+
+  .settings{display:flex;gap:14px;justify-content:center;margin-bottom:16px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12px;color:var(--muted);font-weight:650;}
+  .num{
+    display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.05);
+    border:1px solid var(--card-border);border-radius:10px;padding:8px 12px;
+  }
+  .num:focus-within{border-color:var(--accent);}
+  .num input{
+    width:52px;background:transparent;border:none;color:var(--text);
+    font-size:16px;font-weight:650;outline:none;font-family:inherit;
+    font-variant-numeric:tabular-nums;
+  }
+  .num span{font-size:12px;color:var(--muted);}
+  input[type=number]::-webkit-inner-spin-button{opacity:0.4;}
+
+  .presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .presets .plabel{font-size:12px;color:var(--muted);align-self:center;margin-right:2px;}
+  .preset{
+    background:rgba(255,255,255,0.05);border:1px solid var(--card-border);color:var(--muted);
+    border-radius:999px;padding:6px 15px;font-size:13px;cursor:pointer;transition:all 0.15s;font-family:inherit;
+  }
+  .preset:hover{color:var(--text);border-color:var(--accent);background:rgba(139,92,246,0.14);}
+
+  /* Stats */
+  .stat-main{
+    display:flex;align-items:center;gap:18px;padding:16px;border-radius:14px;
+    background:linear-gradient(135deg,rgba(139,92,246,0.14),rgba(99,102,241,0.05));
+    border:1px solid var(--card-border);margin-bottom:16px;
+  }
+  .flame{font-size:42px;filter:drop-shadow(0 4px 10px rgba(249,115,22,0.35));}
+  .stat-num{font-size:42px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+  .stat-num.sm{font-size:24px;}
+  .stat-label{font-size:12px;color:var(--muted);margin-top:5px;}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin-bottom:16px;}
+  .stat{
+    background:rgba(255,255,255,0.04);border:1px solid var(--card-border);
+    border-radius:12px;padding:14px 10px;text-align:center;
+  }
+
+  /* Checkbox */
+  .check-row{
+    display:flex;align-items:center;gap:13px;cursor:pointer;padding:14px;border-radius:12px;
+    background:rgba(255,255,255,0.04);border:1px solid var(--card-border);transition:background 0.15s,border-color 0.15s;
+    user-select:none;
+  }
+  .check-row:hover{background:rgba(255,255,255,0.07);}
+  .check-row input{position:absolute;opacity:0;pointer-events:none;}
+  .checkmark{
+    width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);
+    display:grid;place-items:center;transition:all 0.18s;flex-shrink:0;
+  }
+  .checkmark::after{
+    content:"\2713";color:#fff;font-size:15px;font-weight:800;opacity:0;
+    transform:scale(0.4);transition:all 0.18s;
+  }
+  .check-row input:checked + .checkmark{
+    background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:transparent;
+    box-shadow:0 4px 14px rgba(139,92,246,0.4);
+  }
+  .check-row input:checked + .checkmark::after{opacity:1;transform:scale(1);}
+  .check-info{display:flex;flex-direction:column;gap:2px;}
+  .check-text{font-size:14px;font-weight:650;}
+  .check-sub{font-size:12px;color:var(--muted);}
+
+  /* Heatmap */
+  .heatmap-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;}
+  .heatmap-head h2{margin:0;}
+  .legend{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);}
+  .sw{width:13px;height:13px;border-radius:3px;background:var(--l0);}
+  .sw.lvl1{background:var(--l1);}
+  .sw.lvl2{background:var(--l2);}
+  .sw.lvl3{background:var(--l3);}
+  .sw.lvl4{background:var(--l4);}
+  .legend .lgap{width:4px;}
+
+  .heatmap-scroll{overflow-x:auto;padding-bottom:6px;}
+  .hm-top{display:flex;gap:var(--gap);margin-bottom:6px;}
+  .hm-spacer{width:36px;flex-shrink:0;}
+  .month-row{display:flex;gap:var(--gap);}
+  .month-slot{
+    width:var(--cell);flex-shrink:0;font-size:10px;color:var(--muted);
+    white-space:nowrap;overflow:visible;height:14px;
+  }
+  .hm-body{display:flex;gap:9px;}
+  .dow-col{display:flex;flex-direction:column;gap:var(--gap);width:36px;flex-shrink:0;}
+  .dow{height:var(--cell);line-height:var(--cell);font-size:10px;color:var(--muted);}
+  .hm-cols{display:flex;gap:var(--gap);}
+  .hm-col{display:flex;flex-direction:column;gap:var(--gap);}
+  .cell{
+    width:var(--cell);height:var(--cell);border-radius:3px;background:var(--l0);
+    transition:transform 0.1s ease;cursor:pointer;
+  }
+  .cell.empty{background:transparent;cursor:default;}
+  .cell.lvl1{background:var(--l1);}
+  .cell.lvl2{background:var(--l2);}
+  .cell.lvl3{background:var(--l3);}
+  .cell.lvl4{background:var(--l4);}
+  .cell.today{box-shadow:0 0 0 2px var(--accent);}
+  .cell:not(.empty):hover{transform:scale(1.25);}
+
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;}
+  footer .kbd{
+    background:rgba(255,255,255,0.07);border:1px solid var(--card-border);
+    border-radius:6px;padding:2px 7px;font-size:11px;
+  }
+
+  @media (max-width:720px){
+    .cards{grid-template-columns:1fr;}
+    .time{font-size:40px;}
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="head">
+      <div class="logo">&#127813;</div>
+      <div>
+        <h1>Pomodoro &amp; Habit Tracker</h1>
+        <div class="tagline">Stay focused, build the streak, one interval at a time.</div>
+      </div>
+    </header>
+
+    <div class="cards">
+      <!-- Timer card -->
+      <section class="card timer-card">
+        <h2>Interval Timer</h2>
+        <div class="timer-wrap focus" id="timerWrap">
+          <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <div class="timer-center">
+            <div class="mode-pill"><span class="dot"></span><span id="modeText">Focus</span></div>
+            <div class="time" id="timeDisplay">25:00</div>
+            <div class="timer-sub" id="timerSub">Ready when you are</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="startBtn" aria-label="Start or pause the timer">Start</button>
+          <button class="btn ghost" id="resetBtn" aria-label="Reset the timer">Reset</button>
+        </div>
+
+        <div class="settings">
+          <div class="field">
+            <label for="focusInput">Focus</label>
+            <div class="num">
+              <input id="focusInput" type="number" min="1" max="180" step="1" value="25" />
+              <span>min</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="breakInput">Break</label>
+            <div class="num">
+              <input id="breakInput" type="number" min="1" max="180" step="1" value="5" />
+              <span>min</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="presets">
+          <span class="plabel">Presets</span>
+          <button class="preset" data-focus="25" data-break="5">25 / 5</button>
+          <button class="preset" data-focus="50" data-break="10">50 / 10</button>
+          <button class="preset" data-focus="15" data-break="3">15 / 3</button>
+        </div>
+      </section>
+
+      <!-- Stats card -->
+      <section class="card stats-card">
+        <h2>Progress</h2>
+        <div class="stat-main">
+          <div class="flame">&#128293;</div>
+          <div>
+            <div class="stat-num" id="streakNum">0</div>
+            <div class="stat-label">day current streak</div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-num sm" id="todayPomo">0</div>
+            <div class="stat-label">Today's pomodoros</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num sm" id="longestNum">0</div>
+            <div class="stat-label">Longest streak</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num sm" id="activeDays">0</div>
+            <div class="stat-label">Days active</div>
+          </div>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="todayCheck" />
+          <span class="checkmark"></span>
+          <span class="check-info">
+            <span class="check-text">Mark today as completed</span>
+            <span class="check-sub" id="todayDate"></span>
+          </span>
+        </label>
+      </section>
+
+      <!-- Heatmap card -->
+      <section class="card heatmap-card">
+        <div class="heatmap-head">
+          <h2>Last 91 days</h2>
+          <div class="legend">
+            <span>Less</span>
+            <span class="sw"></span><span class="sw lvl1"></span><span class="sw lvl2"></span><span class="sw lvl3"></span><span class="sw lvl4"></span>
+            <span class="lgap"></span>
+            <span>More</span>
+          </div>
+        </div>
+        <div class="heatmap-scroll">
+          <div id="heatmap"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Everything is saved locally in your browser. Press <span class="kbd">Space</span> to start / pause.
+    </footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Storage keys & helpers ----------
+  var SETTINGS_KEY = "pomodoro.settings.v1";
+  var DAYS_KEY = "pomodoro.days.v1";
+
+  function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+
+  function startOfDay(d){ var x = new Date(d); x.setHours(0,0,0,0); return x; }
+  function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function dateKey(d){
+    var y = d.getFullYear();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return y + "-" + m + "-" + day;
+  }
+  function parseKey(k){
+    var p = k.split("-");
+    return Date.UTC(Number(p[0]), Number(p[1]-1), Number(p[2]));
+  }
+
+  function isDone(day){
+    if(!day) return false;
+    return !!day.completed || (day.pomodoros || 0) > 0;
+  }
+
+  // ---------- Settings ----------
+  function loadSettings(){
+    try{
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+      if(s && Number(s.focus) > 0 && Number(s.break) > 0){
+        return { focus: clamp(Number(s.focus),1,180), break: clamp(Number(s.break),1,180) };
+      }
+    }catch(e){}
+    return { focus:25, break:5 };
+  }
+  function saveSettings(){
+    try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
+  }
+
+  // ---------- Days ----------
+  function loadDays(){
+    try{
+      var d = JSON.parse(localStorage.getItem(DAYS_KEY));
+      return (d && typeof d === "object") ? d : {};
+    }catch(e){ return {}; }
+  }
+  function saveDays(days){
+    try{ localStorage.setItem(DAYS_KEY, JSON.stringify(days)); }catch(e){}
+  }
+
+  // ---------- Streak calculations ----------
+  function computeStreak(days){
+    var cursor = startOfDay(new Date());
+    // Grace: if today isn't done yet, measure from yesterday.
+    if(!isDone(days[dateKey(cursor)])){
+      cursor = addDays(cursor, -1);
+    }
+    var streak = 0;
+    while(isDone(days[dateKey(cursor)])){
+      streak++;
+      cursor = addDays(cursor, -1);
+    }
+    return streak;
+  }
+
+  function computeLongest(days){
+    var keys = Object.keys(days).sort();
+    var longest = 0, cur = 0, prevTs = null;
+    for(var i=0;i<keys.length;i++){
+      var k = keys[i];
+      var ts = parseKey(k);
+      if(isDone(days[k])){
+        if(prevTs !== null && ts - prevTs === 86400000){ cur++; }
+        else{ cur = 1; }
+        prevTs = ts;
+        if(cur > longest) longest = cur;
+      }else{
+        prevTs = null;
+        cur = 0;
+      }
+    }
+    return longest;
+  }
+
+  // ---------- Heatmap level & tooltip ----------
+  function levelFor(day){
+    if(!day) return 0;
+    var p = day.pomodoros || 0;
+    if(!isDone(day)) return 0;
+    var score = p + (day.completed ? 2 : 0);
+    if(score >= 8) return 4;
+    if(score >= 5) return 3;
+    if(score >= 2) return 2;
+    return 1;
+  }
+
+  function tooltipFor(date, day){
+    var ds = date.toLocaleDateString(undefined, { weekday:"short", year:"numeric", month:"short", day:"numeric" });
+    if(!day) return ds;
+    var p = day.pomodoros || 0;
+    var t = ds;
+    var parts = [];
+    if(day.completed) parts.push("Completed");
+    if(p > 0) parts.push(p + " pomodoro" + (p>1?"s":""));
+    if(parts.length === 0) parts.push("No activity");
+    return t + " — " + parts.join(" · ");
+  }
+
+  // ---------- Audio ping ----------
+  var audioCtx = null;
+  function beep(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime;
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(880, t);
+      o.frequency.setValueAtTime(659, t + 0.16);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.45);
+    }catch(e){}
+  }
+
+  // ---------- Elements ----------
+  var timerWrap = document.getElementById("timerWrap");
+  var ringProgress = document.getElementById("ringProgress");
+  var modeText = document.getElementById("modeText");
+  var timeDisplay = document.getElementById("timeDisplay");
+  var timerSub = document.getElementById("timerSub");
+  var startBtn = document.getElementById("startBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var focusInput = document.getElementById("focusInput");
+  var breakInput = document.getElementById("breakInput");
+  var streakNum = document.getElementById("streakNum");
+  var longestNum = document.getElementById("longestNum");
+  var todayPomo = document.getElementById("todayPomo");
+  var activeDays = document.getElementById("activeDays");
+  var todayCheck = document.getElementById("todayCheck");
+  var todayDate = document.getElementById("todayDate");
+  var heatmapEl = document.getElementById("heatmap");
+
+  var RADIUS = 96;
+  var CIRC = 2 * Math.PI * RADIUS;
+  ringProgress.style.strokeDasharray = CIRC;
+
+  // ---------- State ----------
+  var settings = loadSettings();
+  var mode = "focus";          // "focus" | "break"
+  var running = false;
+  var totalMs = totalMsFor(mode);
+  var remainingMs = totalMs;
+  var endTime = null;
+  var intervalId = null;
+
+  function totalMsFor(m){
+    var mins = (m === "focus") ? settings.focus : settings.break;
+    return mins * 60000;
+  }
+
+  // ---------- Timer rendering ----------
+  function formatTime(ms){
+    var totalSec = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+  }
+
+  function updateRing(){
+    var total = totalMsFor(mode);
+    var frac = total > 0 ? clamp(remainingMs / total, 0, 1) : 0;
+    ringProgress.style.strokeDashoffset = CIRC * (1 - frac);
+  }
+
+  function updateTimerUI(){
+    timeDisplay.textContent = formatTime(remainingMs);
+    updateRing();
+    var isFocus = mode === "focus";
+    timerWrap.classList.toggle("focus", isFocus);
+    timerWrap.classList.toggle("break", !isFocus);
+    modeText.textContent = isFocus ? "Focus" : "Break";
+    timerSub.textContent = running
+      ? (isFocus ? "Deep work in progress" : "Recharging…")
+      : "Ready when you are";
+    document.title = running
+      ? formatTime(remainingMs) + " · " + (isFocus ? "Focus" : "Break")
+      : "Pomodoro & Habit Tracker";
+  }
+
+  function updateStartBtn(){
+    startBtn.textContent = running ? "Pause" : "Start";
+    startBtn.classList.toggle("running", running);
+  }
+
+  // ---------- Timer control ----------
+  function startTimer(){
+    if(running) return;
+    if(remainingMs <= 0) remainingMs = totalMsFor(mode);
+    endTime = Date.now() + remainingMs;
+    running = true;
+    clearInterval(intervalId);
+    intervalId = setInterval(tick, 200);
+    updateTimerUI();
+    updateStartBtn();
+  }
+
+  function pauseTimer(){
+    if(!running) return;
+    remainingMs = Math.max(0, endTime - Date.now());
+    running = false;
+    clearInterval(intervalId);
+    intervalId = null;
+    updateTimerUI();
+    updateStartBtn();
+  }
+
+  function toggleStart(){
+    if(running) pauseTimer();
+    else startTimer();
+  }
+
+  function resetTimer(){
+    running = false;
+    clearInterval(intervalId);
+    intervalId = null;
+    totalMs = totalMsFor(mode);
+    remainingMs = totalMs;
+    updateTimerUI();
+    updateStartBtn();
+  }
+
+  function setMode(m){
+    mode = m;
+    totalMs = totalMsFor(m);
+    remainingMs = totalMs;
+  }
+
+  function tick(){
+    if(!running) return;
+    remainingMs = endTime - Date.now();
+    if(remainingMs <= 0){
+      remainingMs = 0;
+      completePhase();
+      return;
+    }
+    updateTimerUI();
+  }
+
+  function completePhase(){
+    running = false;
+    clearInterval(intervalId);
+    intervalId = null;
+    beep();
+
+    if(mode === "focus"){
+      // Count the completed pomodoro for today.
+      var days = loadDays();
+      var key = dateKey(new Date());
+      if(!days[key]) days[key] = {};
+      days[key].pomodoros = (days[key].pomodoros || 0) + 1;
+      saveDays(days);
+      setMode("break");
+    }else{
+      setMode("focus");
+    }
+
+    // Auto-continue into the next interval.
+    startTimer();
+    renderAll();
+  }
+
+  // ---------- Settings events ----------
+  function applySettingInputs(){
+    var f = clamp(parseInt(focusInput.value, 10) || 0, 1, 180);
+    var b = clamp(parseInt(breakInput.value, 10) || 0, 1, 180);
+    settings.focus = f;
+    settings.break = b;
+    focusInput.value = f;
+    breakInput.value = b;
+    saveSettings();
+    if(!running){
+      totalMs = totalMsFor(mode);
+      remainingMs = totalMs;
+      updateTimerUI();
+    }
+  }
+
+  focusInput.addEventListener("change", applySettingInputs);
+  breakInput.addEventListener("change", applySettingInputs);
+
+  var presetBtns = document.querySelectorAll(".preset");
+  for(var i=0;i<presetBtns.length;i++){
+    presetBtns[i].addEventListener("click", function(){
+      settings.focus = clamp(parseInt(this.getAttribute("data-focus"),10),1,180);
+      settings.break = clamp(parseInt(this.getAttribute("data-break"),10),1,180);
+      focusInput.value = settings.focus;
+      breakInput.value = settings.break;
+      saveSettings();
+      if(!running){
+        totalMs = totalMsFor(mode);
+        remainingMs = totalMs;
+        updateTimerUI();
+      }
+    });
+  }
+
+  startBtn.addEventListener("click", toggleStart);
+  resetBtn.addEventListener("click", resetTimer);
+
+  document.addEventListener("keydown", function(e){
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if(e.code === "Space" && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(tag)){
+      e.preventDefault();
+      toggleStart();
+    }
+  });
+
+  // ---------- Checkbox ----------
+  todayCheck.addEventListener("change", function(){
+    var days = loadDays();
+    var key = dateKey(new Date());
+    if(!days[key]) days[key] = {};
+    days[key].completed = todayCheck.checked;
+    saveDays(days);
+    renderAll();
+  });
+
+  // ---------- Stats rendering ----------
+  function refreshStats(){
+    var days = loadDays();
+    var todayKey = dateKey(new Date());
+    streakNum.textContent = computeStreak(days);
+    longestNum.textContent = computeLongest(days);
+    todayPomo.textContent = (days[todayKey] && days[todayKey].pomodoros) || 0;
+    var active = 0;
+    for(var k in days){ if(isDone(days[k])) active++; }
+    activeDays.textContent = active;
+    todayCheck.checked = !!(days[todayKey] && days[todayKey].completed);
+  }
+
+  // ---------- Heatmap rendering ----------
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function renderHeatmap(){
+    var days = loadDays();
+    var today = startOfDay(new Date());
+    var todayKey = dateKey(today);
+    var end = new Date(today);
+    var start = addDays(end, -90);              // 91 days inclusive
+    var alignStart = addDays(start, -start.getDay()); // back to Sunday
+
+    heatmapEl.innerHTML = "";
+
+    // Build week columns
+    var weeks = [];
+    var cursor = new Date(alignStart);
+    while(cursor <= end){
+      var week = [];
+      for(var w=0; w<7; w++){
+        week.push(new Date(cursor));
+        cursor = addDays(cursor, 1);
+      }
+      weeks.push(week);
+    }
+
+    // Month label row
+    var top = document.createElement("div");
+    top.className = "hm-top";
+    var spacer = document.createElement("div");
+    spacer.className = "hm-spacer";
+    top.appendChild(spacer);
+    var monthRow = document.createElement("div");
+    monthRow.className = "month-row";
+    var lastMonth = -1;
+    for(var mi=0; mi<weeks.length; mi++){
+      var slot = document.createElement("div");
+      slot.className = "month-slot";
+      var m = weeks[mi][0].getMonth();
+      if(m !== lastMonth){ slot.textContent = MONTHS[m]; lastMonth = m; }
+      monthRow.appendChild(slot);
+    }
+    top.appendChild(monthRow);
+    heatmapEl.appendChild(top);
+
+    // Body: day-of-week labels + cells
+    var body = document.createElement("div");
+    body.className = "hm-body";
+    var dow = document.createElement("div");
+    dow.className = "dow-col";
+    var dowNames = ["", "Mon", "", "Wed", "", "Fri", ""];
+    for(var d=0; d<7; d++){
+      var lab = document.createElement("div");
+      lab.className = "dow";
+      lab.textContent = dowNames[d];
+      dow.appendChild(lab);
+    }
+    body.appendChild(dow);
+
+    var cols = document.createElement("div");
+    cols.className = "hm-cols";
+    for(var c=0; c<weeks.length; c++){
+      var col = document.createElement("div");
+      col.className = "hm-col";
+      for(var r=0; r<weeks[c].length; r++){
+        var date = weeks[c][r];
+        var cell = document.createElement("div");
+        var inRange = date >= start && date <= end;
+        if(!inRange){
+          cell.className = "cell empty";
+        }else{
+          var key = dateKey(date);
+          var day = days[key];
+          var lvl = levelFor(day);
+          cell.className = "cell lvl" + lvl;
+          if(key === todayKey) cell.classList.add("today");
+          cell.title = tooltipFor(date, day);
+        }
+        col.appendChild(cell);
+      }
+      cols.appendChild(col);
+    }
+    body.appendChild(cols);
+    heatmapEl.appendChild(body);
+  }
+
+  // ---------- Master render ----------
+  function renderAll(){
+    refreshStats();
+    renderHeatmap();
+  }
+
+  // ---------- Init ----------
+  focusInput.value = settings.focus;
+  breakInput.value = settings.break;
+  todayDate.textContent = new Date().toLocaleDateString(undefined, {
+    weekday:"long", month:"long", day:"numeric"
+  });
+  updateTimerUI();
+  updateStartBtn();
+  renderAll();
+})();
+</script>
+</body>
+</html>

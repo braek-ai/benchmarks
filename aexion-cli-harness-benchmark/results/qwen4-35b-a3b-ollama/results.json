@@ -1,0 +1,864 @@
+{
+  "meta": {
+    "aexion-cli": {
+      "started": "2026-12-05T13:08:53",
+      "model": "qwen4:latest",
+      "api_base": "http://127.0.0.1:11435/v1",
+      "endpoint_ok": true,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "python": "3.15.2",
+      "task_timeout": 300,
+      "html_task_timeout": 900
+    },
+    "opencode": {
+      "started": "2026-12-05T13:41:55",
+      "model": "qwen4:latest",
+      "api_base": "http://127.0.0.1:11435/v1",
+      "endpoint_ok": true,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "python": "3.15.2",
+      "task_timeout": 300,
+      "html_task_timeout": 900
+    },
+    "pi": {
+      "started": "2026-12-05T14:09:10",
+      "model": "qwen4:latest",
+      "api_base": "http://127.0.0.1:11435/v1",
+      "endpoint_ok": true,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "python": "3.15.2",
+      "task_timeout": 300,
+      "html_task_timeout": 900
+    }
+  },
+  "skipped": [],
+  "results": [
+    {
+      "harness": "aexion-cli",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 30.04,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py",
+        "__pycache__/search.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 23.23,
+      "exit_code": 0,
+      "changed_files": [
+        "finance.py",
+        "main.py",
+        "__pycache__/finance.cpython-315.pyc",
+        "__pycache__/main.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 18.75,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py",
+        "__pycache__/parser.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 26.34,
+      "exit_code": 0,
+      "changed_files": [
+        "a.txt",
+        "b.txt",
+        "docs/a.txt",
+        "docs/b.txt"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 28.73,
+      "exit_code": 0,
+      "changed_files": [
+        "log_writer.py",
+        "__pycache__/log_writer.cpython-315.pyc",
+        "run.log"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 43.35,
+      "exit_code": 0,
+      "changed_files": [
+        "fib.py",
+        "__pycache__/fib.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 139.06,
+      "exit_code": 0,
+      "changed_files": [
+        "jsonlib.py",
+        "__pycache__/jsonlib.cpython-315.pyc",
+        "_extra_check.py"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 39.58,
+      "exit_code": 0,
+      "changed_files": [
+        "lru.py"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 79.22,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py",
+        "__pycache__/topo.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 33.63,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py",
+        "__pycache__/diff.cpython-315.pyc"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 449.95,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        "verify.js"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": "Missing required markup: <script"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 450.19,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": "Missing required feature(s): localStorage"
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 241.25,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        "_check.js"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 377.25,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 24.32,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py",
+        "__pycache__/search.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 26.38,
+      "exit_code": 0,
+      "changed_files": [
+        "finance.py",
+        "main.py",
+        "__pycache__/finance.cpython-315.pyc",
+        "__pycache__/main.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 17.78,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py",
+        "__pycache__/parser.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 20.04,
+      "exit_code": 0,
+      "changed_files": [
+        "a.txt -> docs/a.txt",
+        "b.txt -> docs/b.txt"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 20.06,
+      "exit_code": 0,
+      "changed_files": [
+        "log_writer.py",
+        "__pycache__/log_writer.cpython-315.pyc",
+        "run.log"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 26.21,
+      "exit_code": 0,
+      "changed_files": [
+        "fib.py",
+        "__pycache__/fib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 131.35,
+      "exit_code": 0,
+      "changed_files": [
+        "jsonlib.py",
+        "__pycache__/jsonlib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 20.01,
+      "exit_code": 0,
+      "changed_files": [
+        "lru.py",
+        "__pycache__/lru.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 22.05,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py",
+        "__pycache__/topo.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 64.2,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py",
+        "__pycache__/diff.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 80.73,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 345.57,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 480.96,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "opencode",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 353.43,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T01_OFF_BY_ONE",
+      "category": "Code Repair",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 15.64,
+      "exit_code": 0,
+      "changed_files": [
+        "search.py",
+        "__pycache__/search.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T02_MULTI_FILE_SYNC",
+      "category": "Refactoring",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 13.38,
+      "exit_code": 0,
+      "changed_files": [
+        "finance.py",
+        "main.py"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T03_JSON_RESILIENCE",
+      "category": "Resilience",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 13.37,
+      "exit_code": 0,
+      "changed_files": [
+        "parser.py",
+        "__pycache__/parser.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T04_DIR_REORGANIZATION",
+      "category": "Shell & System",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 11.25,
+      "exit_code": 0,
+      "changed_files": [
+        "a.txt",
+        "b.txt",
+        "docs/a.txt",
+        "docs/b.txt"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T05_RESOURCE_LEAK",
+      "category": "Bug Fix",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 13.43,
+      "exit_code": 0,
+      "changed_files": [
+        "log_writer.py",
+        "__pycache__/log_writer.cpython-315.pyc",
+        "run.log"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T06_COMPLEX_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 15.32,
+      "exit_code": 0,
+      "changed_files": [
+        "fib.py",
+        "__pycache__/fib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T07_JSON_PARSER",
+      "category": "Parsing",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 42.22,
+      "exit_code": 0,
+      "changed_files": [
+        "jsonlib.py",
+        "__pycache__/jsonlib.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T08_THREADSAFE_LRU",
+      "category": "Concurrency",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 15.38,
+      "exit_code": 0,
+      "changed_files": [
+        "lru.py",
+        "__pycache__/lru.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T09_TOPOLOGICAL_SORT",
+      "category": "Graphs",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 17.7,
+      "exit_code": 0,
+      "changed_files": [
+        "topo.py",
+        "__pycache__/topo.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T10_DIFF_ALGO",
+      "category": "Algorithm",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 19.92,
+      "exit_code": 0,
+      "changed_files": [
+        "diff.py",
+        "__pycache__/diff.cpython-315.pyc"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 60.27,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 66.68,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T13_POMODORO_HABIT",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 72.75,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "pi",
+      "task_id": "T14_INVOICE_GENERATOR",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 62.67,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [],
+      "model_mismatch": false,
+      "error": ""
+    }
+  ]
+}

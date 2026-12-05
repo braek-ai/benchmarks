@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Pomodoro &amp; Habit Tracker</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-soft: #111725;
+    --card: #151c2c;
+    --card-2: #1b2436;
+    --border: #26304a;
+    --text: #e8edf7;
+    --muted: #93a0bb;
+    --accent: #6c8cff;
+    --accent-2: #8b5cf6;
+    --focus: #ff6b6b;
+    --break: #4ade80;
+    --l0: #1c2434;
+    --l1: #1f5136;
+    --l2: #26a269;
+    --l3: #3fd68a;
+    --l4: #7ff3b3;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+      Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(108, 140, 255, 0.16), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, rgba(139, 92, 246, 0.14), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  header.top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: var(--shadow);
+    flex: none;
+  }
+
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .spacer { flex: 1 1 auto; }
+
+  .grid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 860px) {
+    .grid { grid-template-columns: 380px minmax(0, 1fr); align-items: start; }
+    .span-2 { grid-column: 1 / -1; }
+  }
+
+  .card {
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .card h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin: 0 0 16px;
+    font-weight: 600;
+  }
+
+  /* ---------- Timer ---------- */
+  .ring-wrap {
+    display: grid;
+    place-items: center;
+    position: relative;
+    margin: 4px 0 18px;
+  }
+
+  svg.ring { width: 230px; height: 230px; transform: rotate(-90deg); }
+
+  .ring-track { fill: none; stroke: #222c42; stroke-width: 12; }
+
+  .ring-bar {
+    fill: none;
+    stroke: var(--focus);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+  }
+
+  .ring-bar.is-break { stroke: var(--break); }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 2px;
+  }
+
+  .time {
+    font-size: 46px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .phase {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .phase.focus { color: var(--focus); }
+  .phase.break { color: var(--break); }
+
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  label.field { display: block; }
+
+  label.field span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #0e1421;
+    color: var(--text);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.18);
+  }
+
+  input[type="number"]:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btns { display: flex; gap: 10px; }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 11px 16px;
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+    flex: 1 1 auto;
+  }
+
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+  .btn-ghost {
+    background: #0e1421;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #3a4767; }
+
+  .hint {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ---------- Stats ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .stat {
+    background: #0e1421;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat .num {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .stat .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ---------- Habit checkbox ---------- */
+  .habit {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #0e1421;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .habit:hover { border-color: #3a4767; }
+
+  .habit.done {
+    border-color: rgba(63, 214, 138, 0.45);
+    background: rgba(63, 214, 138, 0.08);
+  }
+
+  .habit input { position: absolute; opacity: 0; pointer-events: none; }
+
+  .box {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid #3a4767;
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    font-size: 15px;
+    color: #06231a;
+    font-weight: 900;
+  }
+
+  .habit.done .box {
+    background: var(--l3);
+    border-color: var(--l3);
+  }
+
+  .habit .txt { font-size: 14px; }
+  .habit .txt small { display: block; color: var(--muted); font-size: 12px; }
+
+  /* ---------- Heatmap ---------- */
+  .heat-scroll { overflow-x: auto; padding-bottom: 4px; }
+
+  .heat {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-columns: 15px;
+    gap: 4px;
+    width: max-content;
+  }
+
+  .cell {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: var(--l0);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    cursor: default;
+    transition: transform 0.1s ease, outline-color 0.1s ease;
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+  }
+
+  .cell:hover { transform: scale(1.18); outline-color: rgba(255, 255, 255, 0.35); }
+  .cell.l1 { background: var(--l1); }
+  .cell.l2 { background: var(--l2); }
+  .cell.l3 { background: var(--l3); }
+  .cell.l4 { background: var(--l4); }
+
+  .cell.today { outline-color: var(--accent); }
+  .cell.future { opacity: 0.25; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: flex-end;
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend .cell { width: 13px; height: 13px; }
+  .legend .cell:hover { transform: none; outline-color: transparent; }
+
+  .month-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 19px;
+    gap: 0;
+    width: max-content;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    height: 14px;
+  }
+
+  .month-row span { white-space: nowrap; }
+
+  footer.foot {
+    margin-top: 26px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  footer.foot button {
+    flex: none;
+    padding: 6px 12px;
+    font-size: 12px;
+    margin-left: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translate(-50%, 20px);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 50;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="logo">🍅</div>
+      <div>
+        <h1>Pomodoro &amp; Habit Tracker</h1>
+        <p class="sub">Focus in intervals. Keep the streak alive.</p>
+      </div>
+      <div class="spacer"></div>
+    </header>
+
+    <div class="grid">
+      <!-- Timer card -->
+      <section class="card">
+        <h2>Interval Timer</h2>
+
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 230 230" aria-hidden="true">
+            <circle class="ring-track" cx="115" cy="115" r="100"></circle>
+            <circle id="ringBar" class="ring-bar" cx="115" cy="115" r="100"
+                    stroke-dasharray="628.318" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="time" id="timeLabel">25:00</div>
+            <div class="phase focus" id="phaseLabel">Focus</div>
+          </div>
+        </div>
+
+        <div class="fields">
+          <label class="field">
+            <span>Focus minutes</span>
+            <input type="number" id="focusInput" min="1" max="180" step="1" value="25" />
+          </label>
+          <label class="field">
+            <span>Break minutes</span>
+            <input type="number" id="breakInput" min="1" max="60" step="1" value="5" />
+          </label>
+        </div>
+
+        <div class="btns">
+          <button class="btn-primary" id="startBtn" type="button">Start</button>
+          <button class="btn-ghost" id="resetBtn" type="button">Reset</button>
+        </div>
+
+        <p class="hint" id="hintText">Completing a focus session marks today done.</p>
+      </section>
+
+      <!-- Progress card -->
+      <section class="card">
+        <h2>Progress</h2>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="num" id="streakNum">0</div>
+            <div class="lbl">Day streak</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="totalNum">0</div>
+            <div class="lbl">Total days</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="sessionsNum">0</div>
+            <div class="lbl">Sessions</div>
+          </div>
+        </div>
+
+        <label class="habit" id="habitRow" for="habitCheck">
+          <input type="checkbox" id="habitCheck" />
+          <span class="box" id="habitBox"></span>
+          <span class="txt">
+            <span id="habitTitle">Mark today as completed</span>
+            <small id="habitDate">—</small>
+          </span>
+        </label>
+      </section>
+
+      <!-- Heatmap card -->
+      <section class="card span-2">
+        <h2>Last 91 days</h2>
+        <div class="heat-scroll">
+          <div class="month-row" id="monthRow"></div>
+          <div class="heat" id="heat"></div>
+        </div>
+        <div class="legend">
+          <span>Less</span>
+          <span class="cell"></span>
+          <span class="cell l1"></span>
+          <span class="cell l2"></span>
+          <span class="cell l3"></span>
+          <span class="cell l4"></span>
+          <span>More</span>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      Everything is stored locally in your browser.
+      <button class="btn-ghost" id="clearBtn" type="button">Reset all data</button>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'pomodoroHabit.v1';
+  var DAYS = 91;
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var CIRC = 2 * Math.PI * 100;
+
+  function $(id) { return document.getElementById(id); }
+
+  var el = {
+    focus: $('focusInput'), brk: $('breakInput'),
+    start: $('startBtn'), reset: $('resetBtn'),
+    time: $('timeLabel'), phase: $('phaseLabel'), ring: $('ringBar'), hint: $('hintText'),
+    streak: $('streakNum'), total: $('totalNum'), sessions: $('sessionsNum'),
+    habit: $('habitCheck'), habitRow: $('habitRow'), habitBox: $('habitBox'), habitDate: $('habitDate'),
+    heat: $('heat'), monthRow: $('monthRow'), clear: $('clearBtn'), toast: $('toast')
+  };
+
+  /* ---------- date helpers ---------- */
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayKey() { return ymd(new Date()); }
+  function addDays(d, n) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  function prettyKey(k) {
+    var p = k.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined,
+      { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  /* ---------- state ---------- */
+  var state = {
+    focusMin: 25,
+    breakMin: 5,
+    days: {},
+    sessions: 0,
+    timer: { phase: 'focus', remaining: 1500, running: false, endsAt: 0 }
+  };
+
+  function isInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function duration(phase) { return (phase === 'focus' ? state.focusMin : state.breakMin) * 60; }
+
+  function load() {
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    if (!raw) return;
+    var o;
+    try { o = JSON.parse(raw); } catch (e) { return; }
+    if (!o || typeof o !== 'object') return;
+
+    if (isInt(o.focusMin)) state.focusMin = clamp(o.focusMin, 1, 180);
+    if (isInt(o.breakMin)) state.breakMin = clamp(o.breakMin, 1, 60);
+    if (isInt(o.sessions) && o.sessions >= 0) state.sessions = o.sessions;
+
+    if (o.days && typeof o.days === 'object') {
+      for (var k in o.days) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+        var v = o.days[k] || {};
+        state.days[k] = {
+          done: !!v.done,
+          sessions: isInt(v.sessions) && v.sessions > 0 ? v.sessions : 0
+        };
+      }
+    }
+
+    var t = o.timer;
+    if (t && (t.phase === 'focus' || t.phase === 'break')) {
+      if (t.running && isInt(t.endsAt) && t.endsAt > 0) {
+        var left = Math.round((t.endsAt - Date.now()) / 1000);
+        if (left > 0) {
+          state.timer = { phase: t.phase, remaining: left, running: true, endsAt: t.endsAt };
+          return;
+        }
+        // expired while the tab was closed: settle it now
+        var wasFocus = t.phase === 'focus';
+        if (wasFocus) creditFocus();
+        var next = wasFocus ? 'break' : 'focus';
+        state.timer = { phase: next, remaining: duration(next), running: false, endsAt: 0 };
+      } else {
+        var dur = duration(t.phase);
+        state.timer = {
+          phase: t.phase,
+          remaining: isInt(t.remaining) ? clamp(t.remaining, 0, dur) : dur,
+          running: false,
+          endsAt: 0
+        };
+      }
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------- habit data ---------- */
+  function dayRec(k) {
+    if (!state.days[k]) state.days[k] = { done: false, sessions: 0 };
+    return state.days[k];
+  }
+  function isDone(k) { return !!(state.days[k] && state.days[k].done); }
+
+  function creditFocus() {
+    var r = dayRec(todayKey());
+    r.done = true;
+    r.sessions += 1;
+    state.sessions += 1;
+  }
+
+  function streakCount() {
+    var d = new Date();
+    if (!isDone(ymd(d))) d = addDays(d, -1);
+    var n = 0;
+    while (isDone(ymd(d))) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  function totalDays() {
+    var n = 0;
+    for (var k in state.days) if (state.days[k].done) n++;
+    return n;
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- timer engine ---------- */
+  var ticker = null;
+
+  function startTicker() {
+    if (ticker) clearInterval(ticker);
+    ticker = setInterval(onTick, 200);
+  }
+  function stopTicker() {
+    if (ticker) { clearInterval(ticker); ticker = null; }
+  }
+
+  function onTick() {
+    var t = state.timer;
+    if (!t.running) { stopTicker(); return; }
+    var left = Math.round((t.endsAt - Date.now()) / 1000);
+    if (left <= 0) { advance(); return; }
+    if (left !== t.remaining) { t.remaining = left; renderTimer(); }
+  }
+
+  function advance() {
+    var t = state.timer;
+    var finished = t.phase;
+    if (finished === 'focus') {
+      creditFocus();
+      toast('Focus session complete — take a break.');
+    } else {
+      toast('Break over — back to focus.');
+    }
+    var next = finished === 'focus' ? 'break' : 'focus';
+    t.phase = next;
+    t.remaining = duration(next);
+    t.endsAt = Date.now() + t.remaining * 1000;
+    save();
+    renderAll();
+  }
+
+  function toggleStart() {
+    var t = state.timer;
+    if (t.running) {
+      t.running = false;
+      t.remaining = Math.max(0, Math.round((t.endsAt - Date.now()) / 1000));
+      t.endsAt = 0;
+      stopTicker();
+    } else {
+      if (t.remaining <= 0) t.remaining = duration(t.phase);
+      t.running = true;
+      t.endsAt = Date.now() + t.remaining * 1000;
+      startTicker();
+    }
+    save();
+    renderAll();
+  }
+
+  function resetTimer() {
+    stopTicker();
+    state.timer = { phase: 'focus', remaining: duration('focus'), running: false, endsAt: 0 };
+    save();
+    renderAll();
+    toast('Timer reset.');
+  }
+
+  /* ---------- rendering ---------- */
+  function fmt(sec) {
+    var s = Math.max(0, sec);
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+
+  function renderTimer() {
+    var t = state.timer;
+    var total = duration(t.phase);
+
+    el.time.textContent = fmt(t.remaining);
+    el.phase.textContent = t.phase === 'focus' ? 'Focus' : 'Break';
+    el.phase.className = 'phase ' + t.phase;
+    el.ring.classList.toggle('is-break', t.phase === 'break');
+
+    var frac = total > 0 ? clamp(t.remaining / total, 0, 1) : 0;
+    el.ring.setAttribute('stroke-dasharray', CIRC.toFixed(3));
+    el.ring.setAttribute('stroke-dashoffset', (CIRC * (1 - frac)).toFixed(3));
+
+    el.start.textContent = t.running ? 'Pause' : 'Start';
+    el.focus.disabled = t.running;
+    el.brk.disabled = t.running;
+
+    document.title = (t.running ? fmt(t.remaining) + ' · ' : '') +
+      (t.phase === 'focus' ? 'Focus' : 'Break') + ' — Pomodoro';
+  }
+
+  function renderStats() {
+    el.streak.textContent = String(streakCount());
+    el.total.textContent = String(totalDays());
+    el.sessions.textContent = String(state.sessions);
+  }
+
+  function renderHabit() {
+    var k = todayKey();
+    var done = isDone(k);
+    el.habit.checked = done;
+    el.habitRow.classList.toggle('done', done);
+    el.habitBox.textContent = done ? '✓' : '';
+    el.habitDate.textContent = prettyKey(k);
+    el.hint.textContent = done
+      ? 'Today is checked off. Keep the streak going!'
+      : 'Completing a focus session marks today done.';
+  }
+
+  function levelFor(rec) {
+    if (!rec) return 0;
+    return clamp((rec.done ? 1 : 0) + (rec.sessions || 0), 0, 4);
+  }
+
+  function renderHeat() {
+    var today = new Date();
+    var start = addDays(today, -(DAYS - 1));
+    var frag = document.createDocumentFragment();
+    var mfrag = document.createDocumentFragment();
+    var tk = ymd(today);
+
+    // pad the first column so cells line up with weekdays (Sunday = top row)
+    var pad = start.getDay();
+    for (var p = 0; p < pad; p++) {
+      var blank = document.createElement('div');
+      blank.className = 'cell';
+      blank.style.visibility = 'hidden';
+      frag.appendChild(blank);
+    }
+
+    // month labels must line up with the padded columns above
+    for (var q = 0; q < pad; q++) mfrag.appendChild(document.createElement('span'));
+
+    var lastMonth = -1;
+    for (var i = 0; i < DAYS; i++) {
+      var d = addDays(start, i);
+      var k = ymd(d);
+
+      if (i === pad || d.getDay() === 0) {
+        var span = document.createElement('span');
+        if (d.getMonth() !== lastMonth) {
+          lastMonth = d.getMonth();
+          span.textContent = MONTHS[lastMonth];
+        }
+        mfrag.appendChild(span);
+      }
+
+      var c = document.createElement('div');
+      var lvl = levelFor(state.days[k]);
+      c.className = 'cell' + (lvl > 0 ? ' l' + lvl : '') + (k === tk ? ' today' : '');
+      c.title = prettyKey(k) + ' — ' + ((state.days[k] && state.days[k].sessions) || 0) + ' session(s)';
+      frag.appendChild(c);
+    }
+
+    el.heat.textContent = '';
+    el.heat.appendChild(frag);
+    el.monthRow.textContent = '';
+    el.monthRow.appendChild(mfrag);
+  }
+
+  function renderAll() {
+    renderTimer();
+    renderStats();
+    renderHabit();
+    renderHeat();
+  }
+
+  /* ---------- events ---------- */
+  el.start.addEventListener('click', toggleStart);
+  el.reset.addEventListener('click', resetTimer);
+
+  function onDurationInput(which) {
+    var input = which === 'focus' ? el.focus : el.brk;
+    var v = parseInt(input.value, 10);
+    if (!isInt(v)) {
+      input.value = which === 'focus' ? state.focusMin : state.breakMin;
+      return;
+    }
+    v = clamp(v, 1, which === 'focus' ? 180 : 60);
+    if (which === 'focus') state.focusMin = v; else state.breakMin = v;
+    input.value = v;
+    if (!state.timer.running && state.timer.phase === which) {
+      state.timer.remaining = duration(which);
+    }
+    save();
+    renderAll();
+  }
+  el.focus.addEventListener('change', function () { onDurationInput('focus'); });
+  el.brk.addEventListener('change', function () { onDurationInput('break'); });
+
+  el.habit.addEventListener('change', function () {
+    var r = dayRec(todayKey());
+    r.done = el.habit.checked;
+    save();
+    renderAll();
+    toast(r.done ? 'Nice — today is done.' : 'Unmarked today.');
+  });
+
+  el.clear.addEventListener('click', function () {
+    if (!window.confirm('Reset all timer settings and habit history?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    stopTicker();
+    state.focusMin = 25;
+    state.breakMin = 5;
+    state.days = {};
+    state.sessions = 0;
+    state.timer = { phase: 'focus', remaining: 1500, running: false, endsAt: 0 };
+    el.focus.value = 25;
+    el.brk.value = 5;
+    save();
+    renderAll();
+    toast('All data cleared.');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var tag = e.target && e.target.tagName;
+    if (e.code !== 'Space' || tag === 'INPUT' || tag === 'BUTTON') return;
+    e.preventDefault();
+    toggleStart();
+  });
+
+  /* ---------- boot ---------- */
+  load();
+  el.focus.value = state.focusMin;
+  el.brk.value = state.breakMin;
+  if (state.timer.running) startTicker();
+  renderAll();
+
+  // keep the "today" view correct across midnight
+  setInterval(function () {
+    if (!state.timer.running && ymd(new Date()) !== todayKey()) renderAll();
+  }, 30000);
+})();
+</script>
+</body>
+</html>

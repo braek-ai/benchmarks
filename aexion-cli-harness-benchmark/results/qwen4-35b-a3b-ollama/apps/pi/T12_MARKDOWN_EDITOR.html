@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown Note &amp; Scratchpad</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --border: #e6e4df;
+    --text: #2c2c2a;
+    --text-soft: #8a887f;
+    --accent: #4a6cf7;
+    --code-bg: #f2f1ec;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header h1 .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .word-count {
+    font-size: 12.5px;
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
+  }
+  .spacer { flex: 1; }
+  .save-status {
+    font-size: 12px;
+    color: var(--text-soft);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .save-status.visible { opacity: 1; }
+  button.download {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button.download:hover {
+    background: rgba(74, 108, 247, 0.06);
+    border-color: var(--accent);
+  }
+  button.download:active { background: rgba(74, 108, 247, 0.12); }
+
+  /* ---------- Split panes ---------- */
+  main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pane + .pane { border-left: 1px solid var(--border); }
+  .pane-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-soft);
+    padding: 12px 24px 0;
+    flex-shrink: 0;
+  }
+
+  /* ---------- Editor ---------- */
+  #editor {
+    flex: 1;
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 16px 24px 40px;
+  }
+  #editor::placeholder { color: var(--text-soft); }
+
+  /* ---------- Preview ---------- */
+  #preview {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 28px 48px;
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  #preview .empty {
+    color: var(--text-soft);
+    font-style: italic;
+  }
+  #preview h1, #preview h2, #preview h3,
+  #preview h4, #preview h5, #preview h6 {
+    font-family: var(--sans);
+    line-height: 1.3;
+    margin: 1.2em 0 0.5em;
+    font-weight: 650;
+  }
+  #preview > :first-child { margin-top: 0; }
+  #preview h1 { font-size: 1.9em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+  #preview h2 { font-size: 1.5em; }
+  #preview h3 { font-size: 1.22em; }
+  #preview h4 { font-size: 1.05em; }
+  #preview h5 { font-size: 0.95em; }
+  #preview h6 { font-size: 0.88em; color: var(--text-soft); }
+  #preview p { margin: 0.75em 0; }
+  #preview strong { font-weight: 700; }
+  #preview em { font-style: italic; }
+  #preview del { color: var(--text-soft); }
+  #preview a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(74,108,247,0.3); }
+  #preview a:hover { border-bottom-color: var(--accent); }
+  #preview code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  #preview pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 0.9em 0;
+  }
+  #preview pre code { background: none; padding: 0; font-size: 13px; line-height: 1.6; }
+  #preview blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 4px 16px;
+    margin: 0.9em 0;
+    color: #55534b;
+    background: rgba(74,108,247,0.03);
+    border-radius: 0 6px 6px 0;
+  }
+  #preview blockquote p { margin: 0.35em 0; }
+  #preview ul, #preview ol { margin: 0.75em 0; padding-left: 1.6em; }
+  #preview li { margin: 0.3em 0; }
+  #preview li > ul, #preview li > ol { margin: 0.2em 0; }
+  #preview hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.6em 0;
+  }
+
+  /* scrollbars */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: #d8d6d0; border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="dot"></span>Markdown Scratchpad</h1>
+  <span class="word-count" id="wordCount">0 words</span>
+  <div class="spacer"></div>
+  <span class="save-status" id="saveStatus">Saved ✓</span>
+  <button class="download" id="downloadBtn" title="Download as .md">⬇ Download .md</button>
+</header>
+
+<main>
+  <section class="pane">
+    <div class="pane-label">Editor</div>
+    <textarea id="editor" spellcheck="false"
+      placeholder="# Start typing…
+
+Markdown is supported: **bold**, *italic*, `code`,
+> quotes, - lists, and [links](https://example.com)."></textarea>
+  </section>
+  <section class="pane">
+    <div class="pane-label">Preview</div>
+    <div id="preview"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const editor     = document.getElementById('editor');
+  const preview    = document.getElementById('preview');
+  const wordCount  = document.getElementById('wordCount');
+  const saveStatus = document.getElementById('saveStatus');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  const STORAGE_KEY = 'markdown-scratchpad-note';
+
+  /* ---------------- Markdown parser ---------------- */
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+  }
+
+  // Inline: escapes first, then applies inline markup via placeholders
+  function renderInline(text) {
+    let html = escapeHtml(text);
+    const stash = [];
+    const keep = (fragment) => '\u0000' + (stash.push(fragment) - 1) + '\u0000';
+
+    // fenced/inline code first so its contents aren't further processed
+    html = html.replace(/`([^`]+)`/g, (_, code) => keep('<code>' + code + '</code>'));
+    // links [text](url)
+    html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) =>
+      keep('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>'));
+    // bold ** or __
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+               .replace(/__([^_]+)__/g, '<strong>$1</strong>');
+    // italic * or _ (after bold so ** isn't consumed)
+    html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>')
+               .replace(/(^|[^\w])_([^_]+)_(?=[^\w]|$)/g, '$1<em>$2</em>');
+    // strikethrough ~~text~~
+    html = html.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+
+    // restore stashed fragments
+    return html.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[+i]);
+  }
+
+  function markdownToHtml(src) {
+    const lines = src.split('\n');
+    const out = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+
+      // fenced code block ```
+      if (/^\s*```/.test(line)) {
+        const buf = [];
+        i++;
+        while (i < lines.length && !/^\s*```/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++; // skip closing fence
+        out.push('<pre><code>' + escapeHtml(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      // blank line
+      if (/^\s*$/.test(line)) { i++; continue; }
+
+      // horizontal rule
+      if (/^\s*([-*_])\s*(?:\1\s*){2,}$/.test(line)) {
+        out.push('<hr>');
+        i++;
+        continue;
+      }
+
+      // heading
+      const h = line.match(/^(#{1,6})\s+(.*)$/);
+      if (h) {
+        const level = h[1].length;
+        out.push('<h' + level + '>' + renderInline(h[2].trim()) + '</h' + level + '>');
+        i++;
+        continue;
+      }
+
+      // blockquote (consecutive)
+      if (/^\s*>/.test(line)) {
+        const buf = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])) {
+          buf.push(lines[i].replace(/^\s*>\s?/, ''));
+          i++;
+        }
+        const inner = markdownToHtml(buf.join('\n'));
+        out.push('<blockquote>' + inner + '</blockquote>');
+        continue;
+      }
+
+      // unordered list
+      if (/^\s*[-*+]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*+]\s+/, ''));
+          i++;
+        }
+        out.push('<ul>' + items.map(it => '<li>' + renderInline(it) + '</li>').join('') + '</ul>');
+        continue;
+      }
+
+      // ordered list
+      if (/^\s*\d+[.)]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+[.)]\s+/, ''));
+          i++;
+        }
+        out.push('<ol>' + items.map(it => '<li>' + renderInline(it) + '</li>').join('') + '</ol>');
+        continue;
+      }
+
+      // paragraph: gather until blank line or block-level line
+      const buf = [line];
+      i++;
+      while (
+        i < lines.length &&
+        !/^\s*$/.test(lines[i]) &&
+        !/^\s*```/.test(lines[i]) &&
+        !/^(#{1,6})\s+/.test(lines[i]) &&
+        !/^\s*>/.test(lines[i]) &&
+        !/^\s*[-*+]\s+/.test(lines[i]) &&
+        !/^\s*\d+[.)]\s+/.test(lines[i]) &&
+        !/^\s*([-*_])\s*(?:\1\s*){2,}$/.test(lines[i])
+      ) { buf.push(lines[i]); i++; }
+      out.push('<p>' + renderInline(buf.join(' ')) + '</p>');
+    }
+
+    return out.join('\n');
+  }
+
+  /* ---------------- App logic ---------------- */
+
+  function updateWordCount(text) {
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    wordCount.textContent = words + (words === 1 ? ' word' : ' words');
+  }
+
+  let saveTimer = null;
+  let statusTimer = null;
+
+  function render() {
+    const text = editor.value;
+    updateWordCount(text);
+    preview.innerHTML = text.trim()
+      ? markdownToHtml(text)
+      : '<p class="empty">Nothing to preview yet — start typing in the editor.</p>';
+
+    // auto-save (debounced)
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, editor.value);
+        saveStatus.classList.add('visible');
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => saveStatus.classList.remove('visible'), 1500);
+      } catch (e) { /* storage unavailable (e.g. file:// in some browsers) — ignore */ }
+    }, 300);
+  }
+
+  function download() {
+    const text = editor.value || '';
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    // derive filename from first heading, else default
+    const m = text.match(/^\s*#\s+(.+)$/m);
+    const base = m
+      ? m[1].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
+      : '';
+    a.href = url;
+    a.download = (base || 'note') + '.md';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // tab inserts two spaces instead of leaving the textarea
+  editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const { selectionStart: s, selectionEnd: eEnd, value: v } = editor;
+      editor.value = v.slice(0, s) + '  ' + v.slice(eEnd);
+      editor.selectionStart = editor.selectionEnd = s + 2;
+      render();
+    }
+  });
+
+  editor.addEventListener('input', render);
+  downloadBtn.addEventListener('click', download);
+
+  // restore saved note
+  const saved = localStorage.getItem(STORAGE_KEY);
+  editor.value = saved !== null ? saved : '# Welcome\n\nThis is your **scratchpad**. Everything is saved automatically.\n\n## Try some markdown\n\n- **Bold** and *italic*\n- `inline code` and [links](https://example.com)\n- Lists, and more\n\n> Blockquotes look like this.\n\n```\nfunction hello() {\n  return "code blocks too";\n}\n```\n\n---\n\n1. Ordered lists\n2. Work too\n';
+  render();
+  editor.focus();
+  editor.setSelectionRange(0, 0);
+  editor.scrollTop = 0;
+})();
+</script>
+</body>
+</html>

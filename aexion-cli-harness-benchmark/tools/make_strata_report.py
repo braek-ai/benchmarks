@@ -1,13 +1,16 @@
 """
 make_strata_report.py - Build results/benchmark_comparison_report_strata.pdf
 
-Two models, the same three harnesses (AEXION-CLI, opencode, pi) and the same 14 tasks:
+Three models, the same three harnesses (AEXION-CLI, opencode, pi) and the same 14 tasks:
   1. Qwen3.8-Flash-Next IQ3_S on Strata (Mac Studio), interactive mode, 64K context
        results/qwen3.8-flash-next-strata/{aexion-interactive,opencode-pi-interactive}/results.json
        results/qwen3.8-flash-next-strata/quality-review/   blind, browser-tested web-app scores + screenshots
   2. qwen3.8:27b on Ollama (RTX A6000 workstation), one-shot mode
        results/qwen3.8-27b-ollama/results.json
        results/qwen3.8-27b-ollama/quality-review/          blind, browser-tested web-app scores + screenshots
+  3. Qwen4 35B-A3B (qwen4:latest) on Ollama (Mac Studio), interactive mode, 64K context
+       results/qwen4-35b-a3b-ollama/results.json
+       results/qwen4-35b-a3b-ollama/quality-review/        blind, browser-tested web-app scores + screenshots
 
 Writes the report as HTML, then prints it to PDF with headless Chrome (no Python deps).
   python tools/make_strata_report.py [--chrome PATH] [--keep-html]
@@ -30,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 FLASH = RES / "qwen3.8-flash-next-strata"
 Q27 = RES / "qwen3.8-27b-ollama"
+Q4 = RES / "qwen4-35b-a3b-ollama"
 OUT = RES / "benchmark_comparison_report_strata.pdf"
 
 HARNESSES = ["aexion-cli", "opencode", "pi"]
@@ -72,6 +76,23 @@ MODELS = [
             "Time limits": "<b>300 s for every task</b>, the web apps included",
             "Sampling": "Harness and Ollama defaults",
             "Date": "2026-11-29",
+        },
+    },
+    {
+        "key": "q4", "num": 3, "name": "Qwen4 35B-A3B", "short": "Qwen4 35B-A3B",
+        "where": "Ollama on a Mac Studio", "mode": "interactive",
+        "runs": [Q4 / "results.json"],
+        "quality": Q4 / "quality-review", "py_limit": 300, "html_limit": 900,
+        "setup": {
+            "Model": "qwen4:latest: Qwen4 35B-A3B, a mixture-of-experts model (Ollama, MLX runner)",
+            "Server": "Ollama 0.40.21, a private instance: one request at a time, model kept loaded",
+            "Hardware": "Mac Studio M3 Ultra, 96 GB unified memory",
+            "Mode": "<b>Interactive</b>: each harness's own UI in a pseudo-terminal, with a fresh session per task",
+            "Context": "<b>64K for all three</b>, checked in every request: AEXION sent <code>num_ctx 65536</code>, the server was set to 65,536 for opencode and pi",
+            "Reply cap": "16,384 tokens for all three",
+            "Time limits": "300 s per Python task, 900 s per web app",
+            "Sampling": "Harness defaults. AEXION sends temperature 0.5 with thinking on (its saved reasoning level is high). opencode and pi send neither, so the model's defaults apply",
+            "Date": "2026-12-05",
         },
     },
 ]
@@ -363,106 +384,128 @@ INTRO = {
 }
 
 
+FAILURES["q4"] = [
+    "<b>AEXION-CLI, T11 Kanban (FAIL).</b> Its last reply ran to the 16,384-token reply cap (181 s of generation, thinking included) and was cut off, and AEXION ended the turn there. The saved file is missing the start of its script, so the board does nothing (7/100 in the review).",
+    "<b>AEXION-CLI, T12 Markdown editor (FAIL).</b> The same: the reply that was writing the script was cut off at 16,384 tokens (\"Response truncated\"). The file still holds the script placeholder, so the editor has no JavaScript (11/100).",
+    "opencode and pi passed all 14 tasks. The keyword judge passed every one of their web apps; the review below shows how different they really are.",
+]
+SPEED_NOTE["q4"] = ("pi was by far the fastest: all 14 tasks in 7.3 min, against 27.2 min for opencode and 33.0 min for AEXION-CLI. "
+                    "It also used the fewest tokens: 64 requests and 175K tokens in, against 105 requests and 1.07M (opencode) and 117 requests and 1.10M (AEXION-CLI), "
+                    "measured by the proxy for every request. AEXION-CLI runs with thinking on, which adds output: 163K tokens out, against 135K for opencode and 29K for pi.")
+QUALITY_NOTE["q4"] = ("opencode won all four tasks (average 90). AEXION-CLI's two complete apps scored 86 and 84, close to opencode's; its average of 47 comes from the two apps whose replies were cut off (7 and 11). "
+                      "pi averaged 76: its apps work, but its Pomodoro tracker misses 3 days of the 91-day heatmap and its timer drifts in a background tab.")
+INTRO["q4"] = ("The newest run, with the same settings as Model 1: interactive mode, a 64K context checked in every request, a 16K reply cap and 300 s / 900 s limits, "
+               "on Ollama with Qwen4 35B-A3B. Tokens in and out were measured for every request.")
+
+
+def bottom_line(F, Q27, Q4, comb_p, comb_q):
+    S = lambda d, h: d["S"][h]["passed"]
+    qa = lambda d, h: f"{d['qavg'][h]:.0f}"
+    return f"""
+          <li><b>No harness won on every model.</b> Best web apps: pi on Flash-Next ({qa(F, 'pi')}), AEXION-CLI on qwen3.8:27b ({qa(Q27, 'aexion-cli')}), opencode on Qwen4 ({qa(Q4, 'opencode')}, first on all four tasks).
+              Averaged over all 12 of its apps, {', '.join(f"{LABEL[h]} {comb_q[h]:.0f}" for h in sorted(HARNESSES, key=lambda h: -comb_q[h]))}.</li>
+          <li><b>AEXION-CLI was the most reliable on the two Qwen3.8 models</b> (14/14 both times), but passed {S(Q4, 'aexion-cli')}/14 on Qwen4: two web-app replies ran past the 16,384-token reply cap, which its thinking also counts against, and it stopped instead of continuing.
+              opencode passed {S(F, 'opencode')}, {S(Q27, 'opencode')} and {S(Q4, 'opencode')}; pi passed {S(F, 'pi')}, {S(Q27, 'pi')} and {S(Q4, 'pi')} (out of 14, by model).</li>
+          <li><b>On Qwen4, pi was about 4&times; faster</b> than the other two (7 min for all 14 tasks, against 27 for opencode and 33 for AEXION-CLI) and used about a sixth of their input tokens (175K against 1.1M each).</li>"""
+
+
 def build_html(models: list[dict]) -> str:
-    F, Q27 = models
+    F, Q27, Q4 = models
+    ALL = [F, Q27, Q4]
+    n_apps = 4 * len(ALL)
 
     # page numbers: cover 1, setup 2, overview 3, then 8 per model (divider, correctness, speed, quality, 4 apps), then limits
-    start = {F["key"]: 4, Q27["key"]: 12}
-    last = 20
+    start = {d["key"]: 4 + 8 * i for i, d in enumerate(ALL)}
+    last = 4 + 8 * len(ALL)
 
-    def both(h, key, fmt):
-        return f'<td>{fmt(F, h, key)}</td><td>{fmt(Q27, h, key)}</td>'
+    def cells(h, fmt):
+        return "".join(f"<td>{fmt(d, h)}</td>" for d in ALL)
 
-    passed = lambda d, h, k: f"{d['S'][h]['passed']}/{d['S'][h]['n']}"
-    qual = lambda d, h, k: f"{d['qavg'][h]:.0f}"
-    pyt = lambda d, h, k: fmt_min(d["S"][h]["py_total"])
+    passed = lambda d, h: f"{d['S'][h]['passed']}/{d['S'][h]['n']}"
+    qual = lambda d, h: f"{d['qavg'][h]:.0f}"
+    pyt = lambda d, h: fmt_min(d["S"][h]["py_total"])
     cards = []
     for h in HARNESSES:
         cards.append(f"""
         <div class="card" style="border-top-color:{COLOR[h]};background:{SOFT[h]}">
           <div class="cname" style="color:{COLOR[h]}">{LABEL[h]}</div><div class="cver">v{VERSION[h]}</div>
-          <table class="mini"><thead><tr><th></th><th>Flash</th><th>27b</th></tr></thead><tbody>
-            <tr><th>Passed</th>{both(h, '', passed)}</tr>
-            <tr><th>Quality</th>{both(h, '', qual)}</tr>
-            <tr><th>Python</th>{both(h, '', pyt)}</tr>
+          <table class="mini"><thead><tr><th></th><th>Flash</th><th>27b</th><th>Qwen4</th></tr></thead><tbody>
+            <tr><th>Passed</th>{cells(h, passed)}</tr>
+            <tr><th>Quality</th>{cells(h, qual)}</tr>
+            <tr><th>Python</th>{cells(h, pyt)}</tr>
           </tbody></table></div>""")
 
-    comb_q = {h: (F["QT"][h]["total"] + Q27["QT"][h]["total"]) / 8 for h in HARNESSES}
-    comb_p = {h: F["S"][h]["passed"] + Q27["S"][h]["passed"] for h in HARNESSES}
-    wins27 = Q27["QT"]["aexion-cli"]["wins"]
+    comb_q = {h: sum(d["QT"][h]["total"] for d in ALL) / n_apps for h in HARNESSES}
+    comb_p = {h: sum(d["S"][h]["passed"] for d in ALL) for h in HARNESSES}
 
     cover = f"""
-      <div class="kicker">Coding-agent harness benchmark · two local models</div>
-      <h1>AEXION-CLI vs opencode vs pi<br><span>the same 14 coding tasks, on two local models</span></h1>
+      <div class="kicker">Coding-agent harness benchmark · three local models</div>
+      <h1>AEXION-CLI vs opencode vs pi<br><span>the same 14 coding tasks, on three local models</span></h1>
       <p class="lede">Three coding-agent harnesses drove the same models on the same 14 tasks: ten Python repairs and algorithms, and four single-file web apps.
-      <b>Model 1</b> is Qwen3.8-Flash-Next IQ3_S on Strata on a Mac Studio, run in each harness's interactive mode with verified 64K context.
-      <b>Model 2</b> is qwen3.8:27b on Ollama on an RTX A6000 workstation, run in one-shot mode.
+      <b>Model 1</b> is Qwen3.8-Flash-Next IQ3_S on Strata (Mac Studio), <b>Model 3</b> is Qwen4 35B-A3B on Ollama (Mac Studio); both ran in each harness's interactive mode with a verified 64K context.
+      <b>Model 2</b> is qwen3.8:27b on Ollama on an RTX A6000 workstation, run earlier in one-shot mode.
       Within each run the model is fixed, so the differences come from the harness: its prompts, tools, context handling and when it decides it's done.</p>
       <div class="cards">{''.join(cards)}</div>
-      <p class="cap">Flash = Qwen3.8-Flash-Next IQ3_S (Model 1), 27b = qwen3.8:27b (Model 2). Passed = tasks passed out of 14. Quality = average blind web-app score out of 100. Python = total time for the ten Python tasks.</p>
+      <p class="cap">Flash = Qwen3.8-Flash-Next IQ3_S (Model 1), 27b = qwen3.8:27b (Model 2), Qwen4 = Qwen4 35B-A3B (Model 3). Passed = tasks passed out of 14. Quality = average blind web-app score out of 100. Python = total time for the ten Python tasks.</p>
       <div class="verdict">
         <h3>Bottom line</h3>
         <ul>
-          <li><b>AEXION-CLI was the most reliable on both models.</b> It passed all 14 tasks each time ({comb_p['aexion-cli']}/28). opencode passed {F['S']['opencode']['passed']} and {Q27['S']['opencode']['passed']}, and pi passed {F['S']['pi']['passed']} and {Q27['S']['pi']['passed']}.</li>
-          <li><b>On qwen3.8:27b, AEXION-CLI built by far the best web apps:</b> an average of {Q27['qavg']['aexion-cli']:.0f}/100, first on all {wins27} tasks.
-              opencode averaged {Q27['qavg']['opencode']:.0f} and pi {Q27['qavg']['pi']:.0f}. Several of their apps look finished, but core buttons do nothing or the script doesn't compile.</li>
-          <li><b>On Flash-Next IQ3_S, pi's web apps scored highest</b> with {F['qavg']['pi']:.0f}, ahead of AEXION-CLI's {F['qavg']['aexion-cli']:.0f} and opencode's {F['qavg']['opencode']:.0f}.
-              Across both models (8 apps each), AEXION-CLI averaged <b>{comb_q['aexion-cli']:.0f}</b>, pi {comb_q['pi']:.0f} and opencode {comb_q['opencode']:.0f}.</li>
-          <li><b>Speed depends on the model.</b> On qwen3.8:27b, pi was fastest on the Python tasks and AEXION-CLI second. On Flash-Next, opencode and pi were about twice as fast as AEXION-CLI.</li>
-          <li><b>Every number here comes from a single run.</b> The two runs also differ in mode, time limits and hardware, so compare the harnesses within a model, not the models with each other.</li>
+          {bottom_line(F, Q27, Q4, comb_p, comb_q)}
+          <li><b>Every number here comes from a single run.</b> The three runs also differ in server, hardware and (for Model 2) mode and time limits, so compare the harnesses within a model, not the models with each other.</li>
         </ul>
       </div>
       <div class="toc"><b>In this report</b>
-        <span>2 · Setup and fairness</span><span>3 · Both models at a glance</span><span>{start['flash']}–{start['flash'] + 7} · Model 1: Flash-Next IQ3_S</span>
-        <span>{start['q27']}–{start['q27'] + 7} · Model 2: qwen3.8:27b</span><span>{last} · Limits and how to reproduce</span></div>
-      <div class="meta">Runs: 2026-11-29 (qwen3.8:27b) and 2026-12-01 to 2026-12-02 (Flash-Next IQ3_S) · AEXION-CLI 2.1.2 · opencode 2.4.3 · pi 1.7.0</div>
+        <span>2 · Setup and fairness</span><span>3 · All three models at a glance</span>
+        <span>{start['flash']}–{start['flash'] + 7} · Model 1: Flash-Next IQ3_S</span>
+        <span>{start['q27']}–{start['q27'] + 7} · Model 2: qwen3.8:27b</span>
+        <span>{start['q4']}–{start['q4'] + 7} · Model 3: Qwen4 35B-A3B</span><span>{last} · Limits and how to reproduce</span></div>
+      <div class="meta">Runs: 2026-11-29 (qwen3.8:27b), 2026-12-01 to 2026-12-02 (Flash-Next IQ3_S) and 2026-12-05 (Qwen4 35B-A3B) · AEXION-CLI 2.1.2 · opencode 2.4.3 · pi 1.7.0</div>
     """
 
-    srows = "".join(f"<tr><th>{k}</th><td>{F['setup'][k]}</td><td>{Q27['setup'][k]}</td></tr>" for k in F["setup"])
+    def setup_cells(k):
+        return "".join("<td>" + d["setup"][k] + "</td>" for d in ALL)
+    srows = "".join(f"<tr><th>{k}</th>{setup_cells(k)}</tr>" for k in F["setup"])
     setup = f"""
       <h2>Setup and fairness</h2>
-      <p>The same three harness versions, the same 14 tasks and the same judge were used in both runs. Each task got a fresh workspace and auto-approved tool use, and only one harness ran at a time.
+      <p>The same three harness versions, the same 14 tasks and the same judge were used in every run. Each task got a fresh workspace and auto-approved tool use, and only one harness ran at a time.
       Within a run, every harness used the same model, server and time limits.</p>
-      <table class="kv cmp"><thead><tr><th></th><th>Model 1 · Flash-Next IQ3_S</th><th>Model 2 · qwen3.8:27b</th></tr></thead><tbody>{srows}</tbody></table>
-      <h3>Problems found and fixed before the Model 1 results</h3>
+      <table class="kv cmp three"><thead><tr><th></th><th>Model 1 · Flash-Next IQ3_S</th><th>Model 2 · qwen3.8:27b</th><th>Model 3 · Qwen4 35B-A3B</th></tr></thead><tbody>{srows}</tbody></table>
+      <h3>Problems found and fixed before the Model 1 and Model 3 results</h3>
       <div class="fixes">
         <div><b>AEXION had only 16K of input in one-shot mode.</b> <code>axion -a</code> guesses a 32K window for any qwen3 model and keeps 16K free for the reply.
-          The first Flash-Next run truncated its context, so it was thrown away. AEXION was rerun in its interactive REPL with <code>/context 64k</code>.</div>
-        <div><b>opencode kept working after its time limit.</b> Its UI hands the agent to a shared background service that outlived the kill, kept editing files and slowed pi down up to 10×.
-          That run was thrown away. opencode now runs with <code>--standalone</code>, and any unfinished session is deleted.</div>
+          AEXION was therefore run in its interactive REPL with <code>/context</code> set to 64K.</div>
+        <div><b>opencode kept working after its time limit.</b> Its UI hands the agent to a shared background service that outlived the kill.
+          opencode now runs with <code>--standalone</code>, and any unfinished session is deleted.</div>
         <div><b>Reply caps differed:</b> 8,192 tokens for opencode and pi, 16,384 for AEXION. A web app is about 10–12K tokens, so all three were set to 16,384.</div>
-        <div><b>Nothing else used the server during any Model 1 run.</b> This was checked in opencode's session database, pi's session files, Ollama and Strata's slot status.</div>
+        <div><b>Model 3 tokens were measured, not estimated.</b> A small proxy between each harness and Ollama logged every request: context size, reply cap, tokens in and out.</div>
       </div>
-      <p class="note">The Model 2 run was made before these checks existed, so its context and reply limits weren't recorded. AEXION's one-shot mode would budget about 16K of input for qwen3.8:27b.
-      None of its logs show a truncation warning.</p>
+      <p class="note">The Model 2 run was made before these checks existed, so its context and reply limits weren't recorded.</p>
     """
 
-    groups = [("Flash-Next IQ3_S", F["qavg"]), ("qwen3.8:27b", Q27["qavg"]), ("Both models (8 apps each)", comb_q)]
+    groups = [(d["short"], d["qavg"]) for d in ALL] + [("All three (12 apps each)", comb_q)]
     arow = []
     for h in HARNESSES:
         arow.append(f"""<tr><td class="task" style="color:{COLOR[h]}">{LABEL[h]}</td>
-          <td>{F['S'][h]['passed']}/14</td><td>{Q27['S'][h]['passed']}/14</td><td><b>{comb_p[h]}/28</b></td>
-          <td>{F['qavg'][h]:.0f}</td><td>{Q27['qavg'][h]:.0f}</td><td><b>{comb_q[h]:.0f}</b></td>
-          <td>{F['QT'][h]['wins'] + Q27['QT'][h]['wins']}/8</td></tr>""")
+          {''.join(f"<td>{d['S'][h]['passed']}/14</td>" for d in ALL)}<td><b>{comb_p[h]}/42</b></td>
+          {''.join(f"<td>{d['qavg'][h]:.0f}</td>" for d in ALL)}<td><b>{comb_q[h]:.0f}</b></td>
+          <td>{sum(d['QT'][h]['wins'] for d in ALL)}/12</td></tr>""")
     overview = f"""
-      <h2>Both models at a glance</h2>
+      <h2>All three models at a glance</h2>
       {legend()}
       {bar_groups(groups, H=220, fmt=lambda v: f"{v:.0f}")}
       <p class="cap">Average web-app quality score out of 100, from the blind, browser-tested review.</p>
-      <table class="matrix glance"><thead><tr><th>Harness</th><th>Passed<br>Flash-Next</th><th>Passed<br>27b</th><th>Passed<br>both</th>
-        <th>Quality<br>Flash-Next</th><th>Quality<br>27b</th><th>Quality<br>both</th><th>Web apps<br>won</th></tr></thead><tbody>{''.join(arow)}</tbody></table>
+      <table class="matrix glance"><thead><tr><th>Harness</th><th>Passed<br>Flash</th><th>Passed<br>27b</th><th>Passed<br>Qwen4</th><th>Passed<br>all</th>
+        <th>Quality<br>Flash</th><th>Quality<br>27b</th><th>Quality<br>Qwen4</th><th>Quality<br>all</th><th>Web apps<br>won</th></tr></thead><tbody>{''.join(arow)}</tbody></table>
       <h3>How the web apps were judged</h3>
       <p>The built-in judge for T11–T14 only checks that the file contains certain keywords and that its JavaScript brackets balance. It doesn't run the app.
-      So each of the 24 apps was also opened in headless Chrome and used for real. For each task and model, the three apps were renamed A, B and C in a random order, with no harness names in the code.
-      One reviewer per task (Claude Opus 5.5) wrote a single Puppeteer script and ran it against all three apps. The tests used real typing, HTML5 drag-and-drop, reloads, export and import, a fake clock for timers and midnight, print-media rendering and XSS attempts.
-      The reviewer also looked at screenshots and scored each app: functionality 50, robustness 20, UI 20 and code 10. Scores were fixed before the mapping was revealed.
-      The Model 2 reviewers started from the Model 1 test scripts, so both batches were tested the same way.</p>
-      <p class="note"><b>The keyword judge and the real review often disagree.</b> pi's qwen3.8:27b Markdown editor <i>passed</i> but doesn't compile (15/100).
-      pi's Flash-Next Pomodoro and qwen3.8:27b Invoice <i>failed</i> only on a missing keyword, yet scored 91 and 84. For the web apps, use the quality scores.</p>
+      So each of the {3 * n_apps} apps was also opened in headless Chrome and used for real. For each task and model, the three apps were renamed A, B and C in a random order, with no harness or model names in the code.
+      One reviewer per task (Claude Opus 5.5) wrote a single Puppeteer script and ran it against all three apps: real typing, HTML5 drag-and-drop, reloads, export and import, a fake clock for timers and midnight, print-media rendering and XSS attempts.
+      The reviewer also looked at screenshots and scored each app: functionality 50, robustness 20, UI 20 and code 10. Scores were fixed before the mapping was revealed.</p>
+      <p class="note"><b>The keyword judge and the real review often disagree,</b> so for the web apps use the quality scores, not PASS/FAIL.</p>
     """
 
     sections = []
-    for d in models:
+    for d in ALL:
         oc3 = (d["QT"]["opencode"]["total"] - d["Q"]["tasks"]["T12_MARKDOWN_EDITOR"]["scores"]["opencode"]["total"]) / 3
         sections += [divider(d, INTRO[d["key"]]), correctness_page(d, FAILURES[d["key"]]),
                      speed_page(d, SPEED_NOTE[d["key"]]), quality_page(d, QUALITY_NOTE[d["key"]].format(oc3=oc3)), *app_pages(d)]
@@ -470,37 +513,37 @@ def build_html(models: list[dict]) -> str:
     caveats = """
       <h2>Limits of this study</h2>
       <ul>
-        <li><b>One run per harness per model.</b> LLM agents vary from run to run. Close results, such as Flash-Next T11 (95 against 94) and T14 (91 against 89), could flip on a rerun. Large gaps, such as qwen3.8:27b's 90 against 41–48, are much less likely to.</li>
-        <li><b>The two runs aren't a model comparison.</b> They differ in mode (interactive or one-shot), time limits (900 s or 300 s for web apps), server, hardware and how carefully the limits were checked. Compare the harnesses within a model.</li>
-        <li><b>One reviewer per task.</b> The review was blind and every deduction cites a test or a line of code, but it's still one model's judgement. A second reviewer per task would tighten it.</li>
-        <li><b>Harness defaults were kept.</b> On Flash-Next, AEXION-CLI sends temperature 0.7, and opencode and pi get the server's 1.0. Context and reply limits weren't recorded for the qwen3.8:27b run.</li>
+        <li><b>One run per harness per model.</b> LLM agents vary from run to run. Close results could flip on a rerun; large gaps are much less likely to.</li>
+        <li><b>The runs aren't a model comparison.</b> They differ in server, hardware and, for Model 2, mode (one-shot) and time limits (300 s for web apps). Compare the harnesses within a model.</li>
+        <li><b>One reviewer per task.</b> The review was blind and every deduction cites a test or a line of code, but it's still one model's judgement.</li>
+        <li><b>Harness defaults were kept.</b> AEXION-CLI sends its own temperature (0.7 on Flash-Next, 0.5 with thinking on for Qwen4); opencode and pi use the server's or model's defaults. On Qwen4, thinking tokens count against the same 16,384-token reply cap.</li>
         <li><b>Time limits shape the web-app results.</b> Several agents were still working when they were stopped. Longer limits could change those outcomes, especially in the 300 s qwen3.8:27b run.</li>
       </ul>
       <h2>Reproduce</h2>
       <ol>
-        <li><b>Model 1:</b> <code>strata launch --preset "IQ3_S 64K"</code>, then <code>strata connect opencode --write</code> and <code>strata connect pi --write</code>. Set the reply cap to 16,384 in both, and opencode's input limit to 49,152.
-            Then, in <code>results/qwen3.8-flash-next-strata/</code>, run <code>aexion-interactive/run_aexion_repl.sh</code> and <code>opencode-pi-interactive/run_oc_pi_tui.sh</code>.</li>
+        <li><b>Model 1:</b> <code>strata launch --preset "IQ3_S 64K"</code>, then in <code>results/qwen3.8-flash-next-strata/</code> run <code>aexion-interactive/run_aexion_repl.sh</code> and <code>opencode-pi-interactive/run_oc_pi_tui.sh</code>.</li>
         <li><b>Model 2:</b> <code>ollama pull qwen3.8:27b</code>, then <code>python run_ollama.py --only aexion-cli,opencode,pi</code> (see the repo README).</li>
+        <li><b>Model 3:</b> <code>ollama pull qwen4:latest</code> (Ollama 0.40.21 or later), then <code>results/qwen4-35b-a3b-ollama/run_qwen4.sh</code> on the Mac.</li>
         <li><b>This report:</b> <code>python tools/make_strata_report.py</code>. It needs Google Chrome or Microsoft Edge.</li>
       </ol>
       <h3>Files</h3>
       <table class="kv">
-        <tr><th>Model 1 runs</th><td><code>results/qwen3.8-flash-next-strata/</code>: <code>aexion-interactive/</code> and <code>opencode-pi-interactive/</code>, each with results, a log per task and the apps</td></tr>
-        <tr><th>Model 2 run</th><td><code>results/qwen3.8-27b-ollama/</code>: results.json, a log per task, the apps</td></tr>
+        <tr><th>Model 1 runs</th><td><code>results/qwen3.8-flash-next-strata/</code>: <code>aexion-interactive/</code> and <code>opencode-pi-interactive/</code></td></tr>
+        <tr><th>Model 2 run</th><td><code>results/qwen3.8-27b-ollama/</code></td></tr>
+        <tr><th>Model 3 run</th><td><code>results/qwen4-35b-a3b-ollama/</code>: results.json, a log per task, the apps, every request's tokens (<code>usage.jsonl</code>)</td></tr>
         <tr><th>Quality reviews</th><td><code>quality-review/</code> in each model's folder: scores.json, blind_mapping.json, screenshots</td></tr>
-        <tr><th>Discarded run</th><td><code>results/qwen3.8-flash-next-strata/one-shot-superseded/</code>: the first Flash-Next one-shot run, kept for the record and marked as unfair</td></tr>
       </table>
     """
     pages = [page(cover, "cover"), page(setup), page(overview), *sections, page(caveats)]
     assert len(pages) == last, len(pages)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Harness benchmark: AEXION-CLI, opencode, pi on two local models</title><style>{CSS}</style></head>
+<title>Harness benchmark: AEXION-CLI, opencode, pi on three local models</title><style>{CSS}</style></head>
 <body>{''.join(pages)}</body></html>"""
 
 
 CSS = r"""
 @page { size: A4; margin: 15mm 15mm 16mm 15mm;
-  @bottom-left { content: "Coding-agent harness benchmark · AEXION-CLI · opencode · pi · two local models"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #8a93a6; }
+  @bottom-left { content: "Coding-agent harness benchmark · AEXION-CLI · opencode · pi · three local models"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #8a93a6; }
   @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #8a93a6; } }
 @page :first { @bottom-left { content: none } @bottom-right { content: none } }
 * { box-sizing: border-box; }
@@ -604,6 +647,8 @@ h1.sect { font-size: 30pt; margin-top: 2mm; }
 .cmp thead th { text-align: left; font-size: 8.6pt; color: #0f1729; padding: 1.5mm 3mm 1.5mm 0; border-bottom: 2px solid #dfe3ec; }
 .cmp td { padding-right: 4mm; vertical-align: top; font-size: 8.8pt; }
 .cmp th { width: 24mm; }
+.cmp.three td { font-size: 7.9pt; padding-right: 3mm; }
+.cmp.three thead th { font-size: 8pt; }
 .glance th, .glance td { text-align: center; }
 .glance th:first-child, .glance td:first-child { text-align: left; }
 .cap { font-size: 8.2pt; color: #6b7487; margin-top: -2mm; }

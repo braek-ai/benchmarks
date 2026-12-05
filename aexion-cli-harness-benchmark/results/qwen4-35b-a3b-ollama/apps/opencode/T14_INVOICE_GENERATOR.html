@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invoice &amp; Receipt Generator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --accent: #2563eb;
+      --accent-dark: #1e40af;
+      --accent-soft: rgba(37, 99, 235, 0.14);
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    /* ---------- Header bar ---------- */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .app-header h1 { font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+    .save-status { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .header-actions { display: flex; gap: 10px; }
+
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: var(--panel); color: var(--ink-soft); border-color: var(--border); }
+    .btn-secondary:hover { border-color: #cbd5e1; background: #f8fafc; }
+
+    /* ---------- Layout ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      padding: 24px;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .panel h2 {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .form-section + .form-section {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ---------- Form fields ---------- */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+    .field input {
+      font: inherit;
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .field input:focus,
+    .line-item input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* ---------- Line items ---------- */
+    .items-head,
+    .line-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px 100px 84px 32px;
+      gap: 8px;
+      align-items: center;
+    }
+    .items-head {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .head-amount { text-align: right; }
+    .line-item { margin-bottom: 8px; }
+    .line-item input {
+      font: inherit;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .li-total {
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .li-remove {
+      width: 30px;
+      height: 30px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .li-remove:hover { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .li-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-add {
+      width: 100%;
+      margin-top: 4px;
+      border: 1.5px dashed #cbd5e1;
+      background: #fff;
+      color: var(--ink-soft);
+    }
+    .btn-add:hover { border-color: var(--accent); color: var(--accent); background: #f8faff; }
+
+    /* ---------- Preview ---------- */
+    .preview-panel { min-width: 0; }
+    .paper {
+      background: #fff;
+      border-radius: 14px;
+      border-top: 5px solid var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 14px 34px rgba(15, 23, 42, 0.10);
+      padding: 42px 46px 34px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .inv-top { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .inv-title { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: 0.14em; }
+    .inv-no { margin: 6px 0 0; color: var(--muted); font-weight: 600; font-size: 14px; }
+    .inv-dates { margin: 0; display: grid; gap: 6px; align-content: start; }
+    .inv-dates .date-row { display: flex; justify-content: flex-end; gap: 10px; }
+    .inv-dates dt { color: var(--muted); font-size: 13px; }
+    .inv-dates dd { margin: 0; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .inv-client { margin-top: 28px; }
+    .inv-label {
+      margin: 0 0 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .client-name { margin: 0; font-size: 17px; font-weight: 700; }
+    .client-email { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+
+    .inv-table { width: 100%; border-collapse: collapse; margin-top: 28px; }
+    .inv-table th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .inv-table th.num, .inv-table td.num { text-align: right; }
+    .inv-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 14.5px;
+    }
+    .td-desc { overflow-wrap: anywhere; }
+    .td-amount { font-weight: 600; }
+    .num { font-variant-numeric: tabular-nums; }
+    .td-empty { text-align: center; color: var(--muted); padding: 24px 10px; }
+
+    .inv-totals { margin: 18px 0 0 auto; width: min(300px, 100%); }
+    .t-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 10px;
+      font-size: 14.5px;
+    }
+    .t-row .t-label { color: var(--muted); }
+    .t-row .t-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .t-grand { border-top: 2px solid var(--ink); margin-top: 6px; padding-top: 11px; }
+    .t-grand .t-label { color: var(--ink); font-weight: 700; font-size: 15px; }
+    .t-grand .t-value { color: var(--accent); font-weight: 800; font-size: 18px; }
+
+    .inv-footer {
+      margin-top: 36px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .layout { padding: 14px; gap: 16px; }
+      .paper { padding: 26px 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .items-head { display: none; }
+      .line-item {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+        gap: 6px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+      .li-desc { grid-column: 1 / 3; }
+      .li-remove { grid-row: 1; grid-column: 3; }
+      .li-total { grid-column: 1 / -1; }
+    }
+
+    /* ---------- Print ---------- */
+    @media print {
+      @page { margin: 13mm; }
+      body {
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+      .layout { display: block; padding: 0; max-width: none; }
+      .paper {
+        box-shadow: none;
+        border: none;
+        border-top: 4px solid var(--accent);
+        border-radius: 0;
+        padding: 18px 4px 0;
+        max-width: none;
+        margin: 0;
+      }
+      .inv-table tr { page-break-inside: avoid; }
+      .inv-totals { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <p style="padding: 16px; font-family: sans-serif;">This invoice generator requires JavaScript.</p>
+  </noscript>
+
+  <header class="app-header no-print">
+    <div>
+      <h1>Invoice &amp; Receipt Generator</h1>
+      <p class="save-status" id="saveStatus" aria-live="polite">All changes are saved automatically in this browser.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" id="resetBtn" title="Clear the form and start over">New invoice</button>
+      <button type="button" class="btn btn-primary" id="printBtn" title="Print or save this invoice as a PDF">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ Form ============ -->
+    <section class="panel no-print" aria-label="Invoice form">
+      <div class="form-section">
+        <h2>Client details</h2>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="f-clientName">Client name</label>
+            <input type="text" id="f-clientName" placeholder="Acme Corporation" autocomplete="off" />
+          </div>
+          <div class="field field-full">
+            <label for="f-clientEmail">Client email</label>
+            <input type="email" id="f-clientEmail" placeholder="billing@acme.com" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Invoice details</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-invoiceNumber">Invoice number</label>
+            <input type="text" id="f-invoiceNumber" placeholder="INV-0001" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f-taxRate">Tax rate (%)</label>
+            <input type="number" id="f-taxRate" min="0" step="0.01" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="f-issueDate">Issue date</label>
+            <input type="date" id="f-issueDate" />
+          </div>
+          <div class="field">
+            <label for="f-dueDate">Due date</label>
+            <input type="date" id="f-dueDate" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Line items</h2>
+        <div class="items-head" aria-hidden="true">
+          <span>Description</span><span>Qty</span><span>Unit price</span><span class="head-amount">Amount</span><span></span>
+        </div>
+        <div id="itemsList"></div>
+        <button type="button" class="btn btn-add" id="addItem">+ Add line item</button>
+      </div>
+    </section>
+
+    <!-- ============ Live preview ============ -->
+    <section class="preview-panel" aria-label="Invoice preview">
+      <div class="paper" id="invoicePaper"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'invoice-receipt-generator.v1';
+      var HEADER_FIELDS = ['clientName', 'clientEmail', 'invoiceNumber', 'issueDate', 'dueDate', 'taxRate'];
+
+      var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+      var state = loadState() || defaultState();
+
+      var $items = document.getElementById('itemsList');
+      var $paper = document.getElementById('invoicePaper');
+      var $status = document.getElementById('saveStatus');
+
+      /* ---------------- State & persistence ---------------- */
+
+      function uid() {
+        return 'it-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function newItem() {
+        return { id: uid(), description: '', quantity: '1', unitPrice: '' };
+      }
+
+      function isoDate(offsetDays) {
+        var d = new Date();
+        d.setDate(d.getDate() + (offsetDays || 0));
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + '-' + m + '-' + day;
+      }
+
+      function defaultState() {
+        return {
+          clientName: '',
+          clientEmail: '',
+          invoiceNumber: 'INV-0001',
+          issueDate: isoDate(0),
+          dueDate: isoDate(30),
+          taxRate: '0',
+          items: [newItem()]
+        };
+      }
+
+      function asText(value, fallback) {
+        if (value === null || value === undefined) return fallback;
+        return String(value);
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return null;
+
+          var s = defaultState();
+          HEADER_FIELDS.forEach(function (name) {
+            s[name] = asText(data[name], s[name]);
+          });
+          if (Array.isArray(data.items)) {
+            s.items = data.items.map(function (it) {
+              it = it || {};
+              return {
+                id: asText(it.id, uid()),
+                description: asText(it.description, ''),
+                quantity: asText(it.quantity, '1'),
+                unitPrice: asText(it.unitPrice, '')
+              };
+            });
+          }
+          return s;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          $status.textContent = 'Saved locally at ' +
+            new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } catch (err) {
+          $status.textContent = 'Auto-save unavailable in this browser.';
+        }
+      }
+
+      /* ---------------- Helpers ---------------- */
+
+      function parseNum(value) {
+        var n = parseFloat(value);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+
+      function formatQty(n) {
+        return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '\u2014';
+        var parts = String(iso).split('-');
+        if (parts.length !== 3) return escapeHtml(iso);
+        var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(d.getTime())) return escapeHtml(iso);
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function calc() {
+        var subtotal = 0;
+        var lines = state.items.map(function (it) {
+          var qty = parseNum(it.quantity);
+          var price = parseNum(it.unitPrice);
+          var amount = qty * price;
+          subtotal += amount;
+          return { description: it.description, qty: qty, price: price, amount: amount };
+        });
+        var taxRate = parseNum(state.taxRate);
+        var tax = subtotal * taxRate / 100;
+        return { lines: lines, subtotal: subtotal, taxRate: taxRate, tax: tax, total: subtotal + tax };
+      }
+
+      /* ---------------- Rendering ---------------- */
+
+      function renderItems() {
+        $items.innerHTML = state.items.map(function (it) {
+          return '' +
+            '<div class="line-item" data-id="' + escapeHtml(it.id) + '">' +
+              '<input type="text" class="li-desc" data-field="description" placeholder="Service or product" value="' + escapeHtml(it.description) + '" />' +
+              '<input type="number" class="li-qty" data-field="quantity" min="0" step="any" placeholder="1" value="' + escapeHtml(it.quantity) + '" />' +
+              '<input type="number" class="li-price" data-field="unitPrice" min="0" step="0.01" placeholder="0.00" value="' + escapeHtml(it.unitPrice) + '" />' +
+              '<span class="li-total">' + money.format(parseNum(it.quantity) * parseNum(it.unitPrice)) + '</span>' +
+              '<button type="button" class="li-remove" data-action="remove" title="Remove this item" aria-label="Remove item">&times;</button>' +
+            '</div>';
+        }).join('');
+      }
+
+      function renderPreview() {
+        var c = calc();
+
+        var rows = c.lines.length
+          ? c.lines.map(function (l) {
+              return '' +
+                '<tr>' +
+                  '<td class="td-desc">' + (l.description.trim() ? escapeHtml(l.description) : '\u2014') + '</td>' +
+                  '<td class="num">' + formatQty(l.qty) + '</td>' +
+                  '<td class="num">' + money.format(l.price) + '</td>' +
+                  '<td class="num td-amount">' + money.format(l.amount) + '</td>' +
+                '</tr>';
+            }).join('')
+          : '<tr><td class="td-empty" colspan="4">No line items yet \u2014 add one using the form.</td></tr>';
+
+        var rate = formatQty(c.taxRate);
+
+        $paper.innerHTML = '' +
+          '<div class="inv-top">' +
+            '<div>' +
+              '<h2 class="inv-title">INVOICE</h2>' +
+              '<p class="inv-no">#' + (state.invoiceNumber.trim() ? escapeHtml(state.invoiceNumber) : '\u2014') + '</p>' +
+            '</div>' +
+            '<dl class="inv-dates">' +
+              '<div class="date-row"><dt>Issue date</dt><dd>' + formatDate(state.issueDate) + '</dd></div>' +
+              '<div class="date-row"><dt>Due date</dt><dd>' + formatDate(state.dueDate) + '</dd></div>' +
+            '</dl>' +
+          '</div>' +
+          '<div class="inv-client">' +
+            '<p class="inv-label">Bill to</p>' +
+            '<p class="client-name">' + (state.clientName.trim() ? escapeHtml(state.clientName) : '\u2014') + '</p>' +
+            (state.clientEmail.trim() ? '<p class="client-email">' + escapeHtml(state.clientEmail) + '</p>' : '') +
+          '</div>' +
+          '<table class="inv-table">' +
+            '<thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+          '<div class="inv-totals">' +
+            '<div class="t-row"><span class="t-label">Subtotal</span><span class="t-value">' + money.format(c.subtotal) + '</span></div>' +
+            '<div class="t-row"><span class="t-label">Tax (' + rate + '%)</span><span class="t-value">' + money.format(c.tax) + '</span></div>' +
+            '<div class="t-row t-grand"><span class="t-label">Total due</span><span class="t-value">' + money.format(c.total) + '</span></div>' +
+          '</div>' +
+          '<p class="inv-footer">Thank you for your business.</p>';
+      }
+
+      function syncForm() {
+        HEADER_FIELDS.forEach(function (name) {
+          document.getElementById('f-' + name).value = state[name];
+        });
+      }
+
+      /* ---------------- Events ---------------- */
+
+      HEADER_FIELDS.forEach(function (name) {
+        var el = document.getElementById('f-' + name);
+        el.addEventListener('input', function () {
+          state[name] = el.value;
+          saveState();
+          renderPreview();
+        });
+      });
+
+      $items.addEventListener('input', function (e) {
+        var row = e.target.closest('.line-item');
+        if (!row) return;
+        var field = e.target.getAttribute('data-field');
+        if (!field) return;
+        var item = state.items.find(function (it) { return it.id === row.getAttribute('data-id'); });
+        if (!item) return;
+        item[field] = e.target.value;
+        var totalEl = row.querySelector('.li-total');
+        if (totalEl) totalEl.textContent = money.format(parseNum(item.quantity) * parseNum(item.unitPrice));
+        saveState();
+        renderPreview();
+      });
+
+      $items.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action="remove"]');
+        if (!btn) return;
+        var row = btn.closest('.line-item');
+        var id = row ? row.getAttribute('data-id') : null;
+        state.items = state.items.filter(function (it) { return it.id !== id; });
+        renderItems();
+        saveState();
+        renderPreview();
+      });
+
+      $items.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.matches('input')) {
+          e.preventDefault();
+          addLineItem();
+        }
+      });
+
+      function addLineItem() {
+        state.items.push(newItem());
+        renderItems();
+        saveState();
+        renderPreview();
+        var rows = $items.querySelectorAll('.line-item');
+        var last = rows[rows.length - 1];
+        if (last) {
+          var desc = last.querySelector('.li-desc');
+          if (desc) desc.focus();
+        }
+      }
+
+      document.getElementById('addItem').addEventListener('click', addLineItem);
+
+      document.getElementById('printBtn').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        var ok = window.confirm('Start a new invoice? This clears all saved data.');
+        if (!ok) return;
+        state = defaultState();
+        saveState();
+        syncForm();
+        renderItems();
+        renderPreview();
+      });
+
+      /* ---------------- Init ---------------- */
+      syncForm();
+      renderItems();
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>
