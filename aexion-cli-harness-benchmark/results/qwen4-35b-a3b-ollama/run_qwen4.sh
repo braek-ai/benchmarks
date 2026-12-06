@@ -3,6 +3,8 @@
 # its interactive interface, with the same settings as the Flash-Next run: 64K context and a
 # 16,384-token reply cap for all three, 300 s per Python task and 900 s per web app.
 # A private Ollama server (one request at a time) and the usage proxy record tokens per harness.
+# NOTE: AEXION-CLI's run from this script used its saved `explain` style and is invalid
+# (_invalid-aexion-explain-style/); AEXION-CLI's result comes from run_aexion_code_128k.sh.
 set -o pipefail
 cd "$(dirname "$0")/../.."   # the benchmark root
 export PATH=$HOME/.local/bin:/opt/homebrew/bin:$PATH

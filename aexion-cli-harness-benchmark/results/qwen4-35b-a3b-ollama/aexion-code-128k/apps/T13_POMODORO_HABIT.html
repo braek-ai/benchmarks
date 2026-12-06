@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro &amp; Habit Tracker</title>
+<style>
+  :root{
+    --bg:#0b0f17;
+    --bg-grad-1:#0d1220;
+    --bg-grad-2:#0a0d14;
+    --card:#141a26;
+    --card-2:#1a2130;
+    --border:#232c3d;
+    --text:#e6ebf5;
+    --muted:#8b97ad;
+    --accent:#ff6b6b;
+    --accent-soft:rgba(255,107,107,.14);
+    --break:#4dd4ac;
+    --break-soft:rgba(77,212,172,.14);
+    --radius:18px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --h0:#1b2231;
+    --h1:#0e4429;
+    --h2:#006d32;
+    --h3:#26a641;
+    --h4:#39d353;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #16203a 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #1a1526 0%, transparent 55%),
+      linear-gradient(180deg,var(--bg-grad-1),var(--bg-grad-2));
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+
+  header.top{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+  .logo{
+    width:44px;height:44px;border-radius:14px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),#ff9f43);
+    display:grid;place-items:center;font-size:22px;box-shadow:var(--shadow)
+  }
+  h1{font-size:22px;margin:0;letter-spacing:-.3px}
+  .sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+  .grid{display:grid;gap:20px;grid-template-columns:1fr}
+  @media(min-width:820px){.grid{grid-template-columns:1.05fr .95fr}}
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card-2));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--shadow);
+  }
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 16px;font-weight:600}
+
+  /* ---------- Timer ---------- */
+  .ring-wrap{display:grid;place-items:center;padding:6px 0 14px}
+  .ring{position:relative;width:230px;height:230px}
+  .ring svg{transform:rotate(-90deg);display:block}
+  .ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+  .ring .track{stroke:#212a3b}
+  .ring .prog{stroke:var(--accent);transition:stroke-dashoffset .35s linear, stroke .3s ease}
+  .ring.break .prog{stroke:var(--break)}
+  .ring-center{
+    position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px
+  }
+  .time{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}
+  .phase{
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+    background:var(--accent-soft);padding:5px 10px;border-radius:999px;justify-self:center;font-weight:600
+  }
+  .ring.break .phase{color:var(--break);background:var(--break-soft)}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 16px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .stepper{display:flex;align-items:center;gap:6px;background:#0f1420;border:1px solid var(--border);border-radius:12px;padding:6px}
+  .stepper button{
+    width:30px;height:30px;border-radius:9px;border:0;background:#1c2434;color:var(--text);
+    font-size:17px;line-height:1;cursor:pointer;transition:background .15s ease,transform .1s ease
+  }
+  .stepper button:hover{background:#26314a}
+  .stepper button:active{transform:scale(.94)}
+  .stepper input{
+    width:100%;min-width:0;background:transparent;border:0;color:var(--text);text-align:center;
+    font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield
+  }
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  .controls{display:flex;gap:10px}
+  .btn{
+    flex:1;padding:13px 16px;border-radius:13px;border:1px solid transparent;cursor:pointer;
+    font-size:14px;font-weight:650;letter-spacing:.01em;transition:transform .1s ease,filter .15s ease,background .15s ease
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#ff8e5e);color:#1a0d0d}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-primary.running{background:linear-gradient(135deg,#4dd4ac,#38b2ac);color:#04231c}
+  .btn-ghost{background:#111725;border-color:var(--border);color:var(--muted)}
+  .btn-ghost:hover{background:#182031;color:var(--text)}
+  .hint{margin:12px 0 0;font-size:12px;color:var(--muted);text-align:center}
+
+  /* ---------- Stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:#0f1420;border:1px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center}
+  .stat .num{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat .lbl{font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:.04em}
+  .stat.streak .num{color:#ff9f43}
+  .stat.best .num{color:#a78bfa}
+  .stat.today .num{color:var(--h4)}
+
+  /* ---------- Habit checkbox ---------- */
+  .habit{
+    display:flex;align-items:center;gap:14px;background:#0f1420;border:1px solid var(--border);
+    border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .15s ease,background .15s ease;user-select:none
+  }
+  .habit:hover{border-color:#33405c}
+  .habit.done{border-color:rgba(57,211,83,.45);background:rgba(57,211,83,.07)}
+  .check{
+    width:26px;height:26px;border-radius:9px;border:2px solid #3a465f;flex:0 0 auto;
+    display:grid;place-items:center;transition:all .18s ease
+  }
+  .habit.done .check{background:var(--h4);border-color:var(--h4)}
+  .check svg{width:15px;height:15px;stroke:#06210f;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:all .18s ease}
+  .habit.done .check svg{opacity:1;transform:scale(1)}
+  .habit .txt{font-size:14px;font-weight:600}
+  .habit .txt small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}
+
+  /* ---------- Heatmap ---------- */
+  .heat-scroll{overflow-x:auto;padding-bottom:4px}
+  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:max-content}
+  .cell{
+    width:14px;height:14px;border-radius:4px;background:var(--h0);
+    transition:transform .12s ease,box-shadow .12s ease;cursor:default
+  }
+  .cell[data-l="1"]{background:var(--h1)}
+  .cell[data-l="2"]{background:var(--h2)}
+  .cell[data-l="3"]{background:var(--h3)}
+  .cell[data-l="4"]{background:var(--h4)}
+  .cell.empty{background:transparent}
+  .cell.today{box-shadow:0 0 0 2px #fff, 0 0 0 4px rgba(255,255,255,.18)}
+  .cell:hover{transform:scale(1.28)}
+  .legend{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:14px;font-size:11px;color:var(--muted)}
+  .legend .cell{width:12px;height:12px}
+  .legend .cell:hover{transform:none}
+
+  footer{margin-top:26px;text-align:center;color:#5c6880;font-size:12px}
+  footer button{background:none;border:0;color:#5c6880;text-decoration:underline;cursor:pointer;font-size:12px}
+  footer button:hover{color:var(--accent)}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#1c2434;border:1px solid var(--border);color:var(--text);
+    padding:11px 18px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:50
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">&#127813;</div>
+    <div>
+      <h1>Pomodoro &amp; Habit Tracker</h1>
+      <p class="sub">Focus in blocks, keep the streak alive. Everything is saved locally.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- TIMER -->
+    <section class="card">
+      <h2>Interval Timer</h2>
+
+      <div class="ring-wrap">
+        <div class="ring" id="ring">
+          <svg width="230" height="230" viewBox="0 0 230 230">
+            <circle class="track" cx="115" cy="115" r="103"></circle>
+            <circle class="prog" id="prog" cx="115" cy="115" r="103"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="time" id="time">25:00</div>
+            <div class="phase" id="phase">Focus</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="focusMin">Focus minutes</label>
+          <div class="stepper">
+            <button type="button" data-step="focusMin" data-delta="-1" aria-label="Decrease focus minutes">&minus;</button>
+            <input id="focusMin" type="number" min="1" max="180" step="1" value="25">
+            <button type="button" data-step="focusMin" data-delta="1" aria-label="Increase focus minutes">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="breakMin">Break minutes</label>
+          <div class="stepper">
+            <button type="button" data-step="breakMin" data-delta="-1" aria-label="Decrease break minutes">&minus;</button>
+            <input id="breakMin" type="number" min="1" max="60" step="1" value="5">
+            <button type="button" data-step="breakMin" data-delta="1" aria-label="Increase break minutes">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="startBtn" type="button">Start</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+      </div>
+      <p class="hint" id="hint">Press Start to begin a focus block.</p>
+    </section>
+
+    <!-- HABITS + STATS -->
+    <section class="card">
+      <h2>Today</h2>
+
+      <div class="stats">
+        <div class="stat streak">
+          <div class="num" id="streakNum">0</div>
+          <div class="lbl">Day streak</div>
+        </div>
+        <div class="stat best">
+          <div class="num" id="bestNum">0</div>
+          <div class="lbl">Best streak</div>
+        </div>
+        <div class="stat today">
+          <div class="num" id="doneNum">0</div>
+          <div class="lbl">Focus done</div>
+        </div>
+      </div>
+
+      <div class="habit" id="habit" role="checkbox" aria-checked="false" tabindex="0">
+        <div class="check">
+          <svg viewBox="0 0 24 24"><polyline points="4 12.5 10 18.5 20 6"></polyline></svg>
+        </div>
+        <div class="txt">
+          <span id="habitLabel">Mark today as completed</span>
+          <small id="habitSub">Checks off today and lights up the heatmap.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEATMAP -->
+    <section class="card" style="grid-column:1/-1">
+      <h2>Last 91 days</h2>
+      <div class="heat-scroll">
+        <div class="heat" id="heat"></div>
+      </div>
+      <div class="legend">
+        <span>Less</span>
+        <span class="cell" data-l="0"></span>
+        <span class="cell" data-l="1"></span>
+        <span class="cell" data-l="2"></span>
+        <span class="cell" data-l="3"></span>
+        <span class="cell" data-l="4"></span>
+        <span>More</span>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    Data lives in your browser only. <button type="button" id="clearBtn">Clear all data</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'pomodoro-habit-tracker-v1';
+  var DAYS = 91;
+  var R = 103;
+  var CIRC = 2 * Math.PI * R;
+
+  /* ---------------- storage ---------------- */
+
+  function freshState() {
+    return { settings: { focusMin: 25, breakMin: 5 }, days: {}, best: 0 };
+  }
+
+  function clampInt(v, lo, hi, fallback) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return fallback;
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+
+  function loadState() {
+    var base = freshState();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return base;
+      if (p.settings && typeof p.settings === 'object') {
+        base.settings.focusMin = clampInt(p.settings.focusMin, 1, 180, 25);
+        base.settings.breakMin = clampInt(p.settings.breakMin, 1, 60, 5);
+      }
+      if (p.days && typeof p.days === 'object') {
+        for (var k in p.days) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+          var d = p.days[k] || {};
+          base.days[k] = { focus: clampInt(d.focus, 0, 9999, 0), manual: !!d.manual };
+        }
+      }
+      base.best = clampInt(p.best, 0, 999999, 0);
+    } catch (e) { /* storage unavailable or corrupt: start clean */ }
+    return base;
+  }
+
+  var state = loadState();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------------- dates ---------------- */
+
+  function keyOf(d) {
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  function todayKey() { return keyOf(new Date()); }
+
+  function shiftDays(d, n) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+
+  function dayRec(key) {
+    if (!state.days[key]) state.days[key] = { focus: 0, manual: false };
+    return state.days[key];
+  }
+
+  function dayScore(key) {
+    var r = state.days[key];
+    if (!r) return 0;
+    return (r.focus || 0) + (r.manual ? 1 : 0);
+  }
+
+  function levelFor(score) {
+    if (score <= 0) return 0;
+    if (score === 1) return 1;
+    if (score === 2) return 2;
+    if (score === 3) return 3;
+    return 4;
+  }
+
+  function computeStreak() {
+    var now = new Date();
+    var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (dayScore(keyOf(cursor)) === 0) cursor = shiftDays(cursor, -1);
+    var n = 0;
+    while (n < 3650 && dayScore(keyOf(cursor)) > 0) {
+      n++;
+      cursor = shiftDays(cursor, -1);
+    }
+    return n;
+  }
+
+  /* ---------------- audio ---------------- */
+
+  var audioCtx = null;
+
+  function chime(freqs) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      var t0 = audioCtx.currentTime;
+      for (var i = 0; i < freqs.length; i++) {
+        var at = t0 + i * 0.19;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freqs[i];
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.16, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.17);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(at);
+        osc.stop(at + 0.19);
+      }
+    } catch (e) { /* audio is a nicety, never fatal */ }
+  }
+
+  /* ---------------- timer ---------------- */
+
+  var timer = {
+    phase: 'focus',
+    running: false,
+    total: state.settings.focusMin * 60,
+    remaining: state.settings.focusMin * 60,
+    endsAt: 0,
+    handle: null,
+    lastDay: todayKey()
+  };
+
+  function phaseSeconds(phase) {
+    return (phase === 'focus' ? state.settings.focusMin : state.settings.breakMin) * 60;
+  }
+
+  function stopTicking() {
+    if (timer.handle) { clearInterval(timer.handle); timer.handle = null; }
+  }
+
+  function startTicking() {
+    stopTicking();
+    timer.endsAt = Date.now() + timer.remaining * 1000;
+    timer.handle = setInterval(tick, 200);
+  }
+
+  function tick() {
+    var left = Math.round((timer.endsAt - Date.now()) / 1000);
+    if (left < 0) left = 0;
+    if (left !== timer.remaining) {
+      timer.remaining = left;
+      renderTimer();
+    }
+    var today = todayKey();
+    if (today !== timer.lastDay) {
+      timer.lastDay = today;
+      renderAll();
+    }
+    if (timer.remaining <= 0) completePhase();
+  }
+
+  function completePhase() {
+    var finished = timer.phase;
+    stopTicking();
+
+    if (finished === 'focus') {
+      var rec = dayRec(todayKey());
+      rec.focus = (rec.focus || 0) + 1;
+      var s = computeStreak();
+      if (state.best < s) state.best = s;
+      save();
+      chime([660, 880]);
+      showToast('Focus block complete. Break time.');
+      timer.phase = 'break';
+    } else {
+      chime([520, 700]);
+      showToast('Break over. Back to focus.');
+      timer.phase = 'focus';
+    }
+
+    timer.total = phaseSeconds(timer.phase);
+    timer.remaining = timer.total;
+    startTicking();
+    renderAll();
+  }
+
+  function toggleRun() {
+    if (timer.running) {
+      timer.remaining = Math.max(0, Math.round((timer.endsAt - Date.now()) / 1000));
+      timer.running = false;
+      stopTicking();
+      showToast('Paused.');
+    } else {
+      if (timer.remaining <= 0) {
+        timer.total = phaseSeconds(timer.phase);
+        timer.remaining = timer.total;
+      }
+      timer.running = true;
+      startTicking();
+    }
+    renderTimer();
+    renderHint();
+  }
+
+  function resetTimer() {
+    stopTicking();
+    timer.running = false;
+    timer.phase = 'focus';
+    timer.total = phaseSeconds('focus');
+    timer.remaining = timer.total;
+    renderTimer();
+    renderHint();
+    showToast('Timer reset.');
+  }
+  function applySettings() {
+    state.settings.focusMin = clampInt(el.focusMin.value, 1, 180, 25);
+    state.settings.breakMin = clampInt(el.breakMin.value, 1, 60, 5);
+    el.focusMin.value = state.settings.focusMin;
+    el.breakMin.value = state.settings.breakMin;
+    save();
+    if (!timer.running) {
+      timer.total = phaseSeconds(timer.phase);
+      timer.remaining = timer.total;
+    }
+    renderTimer();
+    renderHint();
+  }
+
+  /* ---------------- elements ---------------- */
+
+  var el = {
+    ring: document.getElementById('ring'),
+    prog: document.getElementById('prog'),
+    time: document.getElementById('time'),
+    phase: document.getElementById('phase'),
+    focusMin: document.getElementById('focusMin'),
+    breakMin: document.getElementById('breakMin'),
+    startBtn: document.getElementById('startBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    hint: document.getElementById('hint'),
+    streakNum: document.getElementById('streakNum'),
+    bestNum: document.getElementById('bestNum'),
+    doneNum: document.getElementById('doneNum'),
+    habit: document.getElementById('habit'),
+    habitLabel: document.getElementById('habitLabel'),
+    habitSub: document.getElementById('habitSub'),
+    heat: document.getElementById('heat'),
+    toast: document.getElementById('toast'),
+    clearBtn: document.getElementById('clearBtn')
+  };
+
+  el.prog.setAttribute('stroke-dasharray', CIRC.toFixed(2));
+
+  var toastTimer = null;
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- render ---------------- */
+
+  function fmt(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function renderTimer() {
+    el.time.textContent = fmt(timer.remaining);
+    var isBreak = timer.phase === 'break';
+    el.phase.textContent = isBreak ? 'Break' : 'Focus';
+    if (isBreak) el.ring.classList.add('break'); else el.ring.classList.remove('break');
+
+    var frac = timer.total > 0 ? timer.remaining / timer.total : 0;
+    if (frac < 0) frac = 0;
+    if (frac > 1) frac = 1;
+    el.prog.setAttribute('stroke-dashoffset', (CIRC * (1 - frac)).toFixed(2));
+
+    el.startBtn.textContent = timer.running ? 'Pause' : (timer.remaining < timer.total ? 'Resume' : 'Start');
+    if (timer.running) el.startBtn.classList.add('running'); else el.startBtn.classList.remove('running');
+
+    document.title = fmt(timer.remaining) + ' \u00b7 ' + el.phase.textContent + ' \u2014 Pomodoro';
+  }
+
+  function renderHint() {
+    var msg;
+    if (timer.running) {
+      msg = timer.phase === 'focus'
+        ? 'Focusing for ' + state.settings.focusMin + ' min. Stay with it.'
+        : 'Breaking for ' + state.settings.breakMin + ' min. Stand up and look away.';
+    } else if (timer.remaining < timer.total) {
+      msg = 'Paused. Press Resume to continue.';
+    } else {
+      msg = 'Press Start to begin a ' + state.settings.focusMin + ' minute focus block.';
+    }
+    el.hint.textContent = msg;
+  }
+
+  function renderStats() {
+    var streak = computeStreak();
+    if (state.best < streak) { state.best = streak; save(); }
+    var today = state.days[todayKey()];
+    el.streakNum.textContent = streak;
+    el.bestNum.textContent = state.best;
+    el.doneNum.textContent = today ? (today.focus || 0) : 0;
+  }
+
+  function renderHabit() {
+    var rec = state.days[todayKey()];
+    var done = !!(rec && rec.manual);
+    if (done) el.habit.classList.add('done'); else el.habit.classList.remove('done');
+    el.habit.setAttribute('aria-checked', done ? 'true' : 'false');
+    el.habitLabel.textContent = done ? 'Today is done' : 'Mark today as completed';
+    el.habitSub.textContent = done
+      ? 'Nice. Come back tomorrow to keep the streak going.'
+      : 'Checks off today and lights up the heatmap.';
+  }
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function renderHeatmap() {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var first = shiftDays(today, -(DAYS - 1));
+    var frag = document.createDocumentFragment();
+    var pad = first.getDay();
+
+    for (var i = 0; i < pad; i++) {
+      var blank = document.createElement('span');
+      blank.className = 'cell empty';
+      frag.appendChild(blank);
+    }
+
+    for (var d = 0; d < DAYS; d++) {
+      var date = shiftDays(first, d);
+      var key = keyOf(date);
+      var rec = state.days[key];
+      var blocks = rec ? (rec.focus || 0) : 0;
+      var cell = document.createElement('span');
+      cell.className = 'cell';
+      cell.setAttribute('data-l', levelFor(dayScore(key)));
+      var label = MONTHS[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+      var detail = blocks === 0 ? 'no focus blocks' : blocks + ' focus block' + (blocks === 1 ? '' : 's');
+      if (rec && rec.manual) detail += ' \u00b7 marked complete';
+      cell.setAttribute('title', label + ' \u2014 ' + detail);
+      if (d === DAYS - 1) cell.classList.add('today');
+      frag.appendChild(cell);
+    }
+
+    el.heat.innerHTML = '';
+    el.heat.appendChild(frag);
+  }
+
+  function renderAll() {
+    renderTimer();
+    renderHint();
+    renderStats();
+    renderHabit();
+    renderHeatmap();
+  }
+
+  /* ---------------- events ---------------- */
+
+  el.startBtn.addEventListener('click', toggleRun);
+  el.resetBtn.addEventListener('click', resetTimer);
+  el.focusMin.addEventListener('change', applySettings);
+  el.breakMin.addEventListener('change', applySettings);
+
+  var stepBtns = document.querySelectorAll('[data-step]');
+  Array.prototype.forEach.call(stepBtns, function (btn) {
+    btn.addEventListener('click', function () {
+      var input = el[btn.getAttribute('data-step')];
+      var delta = parseInt(btn.getAttribute('data-delta'), 10);
+      var lo = parseInt(input.min, 10);
+      var hi = parseInt(input.max, 10);
+      var next = clampInt(input.value, lo, hi, lo) + delta;
+      if (next < lo) next = lo;
+      if (next > hi) next = hi;
+      input.value = next;
+      applySettings();
+    });
+  });
+
+  function toggleHabit() {
+    var rec = dayRec(todayKey());
+    rec.manual = !rec.manual;
+    var streak = computeStreak();
+    if (state.best < streak) state.best = streak;
+    save();
+    renderAll();
+    showToast(rec.manual ? 'Today marked complete. Streak: ' + streak + '.' : 'Unmarked for today.');
+  }
+
+  el.habit.addEventListener('click', toggleHabit);
+  el.habit.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleHabit(); }
+  });
+
+  el.clearBtn.addEventListener('click', function () {
+    if (!window.confirm('Clear all saved settings and history?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state = freshState();
+    el.focusMin.value = state.settings.focusMin;
+    el.breakMin.value = state.settings.breakMin;
+    resetTimer();
+    renderAll();
+    showToast('All data cleared.');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space') return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t === el.habit)) return;
+    e.preventDefault();
+    toggleRun();
+  });
+
+  /* ---------------- boot ---------------- */
+
+  el.focusMin.value = state.settings.focusMin;
+  el.breakMin.value = state.settings.breakMin;
+  renderAll();
+
+  setInterval(function () {
+    var t = todayKey();
+    if (t !== timer.lastDay) { timer.lastDay = t; renderAll(); }
+  }, 30000);
+})();
+</script>
+</body>
+</html>

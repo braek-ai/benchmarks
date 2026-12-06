@@ -2,21 +2,27 @@
  "T11_KANBAN_BOARD": {
   "A": "pi",
   "B": "opencode",
-  "C": "aexion-cli"
+  "C": "aexion-cli (explain style, invalid)",
+  "D": "aexion-cli (explain style, T11/T12 rerun, invalid)",
+  "E": "aexion-cli (code style, 128K)"
  },
  "T12_MARKDOWN_EDITOR": {
   "A": "opencode",
-  "B": "aexion-cli",
-  "C": "pi"
+  "B": "aexion-cli (explain style, invalid)",
+  "C": "pi",
+  "D": "aexion-cli (explain style, T11/T12 rerun, invalid)",
+  "E": "aexion-cli (code style, 128K)"
  },
  "T13_POMODORO_HABIT": {
   "A": "pi",
   "B": "opencode",
-  "C": "aexion-cli"
+  "C": "aexion-cli (explain style, invalid)",
+  "D": "aexion-cli (code style, 128K)"
  },
  "T14_INVOICE_GENERATOR": {
   "A": "pi",
-  "B": "aexion-cli",
-  "C": "opencode"
+  "B": "aexion-cli (explain style, invalid)",
+  "C": "opencode",
+  "D": "aexion-cli (code style, 128K)"
  }
 }

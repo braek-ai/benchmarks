@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | [`qwen3.8-flash-next-strata/`](qwen3.8-flash-next-strata) | Qwen3.8-Flash-Next IQ3_S | Strata, Mac Studio M3 Ultra | Interactive, 64K context for all three | 2026-12-01 |
 | [`qwen3.8-27b-ollama/`](qwen3.8-27b-ollama) | qwen3.8:27b | Ollama, RTX A6000 | One-shot, 300 s per task | 2026-11-29 |
-| [`qwen4-35b-a3b-ollama/`](qwen4-35b-a3b-ollama) | Qwen4 35B-A3B (`qwen4:latest`) | Ollama 0.40.21, Mac Studio M3 Ultra | Interactive, 64K context for all three; tokens measured per request | 2026-12-05 |
+| [`qwen4-35b-a3b-ollama/`](qwen4-35b-a3b-ollama) | Qwen4 35B-A3B (`qwen4:latest`) | Ollama 0.40.21, Mac Studio M3 Ultra | Interactive, 64K context (AEXION-CLI: code style, 128K); tokens measured per request | 2026-12-05 to 2026-12-06 |
 
 Every run folder has the same layout:
 

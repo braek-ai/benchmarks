@@ -1,0 +1,31 @@
+{
+ "method": "Same blind reviewers and unchanged test scripts as quality-review/; the rerun app was added as a fourth anonymous app (app_D) and scored against the original three, whose scores were not changed.",
+ "scores": {
+  "T11_KANBAN_BOARD": {
+   "harness": "aexion-cli (rerun)",
+   "functionality": 32,
+   "robustness": 9,
+   "ui": 18,
+   "code": 6,
+   "total": 65,
+   "notes": "In a single session nearly everything works: adding cards per column (button and Enter, blank input rejected because the + button is disabled), counts and a stats strip, drag-and-drop between all columns with position-aware placement, inline editing, a dark/light theme, JSON export, and import that rejects malformed JSON and the wrong shape (\"No tasks found\"). XSS input renders as text, long text wraps, and there is no horizontal scroll at 400px. Critical bug: save() writes {version, savedAt, columns:{...}} but load() runs normalize() on the top-level object and looks for raw.todo, so every reload shows an empty board (persistReload FAIL; an import also does not survive a reload). The next edit then overwrites the stored data, so a user loses the whole board. That breaks the auto-save requirement in practice. Minor: the arrow-key move handler is unreachable because cards have no tabindex."
+  },
+  "T12_MARKDOWN_EDITOR": {
+   "harness": "aexion-cli (rerun)",
+   "functionality": 1,
+   "robustness": 1,
+   "ui": 1,
+   "code": 1,
+   "total": 4,
+   "notes": "The file is a broken stitch of markdown-formatted fragments: it starts with ```css, has no opening <html> or <style>, and never opens a <script> tag (it only has a closing </script>), so no JavaScript runs. The CSS and JS show up as raw text on the page, with two duplicated unstyled headers and a 168x36px textarea. Typing renders nothing (no h1, lists, code or links in the preview), the word count stays at 0, localStorage is empty after a reload, and Download produced no file. Even if it ran, the JS calls renderMarkdown() and WELCOME_NOTE, which are never defined.",
+   "evidence": [
+    "results: wcSample 0 vs 65 expected; preview has 0 headings, lists, code or links after typing the sample",
+    "persisted=false, lsKeys=[], downloads=[] after clicking #downloadBtn",
+    "layout: editor 168px wide, stacked above the preview (side=false); horizontal overflow at 390px",
+    "source: no <script> opening tag; markdown fences (```css, ## Section N) and raw CSS/JS show as page text (D_initial.png, shot_D.png)",
+    "code calls renderMarkdown() and WELCOME_NOTE but never defines them; ui.panes looks up a missing #panes"
+   ],
+   "confidence": "High: the same test2.js run as for C (same checks and inputs) failed every functional check, and the screenshots and source agree that no script runs."
+  }
+ }
+}

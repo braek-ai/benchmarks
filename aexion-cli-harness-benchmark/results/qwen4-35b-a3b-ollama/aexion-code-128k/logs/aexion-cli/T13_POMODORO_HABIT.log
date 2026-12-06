@@ -1,0 +1,705 @@
+CMD exit=0 timed_out=False
+--- STDOUT ---
+
+[>-] AEXION-CLI v2.1.2 · local agent harness
+
+* Ready · ollama/qwen4:latest · Ctx     0/131.1K * OK · Approve all · Reason high · Agent on
+● Ollama ready
+Type /help for commands, quit to exit, @file for file refs
+
+Found a previous session (1 messages): Build a Markdown Note & Scratchpad as a single self-containe...
+Restore it? Type /resume anytime, or press Enter to start fresh: 
+[bench> ]
+
+
+$ 
+[bench> /model qwen4:latest]
+/model qwen4:latest
+Switched to qwen4:latest (ollama)
+* Ready · ollama/qwen4:latest · Ctx     0/  1.0M * OK · Approve all · Reason high · Agent on
+$ 
+[bench> /context 131072]
+/context 131072
+Context length set to: 131K tokens
+* Ready · ollama/qwen4:latest · Ctx     0/131.1K * OK · Approve all · Reason high · Agent on
+$ 
+[bench> /style code]
+/style code
+Switched to style: Code Generation
+  Temperature: 0.2
+  You are AEXION, an expert software developer. Write clean, efficient, and well-d...
+* Ready · ollama/qwen4:latest · Ctx     0/131.1K * OK · Approve all · Reason high · Agent on
+$ 
+[bench> Build a Pomodoro & Habit Tracker as a single self-contained index.html (no external CDNs, no build step). Requirements: - A customizable interval timer (focus minutes + break minutes, adjustable via inputs). - Start / Reset controls. - A GitHub-style contribution heatmap showing the last 91 days. - A daily checkbox to mark today as completed. - Current streak counter (consecutive days). - All state persisted to localStorage. - Beautiful, modern UI (dark theme, rounded cards, color-coded heatmap cells). The file must be a complete, working web app that runs when opened directly in a browser.]
+Build a Pomodoro & Habit Tracker as a single self-contained index.html (no external CDNs, no build step). Requirements: - A customizable interval timer (focus minutes + break minutes, adjustable via inputs). - Start / Reset controls. - A GitHub-style contribution heatmap showing the last 91 days. - A daily checkbox to mark today as completed. - Current streak counter (consecutive days). - All state persisted to localStorage. - Beautiful, modern UI (dark theme, rounded cards, color-coded heatmap cells). The file must be a complete, working web app that runs when opened directly in a browser.
+
+Approvals: all (from --dangerously-skip-approvals). Commands and file changes, inside or outside /Users/<user>/bench-qwen4-ws/aexion-cli-code128k/aexion-cli/T13_POMODORO_HABIT, run without asking until AEXION exits. Blocked commands stay blocked.
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+I'll build this as a single self-contained `index.html`, writing it in chunks so the file stays manageable.
+
+<function=start_chunked_write>{"path": "index.html", "file_type": "text", "total_sections": 4, "header_content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Pomodoro &amp; Habit Tracker</title>\n<style>\n  :root{\n    --bg:#0b0f17;\n    --bg-grad-1:#0d1220;\n    --bg-grad-2:#0a0d14;\n    --card:#141a26;\n    --card-2:#1a2130;\n    --border:#232c3d;\n    --text:#e6ebf5;\n    --muted:#8b97ad;\n    --accent:#ff6b6b;\n    --accent-soft:rgba(255,107,107,.14);\n    --break:#4dd4ac;\n    --break-soft:rgba(77,212,172,.14);\n    --radius:18px;\n    --shadow:0 10px 30px rgba(0,0,0,.35);\n    --h0:#1b2231;\n    --h1:#0e4429;\n    --h2:#006d32;\n    --h3:#26a641;\n    --h4:#39d353;\n  }\n  *{box-sizing:border-box}\n  html,body{height:100%}\n  body{\n    margin:0;\n    font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,Helvetica,Arial,sans-serif;\n    color:var(--text);\n    background:\n      radial-gradient(1200px 600px at 10% -10%, #16203a 0%, transparent 60%),\n      radial-gradient(900px 500px at 100% 0%, #1a1526 0%, transparent 55%),\n      linear-gradient(180deg,var(--bg-grad-1),var(--bg-grad-2));\n    background-attachment:fixed;\n    -webkit-font-smoothing:antialiased;\n    padding:32px 20px 60px;\n  }\n  .wrap{max-width:960px;margin:0 auto}\n\n  header.top{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}\n  .logo{\n    width:44px;height:44px;border-radius:14px;flex:0 0 auto;\n    background:linear-gradient(135deg,var(--accent),#ff9f43);\n    display:grid;place-items:center;font-size:22px;box-shadow:var(--shadow)\n  }\n  h1{font-size:22px;margin:0;letter-spacing:-.3px}\n  .sub{margin:2px 0 0;color:var(--muted);font-size:13px}\n\n  .grid{display:grid;gap:20px;grid-template-columns:1fr}\n  @media(min-width:820px){.grid{grid-template-columns:1.05fr .95fr}}\n\n  .card{\n    background:linear-gradient(180deg,var(--card),var(--card-2));\n    border:1px solid var(--border);\n    border-radius:var(--radius);\n    padding:22px;\n    box-shadow:var(--shadow);\n  }\n  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 16px;font-weight:600}\n\n  /* ---------- Timer ---------- */\n  .ring-wrap{display:grid;place-items:center;padding:6px 0 14px}\n  .ring{position:relative;width:230px;height:230px}\n  .ring svg{transform:rotate(-90deg);display:block}\n  .ring circle{fill:none;stroke-width:12;stroke-linecap:round}\n  .ring .track{stroke:#212a3b}\n  .ring .prog{stroke:var(--accent);transition:stroke-dashoffset .35s linear, stroke .3s ease}\n  .ring.break .prog{stroke:var(--break)}\n  .ring-center{\n    position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px\n  }\n  .time{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}\n  .phase{\n    font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);\n    background:var(--accent-soft);padding:5px 10px;border-radius:999px;justify-self:center;font-weight:600\n  }\n  .ring.break .phase{color:var(--break);background:var(--break-soft)}\n\n  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 16px}\n  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}\n  .stepper{display:flex;align-items:center;gap:6px;background:#0f1420;border:1px solid var(--border);border-radius:12px;padding:6px}\n  .stepper button{\n    width:30px;height:30px;border-radius:9px;border:0;background:#1c2434;color:var(--text);\n    font-size:17px;line-height:1;cursor:pointer;transition:background .15s ease,transform .1s ease\n  }\n  .stepper button:hover{background:#26314a}\n  .stepper button:active{transform:scale(.94)}\n  .stepper input{\n    width:100%;min-width:0;background:transparent;border:0;color:var(--text);text-align:center;\n    font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield\n  }\n  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}\n\n  .controls{display:flex;gap:10px}\n  .btn{\n    flex:1;padding:13px 16px;border-radius:13px;border:1px solid transparent;cursor:pointer;\n    font-size:14px;font-weight:650;letter-spacing:.01em;transition:transform .1s ease,filter .15s ease,background .15s ease\n  }\n  .btn:active{transform:translateY(1px)}\n  .btn-primary{background:linear-gradient(135deg,var(--accent),#ff8e5e);color:#1a0d0d}\n  .btn-primary:hover{filter:brightness(1.07)}\n  .btn-primary.running{background:linear-gradient(135deg,#4dd4ac,#38b2ac);color:#04231c}\n  .btn-ghost{background:#111725;border-color:var(--border);color:var(--muted)}\n  .btn-ghost:hover{background:#182031;color:var(--text)}\n  .hint{margin:12px 0 0;font-size:12px;color:var(--muted);text-align:center}\n\n  /* ---------- Stats ---------- */\n  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}\n  .stat{background:#0f1420;border:1px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center}\n  .stat .num{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}\n  .stat .lbl{font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:.04em}\n  .stat.streak .num{color:#ff9f43}\n  .stat.best .num{color:#a78bfa}\n  .stat.today .num{color:var(--h4)}\n\n  /* ---------- Habit checkbox ---------- */\n  .habit{\n    display:flex;align-items:center;gap:14px;background:#0f1420;border:1px solid var(--border);\n    border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .15s ease,background .15s ease;user-select:none\n  }\n  .habit:hover{border-color:#33405c}\n  .habit.done{border-color:rgba(57,211,83,.45);background:rgba(57,211,83,.07)}\n  .check{\n    width:26px;height:26px;border-radius:9px;border:2px solid #3a465f;flex:0 0 auto;\n    display:grid;place-items:center;transition:all .18s ease\n  }\n  .habit.done .check{background:var(--h4);border-color:var(--h4)}\n  .check svg{width:15px;height:15px;stroke:#06210f;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:all .18s ease}\n  .habit.done .check svg{opacity:1;transform:scale(1)}\n  .habit .txt{font-size:14px;font-weight:600}\n  .habit .txt small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}\n\n  /* ---------- Heatmap ---------- */\n  .heat-scroll{overflow-x:auto;padding-bottom:4px}\n  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:max-content}\n  .cell{\n    width:14px;height:14px;border-radius:4px;background:var(--h0);\n    transition:transform .12s ease,box-shadow .12s ease;cursor:default\n  }\n  .cell[data-l=\"1\"]{background:var(--h1)}\n  .cell[data-l=\"2\"]{background:var(--h2)}\n  .cell[data-l=\"3\"]{background:var(--h3)}\n  .cell[data-l=\"4\"]{background:var(--h4)}\n  .cell.empty{background:transparent}\n  .cell.today{box-shadow:0 0 0 2px #fff, 0 0 0 4px rgba(255,255,255,.18)}\n  .cell:hover{transform:scale(1.28)}\n  .legend{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:14px;font-size:11px;color:var(--muted)}\n  .legend .cell{width:12px;height:12px}\n  .legend .cell:hover{transform:none}\n\n  footer{margin-top:26px;text-align:center;color:#5c6880;font-size:12px}\n  footer button{background:none;border:0;color:#5c6880;text-decoration:underline;cursor:pointer;font-size:12px}\n  footer button:hover{color:var(--accent)}\n\n  .toast{\n    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);\n    background:#1c2434;border:1px solid var(--border);color:var(--text);\n    padding:11px 18px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);\n    opacity:0;pointer-events:none;transition:all .25s ease;z-index:50\n  }\n  .toast.show{opacity:1;transform:translate(-50%,0)}\n</style>\n</head>\n"}
+</function>
+* Complete · ollama/qwen4:latest ·   3,119 tok ·    30.9 s ·   101.1 tok/s
+[tokens: 3,080 in · 3,119 out · done: stop]
+
+
+> Using tool: start_chunked_write
+  ok start_chunked_write  Started chunked write session '443b41a95357' for /Users/<user>/bench-qwe  1 lines
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+Session started. Now adding the body markup.
+
+<function=write_chunk>{"session_id": "443b41a95357", "section_name": "body-markup", "content": "<body>\n<div class=\"wrap\">\n\n  <header class=\"top\">\n    <div class=\"logo\">&#127813;</div>\n    <div>\n      <h1>Pomodoro &amp; Habit Tracker</h1>\n      <p class=\"sub\">Focus in blocks, keep the streak alive. Everything is saved locally.</p>\n    </div>\n  </header>\n\n  <div class=\"grid\">\n\n    <!-- TIMER -->\n    <section class=\"card\">\n      <h2>Interval Timer</h2>\n\n      <div class=\"ring-wrap\">\n        <div class=\"ring\" id=\"ring\">\n          <svg width=\"230\" height=\"230\" viewBox=\"0 0 230 230\">\n            <circle class=\"track\" cx=\"115\" cy=\"115\" r=\"103\"></circle>\n            <circle class=\"prog\" id=\"prog\" cx=\"115\" cy=\"115\" r=\"103\"></circle>\n          </svg>\n          <div class=\"ring-center\">\n            <div class=\"time\" id=\"time\">25:00</div>\n            <div class=\"phase\" id=\"phase\">Focus</div>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"fields\">\n        <div class=\"field\">\n          <label for=\"focusMin\">Focus minutes</label>\n          <div class=\"stepper\">\n            <button type=\"button\" data-step=\"focusMin\" data-delta=\"-1\" aria-label=\"Decrease focus minutes\">&minus;</button>\n            <input id=\"focusMin\" type=\"number\" min=\"1\" max=\"180\" step=\"1\" value=\"25\">\n            <button type=\"button\" data-step=\"focusMin\" data-delta=\"1\" aria-label=\"Increase focus minutes\">+</button>\n          </div>\n        </div>\n        <div class=\"field\">\n          <label for=\"breakMin\">Break minutes</label>\n          <div class=\"stepper\">\n            <button type=\"button\" data-step=\"breakMin\" data-delta=\"-1\" aria-label=\"Decrease break minutes\">&minus;</button>\n            <input id=\"breakMin\" type=\"number\" min=\"1\" max=\"60\" step=\"1\" value=\"5\">\n            <button type=\"button\" data-step=\"breakMin\" data-delta=\"1\" aria-label=\"Increase break minutes\">+</button>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"controls\">\n        <button class=\"btn btn-primary\" id=\"startBtn\" type=\"button\">Start</button>\n        <button class=\"btn btn-ghost\" id=\"resetBtn\" type=\"button\">Reset</button>\n      </div>\n      <p class=\"hint\" id=\"hint\">Press Start to begin a focus block.</p>\n    </section>\n\n    <!-- HABITS + STATS -->\n    <section class=\"card\">\n      <h2>Today</h2>\n\n      <div class=\"stats\">\n        <div class=\"stat streak\">\n          <div class=\"num\" id=\"streakNum\">0</div>\n          <div class=\"lbl\">Day streak</div>\n        </div>\n        <div class=\"stat best\">\n          <div class=\"num\" id=\"bestNum\">0</div>\n          <div class=\"lbl\">Best streak</div>\n        </div>\n        <div class=\"stat today\">\n          <div class=\"num\" id=\"doneNum\">0</div>\n          <div class=\"lbl\">Focus done</div>\n        </div>\n      </div>\n\n      <div class=\"habit\" id=\"habit\" role=\"checkbox\" aria-checked=\"false\" tabindex=\"0\">\n        <div class=\"check\">\n          <svg viewBox=\"0 0 24 24\"><polyline points=\"4 12.5 10 18.5 20 6\"></polyline></svg>\n        </div>\n        <div class=\"txt\">\n          <span id=\"habitLabel\">Mark today as completed</span>\n          <small id=\"habitSub\">Checks off today and lights up the heatmap.</small>\n        </div>\n      </div>\n    </section>\n\n    <!-- HEATMAP -->\n    <section class=\"card\" style=\"grid-column:1/-1\">\n      <h2>Last 91 days</h2>\n      <div class=\"heat-scroll\">\n        <div class=\"heat\" id=\"heat\"></div>\n      </div>\n      <div class=\"legend\">\n        <span>Less</span>\n        <span class=\"cell\" data-l=\"0\"></span>\n        <span class=\"cell\" data-l=\"1\"></span>\n        <span class=\"cell\" data-l=\"2\"></span>\n        <span class=\"cell\" data-l=\"3\"></span>\n        <span class=\"cell\" data-l=\"4\"></span>\n        <span>More</span>\n      </div>\n    </section>\n\n  </div>\n\n  <footer>\n    Data lives in your browser only. <button type=\"button\" id=\"clearBtn\">Clear all data</button>\n  </footer>\n</div>\n\n<div class=\"toast\" id=\"toast\"></div>\n"}
+</function>
+* Complete · ollama/qwen4:latest ·   1,390 tok ·    17.2 s ·    80.9 tok/s
+[tokens: 9,258 in · 1,390 out · done: stop]
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 1 (25% complete). 3802 bytes added.  1 lines
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+Chunk 1 done. Now the timer engine and state layer.
+
+<function=write_chunk>
+<parameter=content>
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'pomodoro-habit-tracker-v1';
+  var DAYS = 91;
+  var R = 103;
+  var CIRC = 2 * Math.PI * R;
+
+  /* ---------------- storage ---------------- */
+
+  function freshState() {
+    return { settings: { focusMin: 25, breakMin: 5 }, days: {}, best: 0 };
+  }
+
+  function clampInt(v, lo, hi, fallback) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return fallback;
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+
+  function loadState() {
+    var base = freshState();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return base;
+      if (p.settings && typeof p.settings === 'object') {
+        base.settings.focusMin = clampInt(p.settings.focusMin, 1, 180, 25);
+        base.settings.breakMin = clampInt(p.settings.breakMin, 1, 60, 5);
+      }
+      if (p.days && typeof p.days === 'object') {
+        for (var k in p.days) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+          var d = p.days[k] || {};
+          base.days[k] = { focus: clampInt(d.focus, 0, 9999, 0), manual: !!d.manual };
+        }
+      }
+      base.best = clampInt(p.best, 0, 999999, 0);
+    } catch (e) { /* storage unavailable or corrupt: start clean */ }
+    return base;
+  }
+
+  var state = loadState();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------------- dates ---------------- */
+
+  function keyOf(d) {
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  function todayKey() { return keyOf(new Date()); }
+
+  function shiftDays(d, n) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+
+  function dayRec(key) {
+    if (!state.days[key]) state.days[key] = { focus: 0, manual: false };
+    return state.days[key];
+  }
+
+  function dayScore(key) {
+    var r = state.days[key];
+    if (!r) return 0;
+    return (r.focus || 0) + (r.manual ? 1 : 0);
+  }
+
+  function levelFor(score) {
+    if (score <= 0) return 0;
+    if (score === 1) return 1;
+    if (score === 2) return 2;
+    if (score === 3) return 3;
+    return 4;
+  }
+
+  function computeStreak() {
+    var now = new Date();
+    var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (dayScore(keyOf(cursor)) === 0) cursor = shiftDays(cursor, -1);
+    var n = 0;
+    while (n < 3650 && dayScore(keyOf(cursor)) > 0) {
+      n++;
+      cursor = shiftDays(cursor, -1);
+    }
+    return n;
+  }
+
+  /* ---------------- audio ---------------- */
+
+  var audioCtx = null;
+
+  function chime(freqs) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      var t0 = audioCtx.currentTime;
+      for (var i = 0; i < freqs.length; i++) {
+        var at = t0 + i * 0.19;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freqs[i];
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.16, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.17);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(at);
+        osc.stop(at + 0.19);
+      }
+    } catch (e) { /* audio is a nicety, never fatal */ }
+  }
+
+  /* ---------------- timer ---------------- */
+
+  var timer = {
+    phase: 'focus',
+    running: false,
+    total: state.settings.focusMin * 60,
+    remaining: state.settings.focusMin * 60,
+    endsAt: 0,
+    handle: null,
+    lastDay: todayKey()
+  };
+
+  function phaseSeconds(phase) {
+    return (phase === 'focus' ? state.settings.focusMin : state.settings.breakMin) * 60;
+  }
+
+  function stopTicking() {
+    if (timer.handle) { clearInterval(timer.handle); timer.handle = null; }
+  }
+
+  function startTicking() {
+    stopTicking();
+    timer.endsAt = Date.now() + timer.remaining * 1000;
+    timer.handle = setInterval(tick, 200);
+  }
+
+  function tick() {
+    var left = Math.round((timer.endsAt - Date.now()) / 1000);
+    if (left < 0) left = 0;
+    if (left !== timer.remaining) {
+      timer.remaining = left;
+      renderTimer();
+    }
+    var today = todayKey();
+    if (today !== timer.lastDay) {
+      timer.lastDay = today;
+      renderAll();
+    }
+    if (timer.remaining <= 0) completePhase();
+  }
+
+  function completePhase() {
+    var finished = timer.phase;
+    stopTicking();
+
+    if (finished === 'focus') {
+      var rec = dayRec(todayKey());
+      rec.focus = (rec.focus || 0) + 1;
+      if (state.best < computeStreak()) state.best = computeStreak();
+      save();
+      chime([660, 880]);
+      showToast('Focus block complete. Break time.');
+      timer.phase = 'break';
+    } else {
+      chime([520, 700]);
+      showToast('Break over. Back to focus.');
+      timer.phase = 'focus';
+    }
+
+    timer.total = phaseSeconds(timer.phase);
+    timer.remaining = timer.total;
+    startTicking();
+    renderAll();
+  }
+
+  function toggleRun() {
+    if (timer.running) {
+      timer.remaining = Math.max(0, Math.round((timer.endsAt - Date.now()) / 1000));
+      timer.running = false;
+      stopTicking();
+      showToast('Paused.');
+    } else {
+      if (timer.remaining <= 0) {
+        timer.total = phaseSeconds(timer.phase);
+        timer.remaining = timer.total;
+      }
+      timer.running = true;
+      startTicking();
+    }
+    renderTimer();
+    renderHint();
+  }
+
+  function resetTimer() {
+    stopTicking();
+    timer.running = false;
+    timer.phase = 'focus';
+    timer.total = phaseSeconds('focus');
+    timer.remaining = timer.total;
+    renderTimer();
+    renderHint();
+    showToast('Timer reset.');
+  }
+
+  function applySettings() {
+    state.settings.focusMin = clampInt(el.focusMin.value, 1, 180, 25);
+    state.settings.breakMin = clampInt(el.breakMin.value, 1, 60, 5);
+    el.focusMin.value = state.settings.focusMin;
+    el.breakMin.value = state.settings.breakMin;
+    save();
+    if (!timer.running) {
+      timer.total = phaseSeconds(timer.phase);
+      timer.remaining = timer.total;
+    }
+    renderTimer();
+    renderHint();
+  }
+
+  /* ---------------- elements ---------------- */
+
+  var el = {
+    ring: document.getElementById('ring'),
+    prog: document.getElementById('prog'),
+    time: document.getElementById('time'),
+    phase: document.getElementById('phase'),
+    focusMin: document.getElementById('focusMin'),
+    breakMin: document.getElementById('breakMin'),
+    startBtn: document.getElementById('startBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    hint: document.getElementById('hint'),
+    streakNum: document.getElementById('streakNum'),
+    bestNum: document.getElementById('bestNum'),
+    doneNum: document.getElementById('doneNum'),
+    habit: document.getElementById('habit'),
+    habitLabel: document.getElementById('habitLabel'),
+    habitSub: document.getElementById('habitSub'),
+    heat: document.getElementById('heat'),
+    toast: document.getElementById('toast'),
+    clearBtn: document.getElementById('clearBtn')
+  };
+
+  el.prog.setAttribute('stroke-dasharray', CIRC.toFixed(2));
+
+  var toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- render ---------------- */
+
+  function fmt(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function renderTimer() {
+    el.time.textContent = fmt(timer.remaining);
+    var isBreak = timer.phase === 'break';
+    el.phase.textContent = isBreak ? 'Break' : 'Focus';
+    if (isBreak) el.ring.classList.add('break'); else el.ring.classList.remove('break');
+
+    var frac = timer.total > 0 ? timer.remaining / timer.total : 0;
+    if (frac < 0) frac = 0;
+    if (frac > 1) frac = 1;
+    el.prog.setAttribute('stroke-dashoffset', (CIRC * (1 - frac)).toFixed(2));
+
+    el.startBtn.textContent = timer.running ? 'Pause' : (timer.remaining < timer.total ? 'Resume' : 'Start');
+    if (timer.running) el.startBtn.classList.add('running'); else el.startBtn.classList.remove('running');
+
+    document.title = fmt(timer.remaining) + ' · ' + el.phase.textContent + ' — Pomodoro';
+  }
+
+  function renderHint() {
+    var msg;
+    if (timer.running) {
+      msg = timer.phase === 'focus'
+        ? 'Focusing for ' + state.settings.focusMin + ' min. Stay with it.'
+        : 'Breaking for ' + state.settings.breakMin + ' min. Stand up, look away.';
+    } else if (timer.remaining < timer.total) {
+      msg = 'Paused. Press Resume to continue.';
+    } else {
+      msg = 'Press Start to begin a ' + state.settings.focusMin + ' minute focus block.';
+    }
+    el.hint.textContent = msg;
+  }
+
+  function renderStats() {
+    var streak = computeStreak();
+    if (state.best < streak) { state.best = streak; save(); }
+    var today = state.days[todayKey()];
+    el.streakNum.textContent = streak;
+    el.bestNum.textContent = state.best;
+    el.doneNum.textContent = today ? (today.focus || 0) : 0;
+  }
+
+  function renderHabit() {
+    var rec = state.days[todayKey()];
+    var done = !!(rec && rec.manual);
+    if (done) el.habit.classList.add('done'); else el.habit.classList.remove('done');
+    el.habit.setAttribute('aria-checked', done ? 'true' : 'false');
+    el.habitLabel.textContent = done ? 'Today is done' : 'Mark today as completed';
+    el.habitSub.textContent = done
+      ? 'Nice. Come back tomorrow to keep the streak.'
+      : 'Checks off today and lights up the heatmap.';
+  }
+
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function renderHeatmap() {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var first = shiftDays(today, -(DAYS - 1));
+    var frag = document.createDocumentFragment();
+    var pad = first.getDay();
+
+    for (var i = 0; i < pad; i++) {
+      var blank = document.createElement('span');
+      blank.className = 'cell empty';
+      frag.appendChild(blank);
+    }
+
+    for (var d = 0; d < DAYS; d++) {
+      var date = shiftDays(first, d);
+      var key = keyOf(date);
+      var score = dayScore(key);
+      var cell = document.createElement('span');
+      cell.className = 'cell';
+      cell.setAttribute('data-l', levelFor(score));
+      var blocks = state.days[key] ? (state.days[key].focus || 0) : 0;
+      var label = MONTHS[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+      var detail = blocks === 0 ? 'no focus blocks' : (blocks + ' focus block' + (blocks === 1 ? '' : 's'));
+      if (state.days[key] && state.days[key].manual) detail += ' · marked complete';
+      cell.setAttribute('title', label + ' — ' + detail);
+      if (d === DAYS - 1) cell.classList.add('today');
+      frag.appendChild(cell);
+    }
+
+    el.heat.innerHTML = '';
+    el.heat.appendChild(frag);
+  }
+
+  function renderAll() {
+    renderTimer();
+    renderHint();
+    renderStats();
+    renderHabit();
+    renderHeatmap();
+  }
+
+  /* ---------------- events ---------------- */
+
+  el.startBtn.addEventListener('click', toggleRun);
+  el.resetBtn.addEventListener('click', resetTimer);
+
+  el.focusMin.addEventListener('change', applySettings);
+  el.breakMin.addEventListener('change', applySettings);
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var input = el[btn.getAttribute('data-step')];
+      var delta = parseInt(btn.getAttribute('data-delta'), 10);
+      var lo = parseInt(input.min, 10);
+      var hi = parseInt(input.max, 10);
+      var next = clampInt(input.value, lo, hi, lo) + delta;
+      if (next < lo) next = lo;
+      if (next > hi) next = hi;
+      input.value = next;
+      applySettings();
+    });
+  });
+
+  function toggleHabit() {
+    var rec = dayRec(todayKey());
+    rec.manual = !rec.manual;
+    var streak = computeStreak();
+    if (state.best < streak) state.best = streak;
+    save();
+    renderAll();
+    showToast(rec.manual ? 'Today marked complete. Streak: ' + streak + '.' : 'Unmarked for today.');
+  }
+
+  el.habit.addEventListener('click', toggleHabit);
+  el.habit.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleHabit(); }
+  });
+
+  el.clearBtn.addEventListener('click', function () {
+    if (!window.confirm('Clear all saved timer settings and history?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state = freshState();
+    el.focusMin.value = state.settings.focusMin;
+    el.breakMin.value = state.settings.breakMin;
+    resetTimer();
+    renderAll();
+    showToast('All data cleared.');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space') return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t === el.habit)) return;
+    e.preventDefault();
+    toggleRun();
+  });
+
+  /* ---------------- boot ---------------- */
+
+  el.focusMin.value = state.settings.focusMin;
+  el.breakMin.value = state.settings.breakMin;
+  renderAll();
+  setInterval(function () {
+    var t = todayKey();
+    if (t !== timer.lastDay) { timer.lastDay = t; renderAll(); }
+  }, 30000);
+})();
+</script>
+</body>
+</html>
+</parameter>
+<parameter=session_id>
+443b41a95357
+</parameter>
+<parameter=section_name>
+script
+</parameter>
+</function>
+</tool_call>
+* Complete · ollama/qwen4:latest ·   7,418 tok ·    74.8 s ·    99.2 tok/s
+[tokens: 11,898 in · 7,418 out · done: stop]
+
+
+> Using tool: write_chunk
+  err write_chunk: Missing required parameter: session_id
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+The previous call got mangled. Retrying with a clean, properly-formatted call — splitting the script into two chunks.
+
+<function=write_chunk>{"session_id": "443b41a95357", "section_name": "script-part-1", "content": "<script>\n(function () {\n  'use strict';\n\n  var KEY = 'pomodoro-habit-tracker-v1';\n  var DAYS = 91;\n  var R = 103;\n  var CIRC = 2 * Math.PI * R;\n\n  /* ---------------- storage ---------------- */\n\n  function freshState() {\n    return { settings: { focusMin: 25, breakMin: 5 }, days: {}, best: 0 };\n  }\n\n  function clampInt(v, lo, hi, fallback) {\n    var n = parseInt(v, 10);\n    if (isNaN(n)) return fallback;\n    if (n < lo) n = lo;\n    if (n > hi) n = hi;\n    return n;\n  }\n\n  function loadState() {\n    var base = freshState();\n    try {\n      var raw = localStorage.getItem(KEY);\n      if (!raw) return base;\n      var p = JSON.parse(raw);\n      if (!p || typeof p !== 'object') return base;\n      if (p.settings && typeof p.settings === 'object') {\n        base.settings.focusMin = clampInt(p.settings.focusMin, 1, 180, 25);\n        base.settings.breakMin = clampInt(p.settings.breakMin, 1, 60, 5);\n      }\n      if (p.days && typeof p.days === 'object') {\n        for (var k in p.days) {\n          if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(k)) continue;\n          var d = p.days[k] || {};\n          base.days[k] = { focus: clampInt(d.focus, 0, 9999, 0), manual: !!d.manual };\n        }\n      }\n      base.best = clampInt(p.best, 0, 999999, 0);\n    } catch (e) { /* storage unavailable or corrupt: start clean */ }\n    return base;\n  }\n\n  var state = loadState();\n\n  function save() {\n    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}\n  }\n\n  /* ---------------- dates ---------------- */\n\n  function keyOf(d) {\n    var m = d.getMonth() + 1;\n    var day = d.getDate();\n    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;\n  }\n\n  function todayKey() { return keyOf(new Date()); }\n\n  function shiftDays(d, n) {\n    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());\n    x.setDate(x.getDate() + n);\n    return x;\n  }\n\n  function dayRec(key) {\n    if (!state.days[key]) state.days[key] = { focus: 0, manual: false };\n    return state.days[key];\n  }\n\n  function dayScore(key) {\n    var r = state.days[key];\n    if (!r) return 0;\n    return (r.focus || 0) + (r.manual ? 1 : 0);\n  }\n\n  function levelFor(score) {\n    if (score <= 0) return 0;\n    if (score === 1) return 1;\n    if (score === 2) return 2;\n    if (score === 3) return 3;\n    return 4;\n  }\n\n  function computeStreak() {\n    var now = new Date();\n    var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());\n    if (dayScore(keyOf(cursor)) === 0) cursor = shiftDays(cursor, -1);\n    var n = 0;\n    while (n < 3650 && dayScore(keyOf(cursor)) > 0) {\n      n++;\n      cursor = shiftDays(cursor, -1);\n    }\n    return n;\n  }\n\n  /* ---------------- audio ---------------- */\n\n  var audioCtx = null;\n\n  function chime(freqs) {\n    try {\n      var AC = window.AudioContext || window.webkitAudioContext;\n      if (!AC) return;\n      if (!audioCtx) audioCtx = new AC();\n      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();\n      var t0 = audioCtx.currentTime;\n      for (var i = 0; i < freqs.length; i++) {\n        var at = t0 + i * 0.19;\n        var osc = audioCtx.createOscillator();\n        var gain = audioCtx.createGain();\n        osc.type = 'sine';\n        osc.frequency.value = freqs[i];\n        gain.gain.setValueAtTime(0.0001, at);\n        gain.gain.exponentialRampToValueAtTime(0.16, at + 0.02);\n        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.17);\n        osc.connect(gain);\n        gain.connect(audioCtx.destination);\n        osc.start(at);\n        osc.stop(at + 0.19);\n      }\n    } catch (e) { /* audio is a nicety, never fatal */ }\n  }\n\n  /* ---------------- timer ---------------- */\n\n  var timer = {\n    phase: 'focus',\n    running: false,\n    total: state.settings.focusMin * 60,\n    remaining: state.settings.focusMin * 60,\n    endsAt: 0,\n    handle: null,\n    lastDay: todayKey()\n  };\n\n  function phaseSeconds(phase) {\n    return (phase === 'focus' ? state.settings.focusMin : state.settings.breakMin) * 60;\n  }\n\n  function stopTicking() {\n    if (timer.handle) { clearInterval(timer.handle); timer.handle = null; }\n  }\n\n  function startTicking() {\n    stopTicking();\n    timer.endsAt = Date.now() + timer.remaining * 1000;\n    timer.handle = setInterval(tick, 200);\n  }\n\n  function tick() {\n    var left = Math.round((timer.endsAt - Date.now()) / 1000);\n    if (left < 0) left = 0;\n    if (left !== timer.remaining) {\n      timer.remaining = left;\n      renderTimer();\n    }\n    var today = todayKey();\n    if (today !== timer.lastDay) {\n      timer.lastDay = today;\n      renderAll();\n    }\n    if (timer.remaining <= 0) completePhase();\n  }\n\n  function completePhase() {\n    var finished = timer.phase;\n    stopTicking();\n\n    if (finished === 'focus') {\n      var rec = dayRec(todayKey());\n      rec.focus = (rec.focus || 0) + 1;\n      var s = computeStreak();\n      if (state.best < s) state.best = s;\n      save();\n      chime([660, 880]);\n      showToast('Focus block complete. Break time.');\n      timer.phase = 'break';\n    } else {\n      chime([520, 700]);\n      showToast('Break over. Back to focus.');\n      timer.phase = 'focus';\n    }\n\n    timer.total = phaseSeconds(timer.phase);\n    timer.remaining = timer.total;\n    startTicking();\n    renderAll();\n  }\n\n  function toggleRun() {\n    if (timer.running) {\n      timer.remaining = Math.max(0, Math.round((timer.endsAt - Date.now()) / 1000));\n      timer.running = false;\n      stopTicking();\n      showToast('Paused.');\n    } else {\n      if (timer.remaining <= 0) {\n        timer.total = phaseSeconds(timer.phase);\n        timer.remaining = timer.total;\n      }\n      timer.running = true;\n      startTicking();\n    }\n    renderTimer();\n    renderHint();\n  }\n\n  function resetTimer() {\n    stopTicking();\n    timer.running = false;\n    timer.phase = 'focus';\n    timer.total = phaseSeconds('focus');\n    timer.remaining = timer.total;\n    renderTimer();\n    renderHint();\n    showToast('Timer reset.');\n  }\n"}
+</function>
+</tool_call>
+* Complete · ollama/qwen4:latest ·   2,168 tok ·    27.1 s ·    79.9 tok/s
+[tokens: 21,079 in · 2,168 out · done: stop]
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 2 (50% complete). 5969 bytes added.  1 lines
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+Chunk 2 written. Now the final chunk: elements, render functions, events, and boot.
+
+<function=write_chunk>{"session_id": "443b41a95357", "section_name": "script-part-2", "content": "  function applySettings() {\n    state.settings.focusMin = clampInt(el.focusMin.value, 1, 180, 25);\n    state.settings.breakMin = clampInt(el.breakMin.value, 1, 60, 5);\n    el.focusMin.value = state.settings.focusMin;\n    el.breakMin.value = state.settings.breakMin;\n    save();\n    if (!timer.running) {\n      timer.total = phaseSeconds(timer.phase);\n      timer.remaining = timer.total;\n    }\n    renderTimer();\n    renderHint();\n  }\n\n  /* ---------------- elements ---------------- */\n\n  var el = {\n    ring: document.getElementById('ring'),\n    prog: document.getElementById('prog'),\n    time: document.getElementById('time'),\n    phase: document.getElementById('phase'),\n    focusMin: document.getElementById('focusMin'),\n    breakMin: document.getElementById('breakMin'),\n    startBtn: document.getElementById('startBtn'),\n    resetBtn: document.getElementById('resetBtn'),\n    hint: document.getElementById('hint'),\n    streakNum: document.getElementById('streakNum'),\n    bestNum: document.getElementById('bestNum'),\n    doneNum: document.getElementById('doneNum'),\n    habit: document.getElementById('habit'),\n    habitLabel: document.getElementById('habitLabel'),\n    habitSub: document.getElementById('habitSub'),\n    heat: document.getElementById('heat'),\n    toast: document.getElementById('toast'),\n    clearBtn: document.getElementById('clearBtn')\n  };\n\n  el.prog.setAttribute('stroke-dasharray', CIRC.toFixed(2));\n\n  var toastTimer = null;\n\n  function showToast(msg) {\n    el.toast.textContent = msg;\n    el.toast.classList.add('show');\n    if (toastTimer) clearTimeout(toastTimer);\n    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2200);\n  }\n\n  /* ---------------- render ---------------- */\n\n  function fmt(sec) {\n    var m = Math.floor(sec / 60);\n    var s = sec % 60;\n    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;\n  }\n\n  function renderTimer() {\n    el.time.textContent = fmt(timer.remaining);\n    var isBreak = timer.phase === 'break';\n    el.phase.textContent = isBreak ? 'Break' : 'Focus';\n    if (isBreak) el.ring.classList.add('break'); else el.ring.classList.remove('break');\n\n    var frac = timer.total > 0 ? timer.remaining / timer.total : 0;\n    if (frac < 0) frac = 0;\n    if (frac > 1) frac = 1;\n    el.prog.setAttribute('stroke-dashoffset', (CIRC * (1 - frac)).toFixed(2));\n\n    el.startBtn.textContent = timer.running ? 'Pause' : (timer.remaining < timer.total ? 'Resume' : 'Start');\n    if (timer.running) el.startBtn.classList.add('running'); else el.startBtn.classList.remove('running');\n\n    document.title = fmt(timer.remaining) + ' \\u00b7 ' + el.phase.textContent + ' \\u2014 Pomodoro';\n  }\n\n  function renderHint() {\n    var msg;\n    if (timer.running) {\n      msg = timer.phase === 'focus'\n        ? 'Focusing for ' + state.settings.focusMin + ' min. Stay with it.'\n        : 'Breaking for ' + state.settings.breakMin + ' min. Stand up and look away.';\n    } else if (timer.remaining < timer.total) {\n      msg = 'Paused. Press Resume to continue.';\n    } else {\n      msg = 'Press Start to begin a ' + state.settings.focusMin + ' minute focus block.';\n    }\n    el.hint.textContent = msg;\n  }\n\n  function renderStats() {\n    var streak = computeStreak();\n    if (state.best < streak) { state.best = streak; save(); }\n    var today = state.days[todayKey()];\n    el.streakNum.textContent = streak;\n    el.bestNum.textContent = state.best;\n    el.doneNum.textContent = today ? (today.focus || 0) : 0;\n  }\n\n  function renderHabit() {\n    var rec = state.days[todayKey()];\n    var done = !!(rec && rec.manual);\n    if (done) el.habit.classList.add('done'); else el.habit.classList.remove('done');\n    el.habit.setAttribute('aria-checked', done ? 'true' : 'false');\n    el.habitLabel.textContent = done ? 'Today is done' : 'Mark today as completed';\n    el.habitSub.textContent = done\n      ? 'Nice. Come back tomorrow to keep the streak going.'\n      : 'Checks off today and lights up the heatmap.';\n  }\n\n  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n  function renderHeatmap() {\n    var now = new Date();\n    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());\n    var first = shiftDays(today, -(DAYS - 1));\n    var frag = document.createDocumentFragment();\n    var pad = first.getDay();\n\n    for (var i = 0; i < pad; i++) {\n      var blank = document.createElement('span');\n      blank.className = 'cell empty';\n      frag.appendChild(blank);\n    }\n\n    for (var d = 0; d < DAYS; d++) {\n      var date = shiftDays(first, d);\n      var key = keyOf(date);\n      var rec = state.days[key];\n      var blocks = rec ? (rec.focus || 0) : 0;\n      var cell = document.createElement('span');\n      cell.className = 'cell';\n      cell.setAttribute('data-l', levelFor(dayScore(key)));\n      var label = MONTHS[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();\n      var detail = blocks === 0 ? 'no focus blocks' : blocks + ' focus block' + (blocks === 1 ? '' : 's');\n      if (rec && rec.manual) detail += ' \\u00b7 marked complete';\n      cell.setAttribute('title', label + ' \\u2014 ' + detail);\n      if (d === DAYS - 1) cell.classList.add('today');\n      frag.appendChild(cell);\n    }\n\n    el.heat.innerHTML = '';\n    el.heat.appendChild(frag);\n  }\n\n  function renderAll() {\n    renderTimer();\n    renderHint();\n    renderStats();\n    renderHabit();\n    renderHeatmap();\n  }\n\n  /* ---------------- events ---------------- */\n\n  el.startBtn.addEventListener('click', toggleRun);\n  el.resetBtn.addEventListener('click', resetTimer);\n  el.focusMin.addEventListener('change', applySettings);\n  el.breakMin.addEventListener('change', applySettings);\n\n  var stepBtns = document.querySelectorAll('[data-step]');\n  Array.prototype.forEach.call(stepBtns, function (btn) {\n    btn.addEventListener('click', function () {\n      var input = el[btn.getAttribute('data-step')];\n      var delta = parseInt(btn.getAttribute('data-delta'), 10);\n      var lo = parseInt(input.min, 10);\n      var hi = parseInt(input.max, 10);\n      var next = clampInt(input.value, lo, hi, lo) + delta;\n      if (next < lo) next = lo;\n      if (next > hi) next = hi;\n      input.value = next;\n      applySettings();\n    });\n  });\n\n  function toggleHabit() {\n    var rec = dayRec(todayKey());\n    rec.manual = !rec.manual;\n    var streak = computeStreak();\n    if (state.best < streak) state.best = streak;\n    save();\n    renderAll();\n    showToast(rec.manual ? 'Today marked complete. Streak: ' + streak + '.' : 'Unmarked for today.');\n  }\n\n  el.habit.addEventListener('click', toggleHabit);\n  el.habit.addEventListener('keydown', function (e) {\n    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleHabit(); }\n  });\n\n  el.clearBtn.addEventListener('click', function () {\n    if (!window.confirm('Clear all saved settings and history?')) return;\n    try { localStorage.removeItem(KEY); } catch (e) {}\n    state = freshState();\n    el.focusMin.value = state.settings.focusMin;\n    el.breakMin.value = state.settings.breakMin;\n    resetTimer();\n    renderAll();\n    showToast('All data cleared.');\n  });\n\n  document.addEventListener('keydown', function (e) {\n    if (e.code !== 'Space') return;\n    var t = e.target;\n    if (t && (t.tagName === 'INPUT' || t === el.habit)) return;\n    e.preventDefault();\n    toggleRun();\n  });\n\n  /* ---------------- boot ---------------- */\n\n  el.focusMin.value = state.settings.focusMin;\n  el.breakMin.value = state.settings.breakMin;\n  renderAll();\n\n  setInterval(function () {\n    var t = todayKey();\n    if (t !== timer.lastDay) { timer.lastDay = t; renderAll(); }\n  }, 30000);\n})();\n</script>\n</body>\n</html>\n"}
+</function>
+</tool_call>
+* Complete · ollama/qwen4:latest ·   5,256 tok ·    54.6 s ·    96.3 tok/s
+[tokens: 25,160 in · 5,256 out · done: stop]
+
+
+> Using tool: write_chunk
+  ok write_chunk  Wrote chunk 3 (75% complete). 7708 bytes added.  1 lines
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+All chunks are written. Finalizing the session now.
+
+<function=finalize_chunked_write>{"session_id": "443b41a95357"}</function>
+* Complete · ollama/qwen4:latest ·     189 tok ·     5.0 s ·    37.8 tok/s
+[tokens: 29,742 in · 189 out · done: stop]
+
+
+> Using tool: finalize_chunked_write
+  ok finalize_chunked_write  Finalized /Users/<user>/bench-qwen4-ws/aexion-cli-code128k/aexion-cli/T1  1 lines
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+File finalized at 25,178 bytes. Let me verify the structure is intact and well-formed.
+
+<function=grep_search>{"pattern": "<!DOCTYPE|<head>|</head>|<body>|</body>|<script>|</script>|</html>", "path": "index.html", "recursive": false}</function>
+* Complete · ollama/qwen4:latest ·     422 tok ·     7.3 s ·    57.7 tok/s
+[tokens: 29,941 in · 422 out · done: stop]
+
+
+> Using tool: grep_search
+  ok grep_search  Found 8 match(es):  10 matches
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+Structure is intact. Let me check for any accidental duplication from the failed call.
+
+<function=grep_search>{"path": "index.html", "pattern": "function renderAll|function computeStreak|var el = \\{|function toggleHabit|use strict", "recursive": false}</function>
+</function>
+</tool_call>
+* Complete · ollama/qwen4:latest ·     283 tok ·     3.8 s ·    74.1 tok/s
+[tokens: 30,524 in · 283 out · done: stop]
+
+
+> Using tool: grep_search
+  ok grep_search  Found 5 match(es):  7 matches
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+No duplication — every function appears exactly once, and the document structure is clean. Let me syntax-check the embedded JavaScript to be certain it parses.
+
+<function=write_file>{"path": "_check.js", "content": "const fs = require('fs');\nconst html = fs.readFileSync('index.html', 'utf8');\nconst m = html.match(/<script>([\\s\\S]*?)<\\/script>/);\nif (!m) { console.log('NO SCRIPT BLOCK FOUND'); process.exit(1); }\nconst js = m[1];\nfs.writeFileSync('_extracted.js', js);\ntry {\n  new Function(js);\n  console.log('JS PARSE: OK (' + js.length + ' chars)');\n} catch (e) {\n  console.log('JS PARSE ERROR: ' + e.message);\n  process.exit(1);\n}\nconst ids = ['ring','prog','time','phase','focusMin','breakMin','startBtn','resetBtn','hint','streakNum','bestNum','doneNum','habit','habitLabel','habitSub','heat','toast','clearBtn'];\nconst missing = ids.filter(id => html.indexOf('id=\"' + id + '\"') === -1);\nconsole.log(missing.length ? 'MISSING IDS: ' + missing.join(', ') : 'DOM IDS: all ' + ids.length + ' present');\nconst cells = (html.match(/class=\"cell/g) || []).length;\nconsole.log('static .cell elements (legend): ' + cells);\nconsole.log('external refs (http/src): ' + ((html.match(/https?:\\/\\//g) || []).length));\n"}</function>
+* Complete · ollama/qwen4:latest ·     717 tok ·     8.3 s ·    86.0 tok/s
+[tokens: 30,976 in · 717 out · done: stop]
+
+
+> Using tool: write_file
+  ok write_file  Created /Users/<user>/bench-qwen4-ws/aexion-cli-code128k/aexion-cli/T13_  +19 -0
+
+* Requesting model · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+<function=execute_command>{"command": "node _check.js"}</function>
+* Complete · ollama/qwen4:latest ·      47 tok ·     1.5 s ·    32.1 tok/s
+[tokens: 31,795 in · 47 out · done: stop]
+
+
+> Using tool: execute_command
+AEXION removed 1 variable that looks like a credential from the commands it
+runs: BENCH_API_KEY. To pass one through, add its name to
+cli_settings.child_env_allow in /Users/<user>/Library/Application
+Support/axion-cli/config.json.
+  ok execute_command  JS PARSE: OK (13643 chars)  6 lines
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+Verification passed cleanly: JS parses, all 18 DOM IDs present, zero external references. Let me remove the temporary verification files.
+
+<function=execute_command>{"command": "rm _check.js _extracted.js"}</function>
+</function>
+</tool_call>
+* Complete · ollama/qwen4:latest ·     305 tok ·     4.2 s ·    73.0 tok/s
+[tokens: 32,001 in · 305 out · done: stop]
+
+
+> Using tool: execute_command
+  err execute_command: Command 'rm' is not allowed: it is not on the safe command list. Use the provided tools (write_file, read_file, grep_search, list_directory) or an allowed command instead. This restriction is the user's shell_safe_mode config; it cannot be changed from a tool call.
+
+* Requesting model · ollama/qwen4:latest
+* Reasoning · ollama/qwen4:latest
+* Receiving response · ollama/qwen4:latest
+`rm` isn't permitted under the safe-mode command list, and there's no delete tool available, so I'll leave the two scratch files in place rather than fight the restriction. The deliverable itself is complete and verified.
+
+## Done — `index.html` (25,178 bytes, single self-contained file)
+
+**Verification results:**
+- `JS PARSE: OK` — the embedded script parses without syntax errors
+- `DOM IDS: all 18 present` — every `getElementById` target exists in the markup
+- `external refs (http/src): 0` — no CDNs, no fonts, no network calls
+- Document structure intact: `<!DOCTYPE>` → `<head>` → `<body>` → `<script>` → `</html>`, with no duplicated functions from the one malformed tool call along the way
+
+**Requirements coverage:**
+
+| Requirement | Implementation |
+|---|---|
+| Customizable interval timer | Focus (1–180) and break (1–60) minute inputs, each with −/+ steppers |
+| Start / Reset controls | Start toggles to Pause/Resume; Reset returns to a fresh focus block |
+| 91-day contribution heatmap | CSS grid, `grid-auto-flow: column`, weekday-aligned with leading blanks, today ringed |
+| Daily completion checkbox | Click or keyboard (Space/Enter), `role="checkbox"` with live `aria-checked` |
+| Current streak counter | Consecutive-day walk; a day counts if it has focus blocks *or* a manual check |
+| localStorage persistence | Settings, per-day history, and best streak under one versioned key |
+| Modern dark UI | Rounded cards, SVG progress ring, GitHub-style green scale, toast notifications |
+
+**A few implementation notes worth flagging:**
+
+- **Timer accuracy** — the countdown derives remaining time from an absolute `endsAt` timestamp rather than decrementing a counter, so it won't drift when the tab is backgrounded or throttled.
+- **Phase auto-advance** — completing a focus block credits the day, chimes, and rolls into break automatically; the ring recolors teal for break.
+- **Streak grace** — if today isn't checked off yet, the streak counts from yesterday, so your number doesn't appear to collapse at midnight.
+- **Corrupt-storage resilience** — `loadState` validates every field with clamping and falls back to defaults on a parse failure, so a bad localStorage entry can't white-screen the app.
+- **Audio** — chimes use the Web Audio API and are wrapped in try/catch; audio is treated as a nicety that can never break the timer.
+
+**One cleanup item for you:** `_check.js` and `_extracted.js` are leftover scratch files from my verification step. They're harmless and unrelated to the app, but you'll want to remove them manually since I can't.
+
+Open `index.html` directly in a browser — no server or build step needed.
+* Complete · ollama/qwen4:latest ·     801 tok ·     9.5 s ·    84.2 tok/s
+[tokens: 32,280 in · 801 out · done: stop]
+The model stopped, but completion is unverified.
+[Verification UNVERIFIED] Completion could not be verified.
+No applicable harness verifier was detected.
+Blocked by safe mode: 1 command (rm _check.js _extracted.js).
+
+  resume    continue
+  inspect   axion tasks show 01M967MJG  (run in a shell)
+
+$ 
+[bench> /context]
+/context
+Context Window
+
+  Current context: 131K tokens (custom)
+  Used: 818 tokens (0.6%)
+  Status: OK
+  Model: qwen4:latest
+
+  Set context: /context 32k or /context 128k or /context 1m
+  Reset to default: /context max
+$ 
+[bench> /exit]
+
+--- STDERR ---
+
+--- VERIFIER ---
+PASS (static HTML check)
+

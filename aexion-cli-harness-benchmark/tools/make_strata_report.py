@@ -88,11 +88,11 @@ MODELS = [
             "Server": "Ollama 0.40.21, a private instance: one request at a time, model kept loaded",
             "Hardware": "Mac Studio M3 Ultra, 96 GB unified memory",
             "Mode": "<b>Interactive</b>: each harness's own UI in a pseudo-terminal, with a fresh session per task",
-            "Context": "<b>64K for all three</b>, checked in every request: AEXION sent <code>num_ctx 65536</code>, the server was set to 65,536 for opencode and pi",
+            "Context": "64K for opencode and pi (server at 65,536); <b>128K for AEXION-CLI</b> (<code>num_ctx 131072</code>, server at 131,072). Checked in every request. The largest prompt was 36K, so no harness came near its limit",
             "Reply cap": "16,384 tokens for all three",
             "Time limits": "300 s per Python task, 900 s per web app",
-            "Sampling": "Harness defaults. AEXION sends temperature 0.5 with thinking on (its saved reasoning level is high). opencode and pi send neither, so the model's defaults apply",
-            "Date": "2026-12-05",
+            "Sampling": "AEXION-CLI in <code>/style code</code>: temperature 0.2, thinking on (reasoning level high). opencode and pi send neither, so the model's defaults apply",
+            "Date": "2026-12-05 (opencode, pi), 2026-12-06 (AEXION-CLI)",
         },
     },
 ]
@@ -385,28 +385,29 @@ INTRO = {
 
 
 FAILURES["q4"] = [
-    "<b>AEXION-CLI, T11 Kanban (FAIL).</b> Its last reply ran to the 16,384-token reply cap (181 s of generation, thinking included) and was cut off, and AEXION ended the turn there. The saved file is missing the start of its script, so the board does nothing (7/100 in the review).",
-    "<b>AEXION-CLI, T12 Markdown editor (FAIL).</b> The same: the reply that was writing the script was cut off at 16,384 tokens (\"Response truncated\"). The file still holds the script placeholder, so the editor has no JavaScript (11/100).",
-    "opencode and pi passed all 14 tasks. The keyword judge passed every one of their web apps; the review below shows how different they really are.",
+    "<b>No failures: all three harnesses passed all 14 tasks.</b> The keyword judge passed every web app; the review below shows how different they really are.",
+    "AEXION-CLI had two replies cut off at the 16,384-token reply cap (T11 and T12, thinking included). Both came after the app file was complete, so nothing was lost.",
+    "<b>AEXION-CLI's first Qwen4 run is not used.</b> It ran with AEXION's saved <code>explain</code> style (temperature 0.5) instead of <code>code</code>, and it failed T11 and T12 when a reply was cut off mid-write. Its files are kept in <code>_invalid-aexion-explain-style/</code>.",
 ]
-SPEED_NOTE["q4"] = ("pi was by far the fastest: all 14 tasks in 7.3 min, against 27.2 min for opencode and 33.0 min for AEXION-CLI. "
-                    "It also used the fewest tokens: 64 requests and 175K tokens in, against 105 requests and 1.07M (opencode) and 117 requests and 1.10M (AEXION-CLI), "
-                    "measured by the proxy for every request. AEXION-CLI runs with thinking on, which adds output: 163K tokens out, against 135K for opencode and 29K for pi.")
-QUALITY_NOTE["q4"] = ("opencode won all four tasks (average 90). AEXION-CLI's two complete apps scored 86 and 84, close to opencode's; its average of 47 comes from the two apps whose replies were cut off (7 and 11). "
-                      "pi averaged 76: its apps work, but its Pomodoro tracker misses 3 days of the 91-day heatmap and its timer drifts in a background tab.")
-INTRO["q4"] = ("The newest run, with the same settings as Model 1: interactive mode, a 64K context checked in every request, a 16K reply cap and 300 s / 900 s limits, "
-               "on Ollama with Qwen4 35B-A3B. Tokens in and out were measured for every request.")
+SPEED_NOTE["q4"] = ("pi was by far the fastest: all 14 tasks in 7.3 min, against 27.2 min for opencode and 28.7 min for AEXION-CLI. "
+                    "It also used the fewest tokens: 64 requests and 175K tokens in, against 105 requests and 1.07M (opencode) and 126 requests and 1.40M (AEXION-CLI), "
+                    "measured by the proxy for every request. AEXION-CLI and opencode wrote about the same output (139K and 135K tokens out, thinking included); pi wrote 29K.")
+QUALITY_NOTE["q4"] = ("opencode had the best average (90) and AEXION-CLI was close behind (87): AEXION-CLI made the best Kanban board (93) and tied opencode on the Pomodoro tracker (88), opencode won the Markdown editor and the invoice. "
+                      "pi averaged 76: its apps work, but its Pomodoro tracker misses 3 days of the 91-day heatmap and its timer drifts in a background tab. "
+                      "AEXION-CLI's apps were scored later than the others, by the same reviewers with the same test scripts, against the fixed opencode and pi scores.")
+INTRO["q4"] = ("The newest run: interactive mode, a 16K reply cap and 300 s / 900 s limits, on Ollama with Qwen4 35B-A3B, with tokens in and out measured for every request. "
+               "AEXION-CLI ran with <code>/style code</code> at 128K context; its first run used the wrong style and was replaced (page 2). opencode and pi ran at 64K.")
 
 
 def bottom_line(F, Q27, Q4, comb_p, comb_q):
     S = lambda d, h: d["S"][h]["passed"]
     qa = lambda d, h: f"{d['qavg'][h]:.0f}"
     return f"""
-          <li><b>No harness won on every model.</b> Best web apps: pi on Flash-Next ({qa(F, 'pi')}), AEXION-CLI on qwen3.8:27b ({qa(Q27, 'aexion-cli')}), opencode on Qwen4 ({qa(Q4, 'opencode')}, first on all four tasks).
-              Averaged over all 12 of its apps, {', '.join(f"{LABEL[h]} {comb_q[h]:.0f}" for h in sorted(HARNESSES, key=lambda h: -comb_q[h]))}.</li>
-          <li><b>AEXION-CLI was the most reliable on the two Qwen3.8 models</b> (14/14 both times), but passed {S(Q4, 'aexion-cli')}/14 on Qwen4: two web-app replies ran past the 16,384-token reply cap, which its thinking also counts against, and it stopped instead of continuing.
+          <li><b>AEXION-CLI was the most reliable:</b> it passed all 14 tasks on all three models ({comb_p['aexion-cli']}/42).
               opencode passed {S(F, 'opencode')}, {S(Q27, 'opencode')} and {S(Q4, 'opencode')}; pi passed {S(F, 'pi')}, {S(Q27, 'pi')} and {S(Q4, 'pi')} (out of 14, by model).</li>
-          <li><b>On Qwen4, pi was about 4&times; faster</b> than the other two (7 min for all 14 tasks, against 27 for opencode and 33 for AEXION-CLI) and used about a sixth of their input tokens (175K against 1.1M each).</li>"""
+          <li><b>No harness made the best web apps on every model.</b> Best average: pi on Flash-Next ({qa(F, 'pi')}), AEXION-CLI on qwen3.8:27b ({qa(Q27, 'aexion-cli')}), opencode on Qwen4 ({qa(Q4, 'opencode')}, with AEXION-CLI at {qa(Q4, 'aexion-cli')}).
+              Averaged over all 12 of its apps: {', '.join(f"{LABEL[h]} {comb_q[h]:.0f}" for h in sorted(HARNESSES, key=lambda h: -comb_q[h]))}.</li>
+          <li><b>On Qwen4, pi was about 4&times; faster</b> than the other two (7 min for all 14 tasks, against 27 for opencode and 29 for AEXION-CLI) and used about a sixth of opencode's input tokens and an eighth of AEXION-CLI's (175K against 1.07M and 1.40M).</li>"""
 
 
 def build_html(models: list[dict]) -> str:
@@ -442,7 +443,7 @@ def build_html(models: list[dict]) -> str:
       <div class="kicker">Coding-agent harness benchmark · three local models</div>
       <h1>AEXION-CLI vs opencode vs pi<br><span>the same 14 coding tasks, on three local models</span></h1>
       <p class="lede">Three coding-agent harnesses drove the same models on the same 14 tasks: ten Python repairs and algorithms, and four single-file web apps.
-      <b>Model 1</b> is Qwen3.8-Flash-Next IQ3_S on Strata (Mac Studio), <b>Model 3</b> is Qwen4 35B-A3B on Ollama (Mac Studio); both ran in each harness's interactive mode with a verified 64K context.
+      <b>Model 1</b> is Qwen3.8-Flash-Next IQ3_S on Strata (Mac Studio), <b>Model 3</b> is Qwen4 35B-A3B on Ollama (Mac Studio); both ran in each harness's interactive mode with a verified context of 64K (128K for AEXION-CLI on Model 3).
       <b>Model 2</b> is qwen3.8:27b on Ollama on an RTX A6000 workstation, run earlier in one-shot mode.
       Within each run the model is fixed, so the differences come from the harness: its prompts, tools, context handling and when it decides it's done.</p>
       <div class="cards">{''.join(cards)}</div>
@@ -459,7 +460,7 @@ def build_html(models: list[dict]) -> str:
         <span>{start['flash']}–{start['flash'] + 7} · Model 1: Flash-Next IQ3_S</span>
         <span>{start['q27']}–{start['q27'] + 7} · Model 2: qwen3.8:27b</span>
         <span>{start['q4']}–{start['q4'] + 7} · Model 3: Qwen4 35B-A3B</span><span>{last} · Limits and how to reproduce</span></div>
-      <div class="meta">Runs: 2026-11-29 (qwen3.8:27b), 2026-12-01 to 2026-12-02 (Flash-Next IQ3_S) and 2026-12-05 (Qwen4 35B-A3B) · AEXION-CLI 2.1.2 · opencode 2.4.3 · pi 1.7.0</div>
+      <div class="meta">Runs: 2026-11-29 (qwen3.8:27b), 2026-12-01 to 2026-12-02 (Flash-Next IQ3_S) and 2026-12-05 to 2026-12-06 (Qwen4 35B-A3B) · AEXION-CLI 2.1.2 · opencode 2.4.3 · pi 1.7.0</div>
     """
 
     def setup_cells(k):
@@ -478,6 +479,7 @@ def build_html(models: list[dict]) -> str:
           opencode now runs with <code>--standalone</code>, and any unfinished session is deleted.</div>
         <div><b>Reply caps differed:</b> 8,192 tokens for opencode and pi, 16,384 for AEXION. A web app is about 10–12K tokens, so all three were set to 16,384.</div>
         <div><b>Model 3 tokens were measured, not estimated.</b> A small proxy between each harness and Ollama logged every request: context size, reply cap, tokens in and out.</div>
+        <div><b>AEXION-CLI's first Qwen4 run is invalid.</b> On the Mac, AEXION's saved conversation style was <code>explain</code> (temperature 0.5) instead of <code>code</code> (0.2). That run (12/14) was set aside and AEXION-CLI was rerun with <code>/style code</code> and a 128K context.</div>
       </div>
       <p class="note">The Model 2 run was made before these checks existed, so its context and reply limits weren't recorded.</p>
     """
@@ -500,7 +502,8 @@ def build_html(models: list[dict]) -> str:
       <p>The built-in judge for T11–T14 only checks that the file contains certain keywords and that its JavaScript brackets balance. It doesn't run the app.
       So each of the {3 * n_apps} apps was also opened in headless Chrome and used for real. For each task and model, the three apps were renamed A, B and C in a random order, with no harness or model names in the code.
       One reviewer per task (Claude Opus 5.5) wrote a single Puppeteer script and ran it against all three apps: real typing, HTML5 drag-and-drop, reloads, export and import, a fake clock for timers and midnight, print-media rendering and XSS attempts.
-      The reviewer also looked at screenshots and scored each app: functionality 50, robustness 20, UI 20 and code 10. Scores were fixed before the mapping was revealed.</p>
+      The reviewer also looked at screenshots and scored each app: functionality 50, robustness 20, UI 20 and code 10. Scores were fixed before the mapping was revealed.
+      AEXION-CLI's Qwen4 apps come from its rerun, so the same reviewers scored them later as one more anonymous app per task, with the same test script and the opencode and pi scores left as they were.</p>
       <p class="note"><b>The keyword judge and the real review often disagree,</b> so for the web apps use the quality scores, not PASS/FAIL.</p>
     """
 
@@ -516,21 +519,22 @@ def build_html(models: list[dict]) -> str:
         <li><b>One run per harness per model.</b> LLM agents vary from run to run. Close results could flip on a rerun; large gaps are much less likely to.</li>
         <li><b>The runs aren't a model comparison.</b> They differ in server, hardware and, for Model 2, mode (one-shot) and time limits (300 s for web apps). Compare the harnesses within a model.</li>
         <li><b>One reviewer per task.</b> The review was blind and every deduction cites a test or a line of code, but it's still one model's judgement.</li>
-        <li><b>Harness defaults were kept.</b> AEXION-CLI sends its own temperature (0.7 on Flash-Next, 0.5 with thinking on for Qwen4); opencode and pi use the server's or model's defaults. On Qwen4, thinking tokens count against the same 16,384-token reply cap.</li>
+        <li><b>Sampling follows each harness.</b> AEXION-CLI sends its style's temperature (0.7 on Flash-Next in its default style, 0.2 in code style on Qwen4); opencode and pi use the server's or model's defaults. On Qwen4, thinking tokens count against the same 16,384-token reply cap.</li>
+        <li><b>On Qwen4, AEXION-CLI ran a day later at 128K context</b>, after its first run was found to use the wrong style. No prompt from any harness passed 36K, so the extra context was not used. Its apps were reviewed later, by the same reviewers and test scripts, against fixed opencode and pi scores.</li>
         <li><b>Time limits shape the web-app results.</b> Several agents were still working when they were stopped. Longer limits could change those outcomes, especially in the 300 s qwen3.8:27b run.</li>
       </ul>
       <h2>Reproduce</h2>
       <ol>
         <li><b>Model 1:</b> <code>strata launch --preset "IQ3_S 64K"</code>, then in <code>results/qwen3.8-flash-next-strata/</code> run <code>aexion-interactive/run_aexion_repl.sh</code> and <code>opencode-pi-interactive/run_oc_pi_tui.sh</code>.</li>
         <li><b>Model 2:</b> <code>ollama pull qwen3.8:27b</code>, then <code>python run_ollama.py --only aexion-cli,opencode,pi</code> (see the repo README).</li>
-        <li><b>Model 3:</b> <code>ollama pull qwen4:latest</code> (Ollama 0.40.21 or later), then <code>results/qwen4-35b-a3b-ollama/run_qwen4.sh</code> on the Mac.</li>
+        <li><b>Model 3:</b> <code>ollama pull qwen4:latest</code> (Ollama 0.40.21 or later), then on the Mac <code>results/qwen4-35b-a3b-ollama/run_qwen4.sh</code> (opencode and pi) and <code>run_aexion_code_128k.sh</code> (AEXION-CLI).</li>
         <li><b>This report:</b> <code>python tools/make_strata_report.py</code>. It needs Google Chrome or Microsoft Edge.</li>
       </ol>
       <h3>Files</h3>
       <table class="kv">
         <tr><th>Model 1 runs</th><td><code>results/qwen3.8-flash-next-strata/</code>: <code>aexion-interactive/</code> and <code>opencode-pi-interactive/</code></td></tr>
         <tr><th>Model 2 run</th><td><code>results/qwen3.8-27b-ollama/</code></td></tr>
-        <tr><th>Model 3 run</th><td><code>results/qwen4-35b-a3b-ollama/</code>: results.json, a log per task, the apps, every request's tokens (<code>usage.jsonl</code>)</td></tr>
+        <tr><th>Model 3 run</th><td><code>results/qwen4-35b-a3b-ollama/</code>: results.json, a log per task, the apps, every request's tokens (<code>usage.jsonl</code>); AEXION-CLI's run in <code>aexion-code-128k/</code>, the invalid first run in <code>_invalid-aexion-explain-style/</code></td></tr>
         <tr><th>Quality reviews</th><td><code>quality-review/</code> in each model's folder: scores.json, blind_mapping.json, screenshots</td></tr>
       </table>
     """

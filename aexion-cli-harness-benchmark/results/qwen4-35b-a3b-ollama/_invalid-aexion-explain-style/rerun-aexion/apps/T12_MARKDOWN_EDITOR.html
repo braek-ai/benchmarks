@@ -1,0 +1,1081 @@
+```css
+/* ============================================================
+   SECTION 1 — Header stats, save indicator & word-count chips
+   ============================================================ */
+  .stats{
+    display:flex; align-items:center; gap:14px; margin-left:auto;
+    font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;
+  }
+  .stat{display:flex; align-items:center; gap:6px; white-space:nowrap}
+  .stat b{color:var(--text-soft); font-weight:600}
+  .stat .sep{width:1px; height:16px; background:var(--border)}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:3px 9px; border:1px solid var(--border);
+    border-radius:999px; background:var(--bg-soft);
+    font-size:11.5px; color:var(--muted);
+  }
+  .pill.live{color:var(--accent); border-color:var(--border-strong)}
+  .pill .beacon{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--muted); transition:background .18s ease;
+  }
+  .pill.live .beacon{background:var(--accent); animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ============================================================
+   SECTION 2 — Toolbar buttons, theme toggle & focus states
+   ============================================================ */
+  .toolbar{display:flex; align-items:center; gap:7px}
+  .btn{
+    appearance:none; border:1px solid var(--border);
+    background:var(--bg-soft); color:var(--text-soft);
+    font:inherit; font-size:12.5px; font-weight:550;
+    height:31px; padding:0 11px; border-radius:var(--radius);
+    display:inline-flex; align-items:center; gap:7px;
+    cursor:pointer; white-space:nowrap;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn:hover{background:var(--bg-sunken); border-color:var(--border-strong); color:var(--text)}
+  .btn:active{transform:translateY(.5px)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn.primary:hover{filter:brightness(1.06); color:#fff}
+  .btn svg{width:14px; height:14px; flex:0 0 auto}
+  .btn.icon{width:31px; padding:0; justify-content:center}
+  .btn:focus-visible,
+  #editor:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .kbd{
+    font-family:var(--mono); font-size:10.5px; color:var(--muted);
+    border:1px solid var(--border); border-radius:4px;
+    padding:1px 4px; background:var(--bg);
+  }
+
+/* ============================================================
+   SECTION 3 — Split-pane shell, editor & preview surfaces
+   ============================================================ */
+  .panes{flex:1 1 auto; display:flex; min-height:0; background:var(--bg-sunken)}
+  .pane{flex:1 1 50%; min-width:0; display:flex; flex-direction:column; background:var(--bg)}
+  .pane + .pane{border-left:1px solid var(--border)}
+  .pane-head{
+    flex:0 0 auto; height:34px; display:flex; align-items:center;
+    gap:8px; padding:0 18px; border-bottom:1px solid var(--border);
+    background:var(--bg-soft);
+    font-size:11px; font-weight:600; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .pane-head .tag{
+    margin-left:auto; font-weight:500; letter-spacing:0;
+    text-transform:none; font-size:11.5px;
+  }
+  #editor{
+    flex:1 1 auto; width:100%; border:0; resize:none; outline:none;
+    padding:26px 28px 60px; background:var(--bg); color:var(--text);
+    font-family:var(--mono); font-size:14px; line-height:1.75;
+    tab-size:2; overflow-y:auto;
+  }
+  #editor::placeholder{color:var(--muted); opacity:.7}
+  #preview{
+    flex:1 1 auto; overflow-y:auto; padding:26px 30px 80px;
+    background:var(--bg);
+  }
+  .empty{
+    color:var(--muted); font-style:italic; font-size:14px;
+    border:1px dashed var(--border-strong); border-radius:var(--radius);
+    padding:18px 20px; background:var(--bg-soft);
+  }
+  /* slim scrollbars */
+  #editor::-webkit-scrollbar, #preview::-webkit-scrollbar{width:11px}
+  #editor::-webkit-scrollbar-thumb, #preview::-webkit-scrollbar-thumb{
+    background:var(--border-strong); border-radius:99px;
+    border:3px solid var(--bg);
+  }
+
+/* ============================================================
+   SECTION 4 — Rendered markdown typography
+   ============================================================ */
+  .md{max-width:70ch; color:var(--text); font-size:15.5px; line-height:1.72}
+  .md > *:first-child{margin-top:0}
+  .md h1,.md h2,.md h3,.md h4{
+    line-height:1.25; letter-spacing:-.015em;
+    margin:1.9em 0 .6em; font-weight:650;
+  }
+  .md h1{font-size:1.9em; padding-bottom:.32em; border-bottom:1px solid var(--border)}
+  .md h2{font-size:1.42em; padding-bottom:.26em; border-bottom:1px solid var(--border)}
+  .md h3{font-size:1.16em}
+  .md h4{font-size:1em; color:var(--text-soft)}
+  .md p{margin:0 0 1.05em}
+  .md a{color:var(--accent); text-decoration:none; border-bottom:1px solid transparent}
+  .md a:hover{border-bottom-color:currentColor}
+  .md strong{font-weight:650}
+  .md em{font-style:italic}
+  .md del{color:var(--muted)}
+  .md ul,.md ol{margin:0 0 1.05em; padding-left:1.5em}
+  .md li{margin:.3em 0}
+  .md li::marker{color:var(--muted)}
+  .md li > ul,.md li > ol{margin:.3em 0}
+  .md blockquote{
+    margin:1.2em 0; padding:.15em 0 .15em 1.1em;
+    border-left:3px solid var(--accent); color:var(--text-soft);
+  }
+  .md blockquote p:last-child{margin-bottom:0}
+  .md code{
+    font-family:var(--mono); font-size:.875em;
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:5px; padding:.12em .38em;
+  }
+  .md pre{
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:var(--radius); padding:14px 16px;
+    overflow-x:auto; margin:0 0 1.15em;
+  }
+  .md pre code{background:none; border:0; padding:0; font-size:13px; line-height:1.6}
+  .md hr{border:0; border-top:1px solid var(--border); margin:2em 0}
+  .md img{max-width:100%; border-radius:var(--radius)}
+  .md table{border-collapse:collapse; width:100%; margin:0 0 1.15em; font-size:.94em}
+  .md th,.md td{border:1px solid var(--border); padding:7px 11px; text-align:left}
+  .md th{background:var(--bg-soft); font-weight:600}
+  .md .task{list-style:none; margin-left:-1.35em}
+  .md .task input{margin-right:.5em; accent-color:var(--accent)}
+
+/* ============================================================
+   SECTION 5 — Document body markup (top bar + split panes)
+   ============================================================ */
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">M</div>
+      <div>
+        <h1>Scratchpad</h1>
+        <p class="sub" id="saveState">Saved locally</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <span class="stat"><b id="wordCount">0</b> words</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="stat"><b id="charCount">0</b> chars</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="pill live" id="savePill"><span class="beacon"></span>auto-save</span>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn icon" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/>
+        </svg>
+      </button>
+      <button class="btn" id="clearBtn" type="button" title="Clear the note">Clear</button>
+      <button class="btn primary" id="downloadBtn" type="button" title="Download as Markdown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/>
+        </svg>
+        Download .md
+      </button>
+    </div>
+  </header>
+
+  <main class="panes">
+    <section class="pane" aria-label="Markdown editor">
+      <div class="pane-head">
+        Markdown
+        <span class="tag"><span class="kbd">Ctrl</span> + <span class="kbd">S</span> to save</span>
+      </div>
+      <textarea id="editor" spellcheck="true" autocomplete="off"
+        placeholder="# Start typing…&#10;&#10;**bold**, *italic*, `code`, &gt; quotes, - lists, [links](https://example.com)"></textarea>
+    </section>
+
+    <section class="pane" aria-label="Rendered preview">
+      <div class="pane-head">Preview<span class="tag" id="readTime">—</span></div>
+      <div id="preview" class="md"></div>
+    </section>
+  </main>
+```## Section 6 — CSS: stats chips, save status & toolbar buttons
+
+```css
+  /* ---------- Stats chips, save status, toolbar ---------- */
+  .stats{
+    display:flex; align-items:center; gap:7px; margin-left:auto;
+    padding-right:4px;
+  }
+  .chip{
+    display:inline-flex; align-items:baseline; gap:5px;
+    padding:4px 10px; border:1px solid var(--border);
+    border-radius:999px; background:var(--bg-soft);
+    font-size:11.5px; color:var(--muted); white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .chip b{color:var(--text-soft); font-weight:600; font-size:12px}
+  .chip.accent{background:var(--accent-soft); border-color:transparent}
+  .chip.accent b{color:var(--accent)}
+
+  .save-status{
+    display:flex; align-items:center; gap:6px;
+    font-size:11.5px; color:var(--muted); white-space:nowrap;
+    min-width:78px; justify-content:flex-end;
+    font-variant-numeric:tabular-nums;
+  }
+  .save-status::before{
+    content:""; width:6px; height:6px; border-radius:50%;
+    background:var(--border-strong); flex:0 0 auto;
+    transition:background .2s ease, box-shadow .2s ease;
+  }
+  .save-status.saving{color:var(--accent)}
+  .save-status.saving::before{
+    background:var(--accent);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .save-status.saved::before{background:#22c55e}
+
+  .tools{display:flex; align-items:center; gap:7px; flex:0 0 auto}
+  .btn{
+    display:inline-flex; align-items:center; gap:7px;
+    height:32px; padding:0 12px;
+    font-family:inherit; font-size:12.5px; font-weight:550;
+    color:var(--text-soft); background:var(--bg);
+    border:1px solid var(--border-strong); border-radius:var(--radius);
+    cursor:pointer; white-space:nowrap;
+    transition:background .15s ease, border-color .15s ease, color .15s ease, transform .08s ease;
+  }
+  .btn:hover{background:var(--bg-soft); color:var(--text); border-color:var(--muted)}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .btn svg{width:15px; height:15px; flex:0 0 auto}
+  .btn.primary{
+    background:var(--accent); color:#fff; border-color:transparent;
+    box-shadow:0 1px 2px rgba(0,0,0,.14);
+  }
+  .btn.primary:hover{background:color-mix(in srgb, var(--accent) 88%, #000)}
+  .btn.icon{width:32px; padding:0; justify-content:center}
+
+/* ---------- End of Section 6 ---------- */
+```
+
+## Section 7 — CSS: split-pane layout, editor, divider & scrollbars
+
+```css
+  /* ---------- Split pane workspace ---------- */
+  .workspace{
+    flex:1 1 auto; min-height:0; display:grid;
+    grid-template-columns:minmax(200px, var(--ed, 1fr)) 7px minmax(200px, 1fr);
+    background:var(--bg-sunken);
+  }
+  .pane{
+    display:flex; flex-direction:column; min-width:0; min-height:0;
+    background:var(--bg);
+  }
+  .pane-head{
+    flex:0 0 auto; height:34px; display:flex; align-items:center; gap:8px;
+    padding:0 16px; border-bottom:1px solid var(--border);
+    background:var(--bg-soft);
+    font-size:10.5px; font-weight:650; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--muted);
+    user-select:none;
+  }
+  .pane-head .dot{width:6px; height:6px; border-radius:50%; background:var(--border-strong)}
+  .pane.is-active .pane-head .dot{background:var(--accent)}
+  .pane-head .hint{
+    margin-left:auto; text-transform:none; letter-spacing:0;
+    font-weight:450; font-size:11px; color:var(--muted); opacity:.85;
+  }
+
+  /* ---------- Editor ---------- */
+  .editor{
+    flex:1 1 auto; min-height:0; width:100%; resize:none; border:0;
+    padding:22px 24px 45vh;
+    background:var(--bg); color:var(--text);
+    font-family:var(--mono); font-size:13.5px; line-height:1.75;
+    letter-spacing:-.005em; tab-size:2;
+    caret-color:var(--accent);
+  }
+  .editor:focus{outline:none}
+  .editor::placeholder{color:var(--muted); opacity:.7}
+  .editor::selection{background:color-mix(in srgb, var(--accent) 26%, transparent)}
+
+  /* ---------- Divider ---------- */
+  .divider{
+    cursor:col-resize; background:var(--bg-sunken);
+    border-left:1px solid var(--border); border-right:1px solid var(--border);
+    position:relative; transition:background .15s ease;
+  }
+  .divider::after{
+    content:""; position:absolute; inset:0 -4px; /* fat hit area */
+  }
+  .divider:hover, .divider.dragging{background:var(--accent-soft)}
+  .divider:hover::before, .divider.dragging::before{
+    content:""; position:absolute; top:50%; left:50%;
+    width:2px; height:34px; transform:translate(-50%,-50%);
+    border-radius:2px; background:var(--accent); opacity:.55;
+  }
+  .workspace.dragging{user-select:none}
+  .workspace.dragging iframe{pointer-events:none}
+
+  /* ---------- Scrollbars ---------- */
+  .editor, .preview{scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent}
+  .editor::-webkit-scrollbar, .preview::-webkit-scrollbar{width:11px; height:11px}
+  .editor::-webkit-scrollbar-track, .preview::-webkit-scrollbar-track{background:transparent}
+  .editor::-webkit-scrollbar-thumb, .preview::-webkit-scrollbar-thumb{
+    background:var(--border-strong); border-radius:99px;
+    border:3px solid var(--bg); background-clip:padding-box;
+  }
+  .editor::-webkit-scrollbar-thumb:hover, .preview::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ---------- End of Section 7 ---------- */
+```
+
+## Section 8 — CSS: preview typography, empty state & responsive rules
+
+```css
+  /* ---------- Rendered preview ---------- */
+  .preview{
+    flex:1 1 auto; min-height:0; overflow-y:auto;
+    padding:26px 32px 45vh; background:var(--bg);
+    font-size:15.5px; line-height:1.72; color:var(--text);
+    overflow-wrap:break-word;
+  }
+  .preview > :first-child{margin-top:0}
+  .preview h1,.preview h2,.preview h3,
+  .preview h4,.preview h5,.preview h6{
+    margin:1.9em 0 .6em; line-height:1.28; letter-spacing:-.022em;
+    font-weight:650; color:var(--text); scroll-margin-top:12px;
+  }
+  .preview h1{font-size:1.85em; margin-top:.2em; padding-bottom:.32em; border-bottom:1px solid var(--border)}
+  .preview h2{font-size:1.42em; padding-bottom:.26em; border-bottom:1px solid var(--border)}
+  .preview h3{font-size:1.16em}
+  .preview h4{font-size:1em; color:var(--text-soft)}
+  .preview h5,.preview h6{font-size:.9em; text-transform:uppercase; letter-spacing:.07em; color:var(--muted)}
+  .preview p{margin:0 0 1.05em}
+  .preview a{
+    color:var(--accent); text-decoration:none;
+    border-bottom:1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+  .preview a:hover{border-bottom-color:var(--accent)}
+  .preview strong{font-weight:650}
+  .preview em{font-style:italic}
+  .preview del{color:var(--muted)}
+  .preview ul,.preview ol{margin:0 0 1.05em; padding-left:1.5em}
+  .preview li{margin:.28em 0}
+  .preview li::marker{color:var(--muted)}
+  .preview li > ul,.preview li > ol{margin:.28em 0}
+  .preview li.task{list-style:none; margin-left:-1.25em; display:flex; gap:.5em; align-items:flex-start}
+  .preview li.task input{margin-top:.42em; accent-color:var(--accent)}
+  .preview blockquote{
+    margin:0 0 1.15em; padding:.15em 0 .15em 1.1em;
+    border-left:3px solid var(--accent);
+    color:var(--text-soft); font-style:italic;
+  }
+  .preview blockquote p:last-child{margin-bottom:0}
+  .preview code{
+    font-family:var(--mono); font-size:.875em;
+    padding:.16em .38em; border-radius:5px;
+    background:var(--code-bg); border:1px solid var(--border);
+    color:var(--text);
+  }
+  .preview pre{
+    margin:0 0 1.2em; padding:14px 16px; overflow-x:auto;
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:var(--radius); line-height:1.6;
+  }
+  .preview pre code{
+    padding:0; border:0; background:none; font-size:13px;
+  }
+  .preview hr{
+    margin:1.9em 0; border:0; height:1px; background:var(--border);
+  }
+  .preview img{max-width:100%; border-radius:var(--radius); border:1px solid var(--border)}
+  .preview table{
+    width:100%; border-collapse:collapse; margin:0 0 1.2em;
+    font-size:.94em; font-variant-numeric:tabular-nums;
+  }
+  .preview th,.preview td{padding:7px 11px; border:1px solid var(--border); text-align:left}
+  .preview th{background:var(--bg-soft); font-weight:600}
+  .preview .empty{
+    color:var(--muted); font-size:14px; font-style:italic;
+    padding:8px 0;
+  }
+
+  /* ---------- Status bar ---------- */
+  .statusbar{
+    flex:0 0 auto; height:28px; display:flex; align-items:center; gap:16px;
+    padding:0 16px; background:var(--bg-soft);
+    border-top:1px solid var(--border);
+    font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden;
+  }
+  .statusbar kbd{
+    font-family:var(--mono); font-size:10px; padding:1px 5px;
+    border:1px solid var(--border-strong); border-bottom-width:2px;
+    border-radius:4px; background:var(--bg); color:var(--text-soft);
+  }
+  .statusbar .right{margin-left:auto}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:820px){
+    .workspace{grid-template-columns:minmax(0,1fr); grid-template-rows:1fr 7px 1fr}
+    .divider{cursor:row-resize; border:0; border-top:1px solid var(--border); border-bottom:1px solid var(--border)}
+    .stats .chip.opt{display:none}
+    .brand .sub{display:none}
+    .preview{padding:22px 20px 40vh}
+    .editor{padding:18px 18px 40vh}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* ---------- End of Section 8 ---------- */
+```
+
+## Section 9 — HTML: body markup (top bar, panes, status bar)
+
+```html
+<!-- ================= SECTION 9: MARKUP ================= -->
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">M</div>
+      <div>
+        <h1>Scratchpad</h1>
+        <p class="sub" id="brandSub">Markdown notes &middot; saved locally</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <span class="chip accent" title="Words"><b id="wordCount">0</b> words</span>
+      <span class="chip opt" title="Characters"><b id="charCount">0</b> chars</span>
+      <span class="chip opt" title="Estimated reading time"><b id="readTime">0</b> min read</span>
+    </div>
+
+    <span class="save-status" id="saveStatus" role="status" aria-live="polite">Ready</span>
+
+    <div class="tools">
+      <button class="btn icon" id="btnTheme" type="button" title="Toggle theme (Ctrl/⌘ + J)" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/>
+        </svg>
+      </button>
+      <button class="btn primary" id="btnDownload" type="button" title="Download as .md (Ctrl/⌘ + S)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+        Download
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+
+    <section class="pane is-active" id="paneEditor">
+      <div class="pane-head">
+        <span class="dot"></span> Markdown
+        <span class="hint" id="fileName">note.md</span>
+      </div>
+      <textarea class="editor" id="editor" spellcheck="true"
+        placeholder="Start typing markdown…  # Heading, **bold**, *italic*, `code`, - list, > quote, [link](url)"
+        aria-label="Markdown editor"></textarea>
+    </section>
+
+    <div class="divider" id="divider" role="separator" aria-orientation="vertical" tabindex="0"
+         aria-label="Resize panes"></div>
+
+    <section class="pane" id="panePreview">
+      <div class="pane-head">
+        <span class="dot"></span> Preview
+        <span class="hint">live</span>
+      </div>
+      <article class="preview" id="preview" aria-label="Rendered preview"></article>
+    </section>
+
+  </main>
+
+  <footer class="statusbar## Section 11 — Split‑pane layout & draggable divider
+
+```css
+  /* ---------- Split pane ---------- */
+  .split{
+    flex:1 1 auto; display:flex; min-height:0; position:relative;
+    background:var(--bg-soft);
+  }
+  .pane{
+    display:flex; flex-direction:column; min-width:0; min-height:0;
+    background:var(--bg);
+  }
+  .pane--editor{ flex:0 0 50%; border-right:1px solid var(--border); }
+  .pane--preview{ flex:1 1 auto; background:var(--bg); }
+
+  .pane__head{
+    flex:0 0 auto; display:flex; align-items:center; gap:10px;
+    height:38px; padding:0 16px;
+    border-bottom:1px solid var(--border);
+    background:var(--bg-soft);
+    font-size:11px; font-weight:650; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--muted);
+    user-select:none;
+  }
+  .pane__head .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--border-strong);
+  }
+  .pane--editor .pane__head .dot{ background:var(--accent); }
+
+  /* Resizer */
+  .resizer{
+    flex:0 0 5px; cursor:col-resize; position:relative;
+    background:transparent; z-index:5;
+  }
+  .resizer::after{
+    content:""; position:absolute; inset:0 2px;
+    background:var(--border); transition:background .15s ease;
+  }
+  .resizer:hover::after,
+  .resizer.is-active::after{ background:var(--accent); }
+  .resizer::before{
+    content:""; position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:3px; height:34px; border-radius:3px;
+    background:var(--border-strong); opacity:0;
+    transition:opacity .15s ease;
+  }
+  .resizer:hover::before{ opacity:1; }
+  body.is-resizing{ cursor:col-resize; user-select:none; }
+  body.is-resizing .pane{ pointer-events:none; }
+```
+
+## Section 12 — Editor pane (textarea)
+
+```css
+  /* ---------- Editor ---------- */
+  .editor{
+    flex:1 1 auto; width:100%; min-height:0; resize:none;
+    border:0; outline:0; padding:26px 30px 60px;
+    background:var(--bg); color:var(--text);
+    font-family:var(--mono); font-size:14px; line-height:1.75;
+    letter-spacing:-.005em; tab-size:2;
+    caret-color:var(--accent);
+  }
+  .editor::placeholder{ color:var(--muted); opacity:.75; }
+  .editor::selection{ background:var(--accent-soft); }
+  .editor:focus{ background:var(--bg); }
+
+  /* Word‑wrap toggle */
+  .editor[wrap="off"]{ white-space:pre; overflow-x:auto; }
+
+  /* Hide native spinners / decorations that leak into some engines */
+  .editor::-webkit-inner-spin-button,
+  .editor::-webkit-outer-spin-button{ display:none; }
+```
+
+## Section 13 — Preview pane & markdown typography
+
+```css
+  /* ---------- Preview / rendered markdown ---------- */
+  .preview{
+    flex:1 1 auto; min-height:0; overflow-y:auto;
+    padding:30px 40px 90px;
+  }
+  .prose{
+    max-width:720px; margin:0 auto;
+    color:var(--text); font-size:16px; line-height:1.72;
+    word-wrap:break-word; overflow-wrap:break-word;
+  }
+  .prose > *:first-child{ margin-top:0; }
+  .prose h1,.prose h2,.prose h3,
+  .prose h4,.prose h5,.prose h6{
+    margin:1.9em 0 .6em; line-height:1.25; font-weight:650;
+    letter-spacing:-.02em; color:var(--text);
+  }
+  .prose h1{ font-size:1.95em; margin-top:.2em; padding-bottom:.32em; border-bottom:1px solid var(--border); }
+  .prose h2{ font-size:1.48em; padding-bottom:.24em; border-bottom:1px solid var(--border); }
+  .prose h3{ font-size:1.2em; }
+  .prose h4{ font-size:1.04em; }
+  .prose h5,.prose h6{ font-size:.94em; color:var(--text-soft); }
+  .prose p{ margin:0 0 1.05em; }
+  .prose a{
+    color:var(--accent); text-decoration:none;
+    border-bottom:1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .prose a:hover{ border-bottom-color:var(--accent); }
+  .prose strong{ font-weight:650; }
+  .prose em{ font-style:italic; }
+  .prose del{ color:var(--muted); }
+  .prose ul,.prose ol{ margin:0 0 1.05em; padding-left:1.5em; }
+  .prose li{ margin:.28em 0; }
+  .prose li::marker{ color:var(--muted); }
+  .prose li > ul,.prose li > ol{ margin:.28em 0; }
+  .prose blockquote{
+    margin:1.25em 0; padding:.15em 0 .15em 1.1em;
+    border-left:3px solid var(--accent);
+    color:var(--text-soft);
+  }
+  .prose blockquote p:last-child{ margin-bottom:0; }
+  .prose code{
+    font-family:var(--mono); font-size:.875em;
+    background:var(--code-bg); border:1px solid var(--border);
+    padding:.12em .38em; border-radius:5px;
+  }
+  .prose pre{
+    margin:1.25em 0; padding:15px 17px; overflow-x:auto;
+    background:var(--code-bg); border:1px solid var(--border);
+    border-radius:var(--radius); line-height:1.6;
+  }
+  .prose pre code{
+    background:none; border:0; padding:0; font-size:13.5px;
+  }
+  .prose hr{
+    margin:2em 0; border:0; height:1px; background:var(--border);
+  }
+  .prose img{ max-width:100%; border-radius:var(--radius); }
+  .prose table{
+    width:100%; margin:1.25em 0; border-collapse:collapse;
+    font-size:.94em; display:block; overflow-x:auto;
+  }
+  .prose th,.prose td{
+    padding:8px 12px; border:1px solid var(--border); text-align:left;
+  }
+  .prose th{ background:var(--bg-soft); font-weight:650; }
+  .prose input[type="checkbox"]{
+    margin-right:.5em; accent-color:var(--accent); transform:translateY(1px);
+  }
+  .prose .empty{
+    color:var(--muted); font-style:italic; text-align:center;
+    padding:60px 0; font-size:14.5px;
+  }
+```
+
+## Section 14 — Controls, segmented toggle, toast & scrollbars
+
+```css
+  /* ---------- Small controls ---------- */
+  .btn{
+    appearance:none; border:1px solid var(--border); background:var(--bg);
+    color:var(--text-soft); font:inherit; font-size:12.5px; font-weight:550;
+    padding:6px 11px; border-radius:7px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    transition:background .14s ease, border-color .14s ease, color .14s ease;
+  }
+  .btn:hover{ background:var(--bg-sunken); border-color:var(--border-strong); color:var(--text); }
+  .btn:active{ transform:translateY(.5px); }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .btn--primary{
+    background:var(--accent); border-color:var(--accent); color:#fff;
+  }
+  .btn--primary:hover{ filter:brightness(1.06); background:var(--accent); color:#fff; }
+  .btn--ghost{ border-color:transparent; background:transparent; }
+  .btn--ghost:hover{ background:var(--bg-sunken); }
+  .btn kbd{
+    font-family:var(--mono); font-size:10.5px; color:var(--muted);
+    border:1px solid var(--border); border-radius:4px; padding:1px 4px;
+  }
+
+  .seg{
+    display:inline-flex; padding:2px; gap:2px;
+    background:var(--bg-sunken); border:1px solid var(--border);
+    border-radius:8px;
+  }
+  .seg button{
+    appearance:none; border:0; background:transparent; cursor:pointer;
+    font:inherit; font-size:11.5px; font-weight:600; color:var(--muted);
+    padding:4px 9px; border-radius:6px; transition:all .14s ease;
+  }
+  .seg button[aria-pressed="true"]{
+    background:var(--bg); color:var(--text);
+    box-shadow:0 1px 2px rgba(0,0,0,.08);
+  }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,14px);
+    background:var(--text); color:var(--bg);
+    font-size:12.5px; font-weight:550; letter-spacing:-.005em;
+    padding:9px 15px; border-radius:9px;
+    box-shadow:0 8px 26px rgba(0,0,0,.22);
+    opacity:0; pointer-events:none; z-index:50;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .toast.is-visible{ opacity:1; transform:translate(-50%,0); }
+
+  /* ---------- Scrollbars ---------- */
+  .editor, .preview, .prose pre, .prose table{
+    scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent;
+  }
+  .editor::-webkit-scrollbar,
+  .preview::-webkit-scrollbar,
+  .prose pre::-webkit-scrollbar,
+  .prose table::-webkit-scrollbar{ width:10px; height:10px; }
+  .editor::-webkit-scrollbar-track,
+  .preview::-webkit-scrollbar-track{ background:transparent; }
+  .editor::-webkit-scrollbar-thumb,
+  .preview::-webkit-scrollbar-thumb,
+  .prose pre::-webkit-scrollbar-thumb{
+    background:var(--border-strong); border-radius:10px;
+    border:3px solid transparent; background-clip:content-box;
+  }
+  .editor::-webkit-scrollbar-thumb:hover,
+  .preview::-webkit-scrollbar-thumb:hover{ background:var(--muted); background-clip:content-box; }
+```
+
+## Section 15 — Focus mode, responsive & print rules (closes `<style>`)
+
+```css
+  /* ---------- Distraction‑free / focus mode ---------- */
+  body.focus .topbar{ display:none; }
+  body.focus .pane--editor{ border-right-color:transparent; }
+  body.focus .pane--preview{ background:var(--bg); }
+  body.focus .preview{ padding:56px 44px 120px; }
+  body.focus .prose{ max-width:760px; font-size:17px; }
+  body.focus .resizer{ background:transparent; }
+  body.focus .resizer::after{ background:transparent; }
+  body.focus .resizer:hover::after{ background:var(--border); }
+
+  /* Hide one pane entirely (mobile / single‑column modes) */
+  body[data-view="editor"] .pane--preview,
+  body[data-view="editor"] .resizer{ display:none; }
+  body[data-view="editor"] .pane--editor{ flex:1 1 auto; border-right:0; }
+  body[data-view="preview"] .pane--editor,
+  body[data-view="preview"] .resizer{ display:none; }
+  body[data-view="preview"] .pane--preview{ flex:1 1 auto; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px){
+    .brand .sub{ display:none; }
+    .stats .stat--chars{ display:none; }
+    .pane--editor{ flex:0 0 44%; }
+    .editor{ padding:20px 18px 50px; }
+    .preview{ padding:22px 20px 70px; }
+  }
+  @media (max-width: 640px){
+    .topbar{ height:52px; gap:10px; padding:0 10px; }
+    .btn .label{ display:none; }
+    .btn{ padding:6px 8px; }
+    .split{ flex-direction:column; }
+    .pane--editor{ flex:0 0 50%; border-right:0; border-bottom:1px solid var(--border); }
+    .resizer{ display:none; }
+    .prose{ font-size:15.5px; }
+  }
+
+  /* ---------- Print ---------- */
+  @media print{
+    .topbar, .pane--editor, .resizer, .toast{ display:none !important; }
+    body, .split, .pane--preview{ display:block; height:auto; overflow:visible; }
+    .preview{ overflow:visible; padding:0; }
+    .prose{ max-width:none; }
+  }
+
+  /* ---------- Motion preferences ---------- */
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:.001ms !important; animation-duration:.001ms !important; }
+  }
+</style>
+</head>
+``````js
+/* =====================================================================
+   16 · LIVE PREVIEW + WORD COUNT
+   ---------------------------------------------------------------------
+   Re-renders on every keystroke (rAF-batched) and keeps the header
+   stats in sync. Depends on renderMarkdown() from §14–15.
+   ===================================================================== */
+
+const STORE = {
+  note:  'scratchpad.note.v1',
+  theme: 'scratchpad.theme',
+  split: 'scratchpad.split'
+};
+
+const ui = {
+  editor:  document.getElementById('editor'),
+  preview: document.getElementById('preview'),
+  words:   document.getElementById('wordCount'),
+  chars:   document.getElementById('charCount'),
+  read:    document.getElementById('readTime'),
+  status:  document.getElementById('saveStatus'),
+  panes:   document.getElementById('panes'),
+  divider: document.getElementById('divider')
+};
+
+let renderPending = false;
+
+/* Coalesce bursts of keystrokes into one paint per frame. */
+function scheduleRender(){
+  if (renderPending) return;
+  renderPending = true;
+  requestAnimationFrame(function(){
+    renderPending = false;
+    renderNow();
+  });
+}
+
+function renderNow(){
+  const text = ui.editor.value;
+  ui.preview.innerHTML = renderMarkdown(text);
+  updateStats(text);
+  scheduleSave();
+}
+
+function updateStats(text){
+  const trimmed = text.trim();
+  const words = trimmed ? (trimmed.match(/\S+/g) || []).length : 0;
+  const chars = text.length;
+  const mins  = words ? Math.max(1, Math.round(words / 200)) : 0;
+
+  if (ui.words) ui.words.textContent = words.toLocaleString() + (words === 1 ? ' word' : ' words');
+  if (ui.chars) ui.chars.textContent = chars.toLocaleString() + ' chars';
+  if (ui.read)  ui.read.textContent  = words ? mins + ' min read' : '—';
+
+  const title = firstHeading(text);
+  document.title = (title || 'Untitled') + ' — Scratchpad';
+}
+
+function firstHeading(text){
+  const m = text.match(/^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*$/m);
+  return m ? m[1].replace(/[*_`~]/g, '').trim().slice(0, 60) : '';
+}
+
+
+/* =====================================================================
+   17 · AUTO-SAVE TO localStorage
+   ---------------------------------------------------------------------
+   Debounced write (500 ms) + a hard flush on tab hide / unload so a
+   closing window never loses a keystroke.
+   ===================================================================== */
+
+let saveTimer = null;
+let statusTimer = null;
+
+function scheduleSave(){
+  setStatus('Saving…', true, false);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 500);
+}
+
+function saveNow(){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try {
+    localStorage.setItem(STORE.note, ui.editor.value);
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setStatus('Saved at ' + time, false, false);
+  } catch (err) {
+    setStatus('Not saved — storage unavailable', false, true);
+  }
+}
+
+function setStatus(message, pending, isError){
+  if (!ui.status) return;
+  clearTimeout(statusTimer);
+  ui.status.textContent = message;
+  ui.status.classList.toggle('saving', !!pending);
+  ui.status.classList.toggle('error', !!isError);
+  if (!pending){
+    statusTimer = setTimeout(function(){
+      ui.status.textContent = '';
+      ui.status.classList.remove('error');
+    }, 4000);
+  }
+}
+
+function loadNote(){
+  let text = null;
+  try { text = localStorage.getItem(STORE.note); } catch (err) { text = null; }
+  if (text === null) text = WELCOME_NOTE;
+  ui.editor.value = text;
+}
+
+/* Flush pending edits when the page is hidden or closed. */
+window.addEventListener('pagehide', function(){ if (saveTimer) saveNow(); });
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'hidden' && saveTimer) saveNow();
+});
+
+
+/* =====================================================================
+   18 · DOWNLOAD AS .md  +  THEME TOGGLE
+   ===================================================================== */
+
+function downloadNote(){
+  const text = ui.editor.value;
+  const name = slugify(firstHeading(text)) || 'note';
+  const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name + '.md';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  setStatus('Downloaded ' + name + '.md', false, false);
+}
+
+function slugify(str){
+  return String(str)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
+function applyTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  const btn = document.getElementById('themeBtn');
+  if (btn){
+    btn.textContent = mode === 'dark' ? '☾ Dark' : '☀ Light';
+    btn.setAttribute('aria-label', 'Switch to ' + (mode === 'dark' ? 'light' : 'dark') + ' theme');
+  }
+  try { localStorage.setItem(STORE.theme, mode); } catch (err) { /* ignore */ }
+}
+
+function toggleTheme(){
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+
+function initTheme(){
+  let saved = null;
+  try { saved = localStorage.getItem(STORE.theme); } catch (err) { saved = null; }
+  if (saved !== 'light' && saved !== 'dark'){
+    saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  applyTheme(saved);
+}
+
+
+/* =====================================================================
+   19 · SHORTCUTS, TEXT WRAPPING, PANE RESIZE, SCROLL SYNC
+   ===================================================================== */
+
+/* Wrap the current selection (or insert a placeholder) with markers. */
+function surround(before, after, placeholder){
+  const ta = ui.editor;
+  const start = ta.selectionStart;
+  const end   = ta.selectionEnd;
+  const sel   = ta.value.slice(start, end) || placeholder;
+
+  ta.setRangeText(before + sel + after, start, end, 'end');
+  ta.focus();
+  scheduleRender();
+}
+
+function prefixLines(marker){
+  const ta = ui.editor;
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  const from  = ta.value.lastIndexOf('\n', start - 1) + 1;
+  const block = ta.value.slice(from, end);
+  const next  = block.split('\n')
+    .map(function(line){ return /^[-*+]\s/.test(line) ? line : marker + ' ' + line; })
+    .join('\n');
+
+  ta.setRangeText(next, from, end, 'end');
+  ta.focus();
+  scheduleRender();
+}
+
+function handleEditorKeys(e){
+  const mod = e.metaKey || e.ctrlKey;
+
+  if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); saveNow(); return; }
+  if (mod && e.key.toLowerCase() === 'b'){ e.preventDefault(); surround('**', '**', 'bold'); return; }
+  if (mod && e.key.toLowerCase() === 'i'){ e.preventDefault(); surround('*', '*', 'italic'); return; }
+  if (mod && e.key.toLowerCase() === 'k'){ e.preventDefault(); surround('[', '](https://)', 'link text'); return; }
+  if (mod && e.key.toLowerCase() === 'd'){ e.preventDefault(); downloadNote(); return; }
+
+  if (e.key === 'Tab'){
+    e.preventDefault();
+    ui.editor.setRangeText('  ', ui.editor.selectionStart, ui.editor.selectionEnd, 'end');
+    scheduleRender();
+  }
+}
+
+/* Draggable splitter between editor and preview. */
+(function enableDivider(){
+  const divider = ui.divider, panes = ui.panes;
+  if (!divider || !panes) return;
+
+  let dragging = false;
+
+  function setSplit(pct){
+    pct = Math.min(78, Math.max(22, pct));
+    panes.style.setProperty('--split', pct + '%');
+    try { localStorage.setItem(STORE.split, String(Math.round(pct))); } catch (err) {}
+    return pct;
+  }
+
+  function move(clientX){
+    const rect = panes.getBoundingClientRect();
+    if (rect.width) setSplit(((clientX - rect.left) / rect.width) * 100);
+  }
+
+  divider.addEventListener('pointerdown', function(e){
+    dragging = true;
+    divider.setPointerCapture(e.pointerId);
+    document.body.style.userSelect = 'none';
+  });
+  divider.addEventListener('pointermove', function(e){ if (dragging) move(e.clientX); });
+  divider.addEventListener('pointerup', function(e){
+    dragging = false;
+    divider.releasePointerCapture(e.pointerId);
+    document.body.style.userSelect = '';
+  });
+  divider.addEventListener('dblclick', function(){ panes.style.removeProperty('--split'); });
+
+  let saved = null;
+  try { saved = parseFloat(localStorage.getItem(STORE.split)); } catch (err) {}
+  if (saved && saved > 0) setSplit(saved);
+})();
+
+/* Light proportional scroll sync from editor → preview. */
+(function enableScrollSync(){
+  if (!ui.editor || !ui.preview) return;
+  let lock = false;
+
+  ui.editor.addEventListener('scroll', function(){
+    if (lock) return;
+    const src = ui.editor, dst = ui.preview;
+    const max = src.scrollHeight - src.clientHeight;
+    if (max <= 0) return;
+    lock = true;
+    dst.scrollTop = (src.scrollTop / max) * (dst.scrollHeight - dst.clientHeight);
+    requestAnimationFrame(function(){ lock = false; });
+  });
+})();
+
+
+/* =====================================================================
+   20 · BOOTSTRAP + CLOSE-OUT
+   ===================================================================== */
+
+(function init(){
+  initTheme();
+  loadNote();
+  renderNow();
+
+  ui.editor.addEventListener('input', scheduleRender);
+  ui.editor.addEventListener('keydown', handleEditorKeys);
+
+  const downloadBtn = document.getElementById('downloadBtn');
+  const themeBtn    = document.getElementById('themeBtn');
+  const boldBtn     = document.getElementById('boldBtn');
+  const italicBtn   = document.getElementById('italicBtn');
+  const listBtn     = document.getElementById('listBtn');
+  const quoteBtn    = document.getElementById('quoteBtn');
+
+  if (downloadBtn) downloadBtn.addEventListener('click', downloadNote);
+  if (themeBtn)    themeBtn.addEventListener('click', toggleTheme);
+  if (boldBtn)     boldBtn.addEventListener('click', function(){ surround('**', '**', 'bold'); });
+  if (italicBtn)   italicBtn.addEventListener('click', function(){ surround('*', '*', 'italic'); });
+  if (listBtn)     listBtn.addEventListener('click', function(){ prefixLines('-'); });
+  if (quoteBtn)    quoteBtn.addEventListener('click', function(){ prefixLines('>'); });
+
+  /* Keep a single trailing save in sync with the file on disk-ish. */
+  window.addEventListener('beforeunload', function(e){
+    if (saveTimer){
+      saveNow();
+    }
+  });
+
+  ui.editor.focus();
+  ui.editor.setSelectionRange(0, 0);
+})();
+</script>
+</body>
+</html>
+```

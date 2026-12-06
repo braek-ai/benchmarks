@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "started": "2026-12-06T07:51:33",
+    "model": "qwen4:latest",
+    "api_base": "http://127.0.0.1:11435/v1",
+    "endpoint_ok": true,
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "task_timeout": 300,
+    "html_task_timeout": 900
+  },
+  "skipped": {},
+  "results": [
+    {
+      "harness": "aexion-cli",
+      "task_id": "T11_KANBAN_BOARD",
+      "category": "Web App",
+      "status": "PASS",
+      "passed": true,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 203.5,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html",
+        "verify.js"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": ""
+    },
+    {
+      "harness": "aexion-cli",
+      "task_id": "T12_MARKDOWN_EDITOR",
+      "category": "Web App",
+      "status": "FAIL",
+      "passed": false,
+      "timed_out": false,
+      "tampered": false,
+      "syntax_valid": true,
+      "duration_sec": 421.88,
+      "exit_code": 0,
+      "changed_files": [
+        "index.html"
+      ],
+      "models_seen": [
+        "ollama/qwen4:latest"
+      ],
+      "model_mismatch": false,
+      "error": "Missing required markup: <!doctype html"
+    }
+  ]
+}

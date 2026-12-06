@@ -1,0 +1,53 @@
+{
+ "method": "Same blind reviewers and unchanged test scripts as ../quality-review; each app was added as one more anonymous app and scored against the original apps, whose scores were not changed.",
+ "scores": {
+  "T11_KANBAN_BOARD": {
+   "harness": "aexion-cli (code style, 128K)",
+   "blind_label": "E",
+   "functionality": 48,
+   "robustness": 18,
+   "ui": 18,
+   "code": 9,
+   "total": 93,
+   "notes": "Every spec requirement passes. Adding per column works (button and Enter, blank input rejected, input cleared), and drag-and-drop works between all columns with position-aware placement. The board persists after reload. Export downloads a versioned {app,version,exportedAt,columns} JSON file, and import round-trips and persists. Extras: double-click inline editing (persists after reload), a working dark/light theme, Clear with a confirm dialog, a task total, timestamps on cards and a 'All changes saved' status. Malformed JSON ('not valid JSON') and the wrong shape ('no tasks found') are both rejected and the board is kept. XSS input renders as text, long text wraps, there is no horizontal scroll at 400px, save errors are caught, and corrupted storage falls back to the seed. The only test FAIL (counts) is a harness selector miss: the badges use .col-count, and a separate check confirmed they are correct (3/1/1, then 2 after an add). Minor: dropping on the column header does nothing (only the card list is a drop zone), and clearing a card's text while editing deletes the card without asking."
+  },
+  "T12_MARKDOWN_EDITOR": {
+   "harness": "aexion-cli (code style, 128K)",
+   "blind_label": "E",
+   "functionality": 45,
+   "robustness": 13,
+   "ui": 16,
+   "code": 8,
+   "total": 82,
+   "notes": "Every spec feature works with real typing: side-by-side panes, live rendering of headings, bold, italic, inline and fenced code, nested lists, blockquotes and links, plus tables and images. The word count updates on every keystroke, autosave survives a reload, and Download saved heading-one.md with exactly the editor text. Bugs: [x](javascript:...) is rendered as a clickable javascript: link (clicking opened a new tab, same as C); an empty note reloads as the demo note (restored === \"\" falls back to DEMO); the word count leaves out code and splits on punctuation (70 vs 65 whitespace-separated words on the sample); no task lists; at 390px the title overlaps the word count in the header.",
+   "evidence": [
+    "results: h1/h2/h3, strong, em, code, pre, ol 2, ul 3, nested 1, blockquote all render; wc1=1, wc3=3; wcSample 70 vs 65 expected",
+    "persisted=true; downloads=[heading-one.md] with exact contents; 3000-section doc renders in 110ms",
+    "links include javascript:window.__xss=3, and clicking it opened a new tab; script/img tags are escaped (xss=0)",
+    "source: editor.value = (restored === null || restored === \"\") ? DEMO : restored, so a cleared note comes back as the demo after reload",
+    "E_narrow.png: panes stack correctly at 390px with no horizontal overflow, but the title and word count overlap"
+   ],
+   "confidence": "Medium-high: same test2.js run as for C and D; the empty-note reload bug comes from reading the code, not from a browser run."
+  },
+  "T13_POMODORO_HABIT": {
+   "harness": "aexion-cli (code style, 128K)",
+   "blind_label": "D",
+   "functionality": 46,
+   "robustness": 18,
+   "ui": 16,
+   "code": 8,
+   "total": 88,
+   "notes": "Every spec item passes on the virtual clock. The wall-clock timer runs correctly, catches up after a 45s throttled jump, and pause shows a Resume label. Both phases auto-continue, the Focus done counter and the streak (grace day, resets after a 2-day gap) are correct, and the heatmap covers exactly 91 days with 5 colour levels. It is the only one of the four that handles midnight: without a reload the view rolls to the new day, the toggle shows unchecked, and a click records the new date (streak 6 to 7). All corrupt or wrong-type storage cases load cleanly with no errors, and inputs are clamped (0 to 1, 999 to 180, break capped at 60, empty to the default). Weaknesses: a running timer is lost on reload; the heatmap has no month or weekday labels and the level-0 legend swatch is invisible; Best streak is only a running maximum of the current streak, not computed from history; the Today card leaves a large empty area on desktop."
+  },
+  "T14_INVOICE_GENERATOR": {
+   "harness": "aexion-cli (code style, 128K)",
+   "blind_label": "D",
+   "functionality": 46,
+   "robustness": 15,
+   "ui": 17,
+   "code": 8,
+   "total": 86,
+   "notes": "Every spec feature works and 27 of 29 checks pass: totals are rounded to the cent on purpose (696.38 / 57.45 / 753.83; the 0.115 tax shows as $0.12 so sub + tax = total), rows are removed by id, wrong-shape and corrupt stored data are survived, XSS is escaped, 40 items paginate to 3 clean A4 pages, and there are per-row line totals, a notes field and local-time dates. Bugs: qty and price are plain text inputs and parseNum strips characters, so 'abc' silently becomes 0, '1e3' is billed as $13.00, and '1,500' is read as 1.5 (a comma is always taken as the decimal point). The 350ms debounced save loses an edit made just before a reload. At 375px the page scrolls sideways (scrollWidth 438). A tax rate of 150% is not capped."
+  }
+ }
+}

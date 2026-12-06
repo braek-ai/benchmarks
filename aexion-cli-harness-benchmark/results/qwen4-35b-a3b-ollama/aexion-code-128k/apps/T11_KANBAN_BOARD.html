@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en" data-theme='dark'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta name='color-scheme' content='dark light'>
+<title>Kanban Task Board</title>
+<style>
+/* ============================================================
+   Design tokens
+   ============================================================ */
+:root{
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:10px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.22);
+  --shadow-md:0 10px 26px rgba(0,0,0,.26);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.38);
+}
+html[data-theme='dark']{
+  --bg:#0a0c11;
+  --surface:rgba(255,255,255,.045);
+  --surface-solid:#141822;
+  --card:#1a1f2b;
+  --card-hover:#202736;
+  --text:#e9edf6;
+  --muted:#8b94a9;
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.16);
+  --accent:#6d8cff;
+  --accent-2:#a06bff;
+  --accent-soft:rgba(109,140,255,.16);
+  --danger:#ff6b6b;
+  --danger-soft:rgba(255,107,107,.14);
+  --todo:#6d8cff;
+  --doing:#f5a524;
+  --done:#2fd08a;
+  --track:rgba(255,255,255,.028);
+  --on-accent:#fff;
+}
+html[data-theme='light']{
+  --bg:#f3f5fb;
+  --surface:rgba(255,255,255,.72);
+  --surface-solid:#ffffff;
+  --card:#ffffff;
+  --card-hover:#f8faff;
+  --text:#131722;
+  --muted:#66708a;
+  --border:rgba(16,24,40,.09);
+  --border-strong:rgba(16,24,40,.16);
+  --accent:#4f6ef7;
+  --accent-2:#8b5cf6;
+  --accent-soft:rgba(79,110,247,.12);
+  --danger:#e5484d;
+  --danger-soft:rgba(229,72,77,.10);
+  --todo:#4f6ef7;
+  --doing:#d98200;
+  --done:#0f9d6e;
+  --track:rgba(16,24,40,.028);
+  --on-accent:#fff;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.06);
+  --shadow-md:0 10px 26px rgba(16,24,40,.10);
+  --shadow-lg:0 20px 50px rgba(16,24,40,.16);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Ubuntu,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1100px 560px at 8% -12%, var(--accent-soft), transparent 62%),
+    radial-gradient(900px 520px at 102% -6%, rgba(47,208,138,.10), transparent 58%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  transition:color .3s var(--ease);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent-soft)}
+button,input{font:inherit;color:inherit}
+
+/* ============================================================
+   Header
+   ============================================================ */
+.app-header{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 26px;
+  background:var(--surface);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:14px;margin-right:auto}
+.logo{
+  width:44px;height:44px;flex:none;border-radius:14px;
+  display:grid;place-items:center;
+  font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 24px var(--accent-soft);
+}
+.brand h1{font-size:18px;font-weight:650;letter-spacing:-.25px}
+.brand p{font-size:12.5px;color:var(--muted);margin-top:3px}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.stat{
+  font-size:12px;color:var(--muted);
+  padding:6px 12px;border-radius:999px;
+  background:var(--track);border:1px solid var(--border);
+  white-space:nowrap;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 14px;border-radius:var(--radius-sm);
+  background:var(--surface-solid);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-size:13px;font-weight:550;
+  cursor:pointer;white-space:nowrap;
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease),background .16s var(--ease),border-color .16s var(--ease),opacity .16s var(--ease);
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--border-strong);box-shadow:var(--shadow-md)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-soft);border-color:var(--accent)}
+.btn .ico{font-size:14px;line-height:1}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  border-color:transparent;color:var(--on-accent);
+  box-shadow:0 8px 20px var(--accent-soft);
+}
+.btn.primary:hover{box-shadow:0 12px 26px var(--accent-soft)}
+.btn.danger{color:var(--danger);border-color:var(--danger-soft)}
+.btn.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+.btn.sm{padding:7px 12px;font-size:12.5px}
+/* ============================================================
+   Board layout
+   ============================================================ */
+.board{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(280px,1fr));
+  gap:20px;
+  padding:26px;
+  align-items:start;
+  max-width:1500px;
+  width:100%;
+  margin:0 auto;
+}
+@media (max-width:900px){
+  .board{grid-template-columns:1fr;padding:16px}
+  .app-header{padding:14px 16px}
+}
+
+.column{
+  display:flex;flex-direction:column;
+  background:var(--track);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  min-height:340px;
+  transition:border-color .2s var(--ease),background .2s var(--ease),box-shadow .2s var(--ease);
+}
+.column.drag-over{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+
+.col-head{
+  display:flex;align-items:center;gap:10px;
+  padding:16px 18px 10px;
+}
+.col-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.column[data-col='todo'] .col-dot{background:var(--todo);box-shadow:0 0 12px var(--todo)}
+.column[data-col='doing'] .col-dot{background:var(--doing);box-shadow:0 0 12px var(--doing)}
+.column[data-col='done'] .col-dot{background:var(--done);box-shadow:0 0 12px var(--done)}
+.col-title{font-size:14px;font-weight:650;letter-spacing:-.1px}
+.col-count{
+  margin-left:auto;
+  font-size:11.5px;font-weight:600;color:var(--muted);
+  background:var(--surface-solid);
+  border:1px solid var(--border);
+  padding:2px 9px;border-radius:999px;
+}
+
+.card-list{
+  flex:1;
+  display:flex;flex-direction:column;gap:10px;
+  padding:6px 12px 12px;
+  min-height:80px;
+}
+.empty-hint{
+  border:1.5px dashed var(--border);
+  border-radius:var(--radius-md);
+  padding:22px 14px;
+  text-align:center;
+  font-size:12.5px;color:var(--muted);
+  transition:border-color .2s var(--ease),color .2s var(--ease);
+}
+.column.drag-over .empty-hint{border-color:var(--accent);color:var(--text)}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.card{
+  position:relative;
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:12px 12px 12px 14px;
+  cursor:grab;
+  box-shadow:var(--shadow-sm);
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease),opacity .18s var(--ease);
+  animation:card-in .28s var(--ease);
+}
+@keyframes card-in{
+  from{opacity:0;transform:translateY(6px) scale(.98)}
+  to{opacity:1;transform:none}
+}
+.card::before{
+  content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--accent);
+  opacity:.85;
+}
+.column[data-col='todo'] .card::before{background:var(--todo)}
+.column[data-col='doing'] .card::before{background:var(--doing)}
+.column[data-col='done'] .card::before{background:var(--done)}
+.card:hover{
+  background:var(--card-hover);
+  border-color:var(--border-strong);
+  box-shadow:var(--shadow-md);
+  transform:translateY(-2px);
+}
+.card:active{cursor:grabbing}
+.card.dragging{opacity:.45;transform:scale(.98) rotate(1.2deg);box-shadow:var(--shadow-lg)}
+.card-text{
+  flex:1;min-width:0;
+  font-size:13.5px;line-height:1.45;
+  word-break:break-word;
+  outline:none;border-radius:6px;
+}
+.card-text[contenteditable='true']{
+  background:var(--accent-soft);
+  box-shadow:0 0 0 2px var(--accent-soft);
+  padding:2px 6px;margin:-2px -6px;
+}
+.column[data-col='done'] .card .card-text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--border-strong)}
+.card-meta{font-size:10.5px;color:var(--muted);margin-top:5px}
+.card-actions{display:flex;gap:4px;opacity:0;transition:opacity .16s var(--ease)}
+.card:hover .card-actions,.card:focus-within .card-actions{opacity:1}
+.icon-btn{
+  width:26px;height:26px;flex:none;
+  display:grid;place-items:center;
+  border:none;border-radius:8px;
+  background:transparent;color:var(--muted);
+  font-size:13px;cursor:pointer;
+  transition:background .15s var(--ease),color .15s var(--ease),transform .15s var(--ease);
+}
+.icon-btn:hover{background:var(--accent-soft);color:var(--text);transform:scale(1.08)}
+.icon-btn.del:hover{background:var(--danger-soft);color:var(--danger)}
+.icon-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent-soft)}
+
+/* ============================================================
+   Add-task form
+   ============================================================ */
+.add-form{
+  display:flex;gap:8px;
+  padding:12px;
+  border-top:1px solid var(--border);
+}
+.add-form input{
+  flex:1;min-width:0;
+  background:var(--surface-solid);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:9px 12px;
+  font-size:13px;
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease);
+}
+.add-form input::placeholder{color:var(--muted)}
+.add-form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.add-form .btn{flex:none}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--surface-solid);
+  border:1px solid var(--border-strong);
+  color:var(--text);
+  padding:10px 18px;border-radius:999px;
+  font-size:13px;font-weight:550;
+  box-shadow:var(--shadow-lg);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s var(--ease),transform .25s var(--ease);
+  z-index:60;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============================================================
+   Footer hint
+   ============================================================ */
+.app-footer{
+  text-align:center;
+  padding:0 20px 22px;
+  font-size:11.5px;color:var(--muted);
+}
+.app-footer kbd{
+  font-family:inherit;font-size:10.5px;
+  background:var(--surface-solid);border:1px solid var(--border);
+  border-radius:5px;padding:1px 6px;
+}
+</style>
+</head>
+<body>
+
+<header class='app-header'>
+  <div class='brand'>
+    <div class='logo' aria-hidden='true'>▦</div>
+    <div>
+      <h1>Kanban Task Board</h1>
+      <p id='save-status'>All changes saved</p>
+    </div>
+  </div>
+  <div class='toolbar'>
+    <span class='stat' id='stat-total'>0 tasks</span>
+    <button class='btn' id='btn-theme' type='button' title='Toggle theme'><span class='ico' id='theme-ico'>☀</span><span id='theme-label'>Light</span></button>
+    <button class='btn' id='btn-export' type='button' title='Download board as JSON'><span class='ico'>⭳</span>Export</button>
+    <button class='btn' id='btn-import' type='button' title='Import a JSON backup'><span class='ico'>⭱</span>Import</button>
+    <button class='btn danger' id='btn-clear' type='button' title='Delete all tasks'><span class='ico'>✕</span>Clear</button>
+    <input type='file' id='file-input' accept='.json,application/json' hidden>
+  </div>
+</header>
+
+<main class='board' id='board'>
+  <section class='column' data-col='todo'>
+    <div class='col-head'><span class='col-dot'></span><span class='col-title'>To Do</span><span class='col-count' data-count>0</span></div>
+    <div class='card-list' data-list></div>
+    <form class='add-form' data-form>
+      <input type='text' placeholder='Add a task…' maxlength='240' aria-label='New task for To Do'>
+      <button class='btn primary sm' type='submit'>＋ Add</button>
+    </form>
+  </section>
+
+  <section class='column' data-col='doing'>
+    <div class='col-head'><span class='col-dot'></span><span class='col-title'>Doing</span><span class='col-count' data-count>0</span></div>
+    <div class='card-list' data-list></div>
+    <form class='add-form' data-form>
+      <input type='text' placeholder='Add a task…' maxlength='240' aria-label='New task for Doing'>
+      <button class='btn primary sm' type='submit'>＋ Add</button>
+    </form>
+  </section>
+
+  <section class='column' data-col='done'>
+    <div class='col-head'><span class='col-dot'></span><span class='col-title'>Done</span><span class='col-count' data-count>0</span></div>
+    <div class='card-list' data-list></div>
+    <form class='add-form' data-form>
+      <input type='text' placeholder='Add a task…' maxlength='240' aria-label='New task for Done'>
+      <button class='btn primary sm' type='submit'>＋ Add</button>
+    </form>
+  </section>
+</main>
+
+<footer class='app-footer'>
+  Drag cards between columns · double-click a card to edit · board auto-saves to this browser · <kbd>Enter</kbd> to add
+</footer>
+
+<div class='toast' id='toast' role='status' aria-live='polite'></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   Constants & state
+   ============================================================ */
+var STORAGE_KEY = 'kanban-board-v1';
+var THEME_KEY   = 'kanban-theme';
+var COLS = ['todo','doing','done'];
+
+var state = { todo: [], doing: [], done: [] };
+var dragId = null;   // id of the card currently being dragged
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function uid(){
+  return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+function makeCard(text){
+  return { id: uid(), text: text, created: Date.now() };
+}
+
+function sanitizeCard(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  var text = typeof raw.text === 'string' ? raw.text.trim().slice(0,240) : '';
+  if (!text) return null;
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
+    text: text,
+    created: typeof raw.created === 'number' ? raw.created : Date.now()
+  };
+}
+
+function sanitizeBoard(raw){
+  var out = { todo: [], doing: [], done: [] };
+  if (!raw || typeof raw !== 'object') return out;
+  COLS.forEach(function(col){
+    var list = raw[col];
+    if (Array.isArray(list)){
+      list.forEach(function(item){
+        var card = sanitizeCard(item);
+        if (card) out[col].push(card);
+      });
+    }
+  });
+  return out;
+}
+
+function findCard(id){
+  for (var i=0;i<COLS.length;i++){
+    for (var j=0;j<state[COLS[i]].length;j++){
+      if (state[COLS[i]][j].id === id) return { col: COLS[i], index: j, card: state[COLS[i]][j] };
+    }
+  }
+  return null;
+}
+
+/* ============================================================
+   Persistence
+   ============================================================ */
+var saveStatusEl = document.getElementById('save-status');
+var statusTimer = null;
+
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveStatusEl.textContent = 'All changes saved';
+  }catch(e){
+    saveStatusEl.textContent = 'Could not save (storage unavailable)';
+  }
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(function(){ saveStatusEl.textContent = 'All changes saved'; }, 1500);
+}
+
+function load(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return sanitizeBoard(JSON.parse(raw));
+  }catch(e){
+    return null;
+  }
+}
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+var board = document.getElementById('board');
+
+function render(){
+  COLS.forEach(function(col){
+    var column = board.querySelector('.column[data-col="' + col + '"]');
+    var list = column.querySelector('[data-list]');
+    var count = column.querySelector('[data-count]');
+    list.innerHTML = '';
+
+    if (state[col].length === 0){
+      var hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = 'Drop tasks here or add one below';
+      list.appendChild(hint);
+    } else {
+      state[col].forEach(function(card){
+        list.appendChild(buildCard(card));
+      });
+    }
+    count.textContent = state[col].length;
+  });
+
+  var total = state.todo.length + state.doing.length + state.done.length;
+  document.getElementById('stat-total').textContent = total + (total === 1 ? ' task' : ' tasks');
+}
+
+function buildCard(card){
+  var el = document.createElement('article');
+  el.className = 'card';
+  el.draggable = true;
+  el.dataset.id = card.id;
+  el.setAttribute('aria-label', 'Task: ' + card.text);
+
+  var body = document.createElement('div');
+  body.style.flex = '1';
+  body.style.minWidth = '0';
+
+  var text = document.createElement('div');
+  text.className = 'card-text';
+  text.textContent = card.text;
+  text.title = 'Double-click to edit';
+
+  var meta = document.createElement('div');
+  meta.className = 'card-meta';
+  meta.textContent = formatDate(card.created);
+
+  body.appendChild(text);
+  body.appendChild(meta);
+
+  var actions = document.createElement('div');
+  actions.className = 'card-actions';
+
+  var del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'icon-btn del';
+  del.title = 'Delete task';
+  del.setAttribute('aria-label', 'Delete task');
+  del.textContent = '✕';
+  del.addEventListener('click', function(){
+    removeCard(card.id);
+  });
+
+  actions.appendChild(del);
+
+  el.appendChild(body);
+  el.appendChild(actions);
+
+  /* --- drag events --- */
+  el.addEventListener('dragstart', function(ev){
+    dragId = card.id;
+    el.classList.add('dragging');
+    ev.dataTransfer.effectAllowed = 'move';
+    try { ev.dataTransfer.setData('text/plain', card.id); } catch(e){}
+  });
+  el.addEventListener('dragend', function(){
+    dragId = null;
+    el.classList.remove('dragging');
+    clearDropTargets();
+  });
+
+  /* --- inline editing --- */
+  text.addEventListener('dblclick', function(){
+    text.contentEditable = 'true';
+    text.focus();
+    var range = document.createRange();
+    range.selectNodeContents(text);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  });
+  text.addEventListener('blur', function(){
+    if (text.contentEditable !== 'true') return;
+    text.contentEditable = 'false';
+    var found = findCard(card.id);
+    var val = text.textContent.trim().slice(0,240);
+    if (found){
+      if (val){
+        found.card.text = val;
+        save();
+      } else {
+        removeCard(card.id);
+        return;
+      }
+    }
+    render();
+  });
+  text.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){ ev.preventDefault(); text.blur(); }
+    if (ev.key === 'Escape'){ text.textContent = card.text; text.blur(); }
+  });
+
+  return el;
+}
+
+function formatDate(ts){
+  try{
+    var d = new Date(ts);
+    return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' · ' +
+           d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  }catch(e){ return ''; }
+}
+
+/* ============================================================
+   Mutations
+   ============================================================ */
+function addCard(col, text){
+  text = (text || '').trim();
+  if (!text) return;
+  state[col].push(makeCard(text));
+  save();
+  render();
+}
+
+function removeCard(id){
+  var found = findCard(id);
+  if (!found) return;
+  state[found.col].splice(found.index, 1);
+  save();
+  render();
+  toast('Task deleted');
+}
+
+function moveCard(id, targetCol, targetIndex){
+  var found = findCard(id);
+  if (!found) return;
+  var card = found.card;
+  state[found.col].splice(found.index, 1);
+  var dest = state[targetCol];
+  var idx = (typeof targetIndex === 'number') ? Math.max(0, Math.min(targetIndex, dest.length)) : dest.length;
+  dest.splice(idx, 0, card);
+  save();
+  render();
+}
+/* ============================================================
+   Drag & drop (HTML5 API)
+   ============================================================ */
+function clearDropTargets(){
+  var cols = board.querySelectorAll('.column');
+  for (var i=0;i<cols.length;i++) cols[i].classList.remove('drag-over');
+}
+
+/* Compute the index within a list where the dragged card should land,
+   based on the pointer's vertical position relative to existing cards. */
+function getDropIndex(list, y){
+  var cards = list.querySelectorAll('.card:not(.dragging)');
+  var index = cards.length;
+  for (var i=0;i<cards.length;i++){
+    var rect = cards[i].getBoundingClientRect();
+    if (y < rect.top + rect.height / 2){ index = i; break; }
+  }
+  return index;
+}
+
+COLS.forEach(function(col){
+  var column = board.querySelector('.column[data-col="' + col + '"]');
+  var list = column.querySelector('[data-list]');
+
+  list.addEventListener('dragover', function(ev){
+    if (!dragId) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'move';
+    column.classList.add('drag-over');
+  });
+
+  list.addEventListener('dragleave', function(ev){
+    /* Only clear when the pointer truly leaves the list area */
+    if (!list.contains(ev.relatedTarget)) column.classList.remove('drag-over');
+  });
+
+  list.addEventListener('drop', function(ev){
+    ev.preventDefault();
+    column.classList.remove('drag-over');
+    var id = dragId;
+    if (!id){
+      try { id = ev.dataTransfer.getData('text/plain'); } catch(e){}
+    }
+    if (!id) return;
+    var found = findCard(id);
+    if (!found) return;
+    var index = getDropIndex(list, ev.clientY);
+    /* Adjust index if the card is moving down within the same column */
+    if (found.col === col && found.index < index) index -= 1;
+    if (found.col === col && found.index === index) return; // no-op
+    moveCard(id, col, index);
+  });
+});
+
+/* ============================================================
+   Add-task forms
+   ============================================================ */
+COLS.forEach(function(col){
+  var column = board.querySelector('.column[data-col="' + col + '"]');
+  var form = column.querySelector('[data-form]');
+  var input = form.querySelector('input');
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var val = input.value.trim();
+    if (!val){ input.focus(); return; }
+    addCard(col, val);
+    input.value = '';
+    input.focus();
+  });
+});
+
+/* ============================================================
+   Export / Import
+   ============================================================ */
+function exportBoard(){
+  var payload = {
+    app: 'kanban-board',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    columns: state
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  var stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = 'kanban-board-' + stamp + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  toast('Board exported as JSON');
+}
+
+function importBoard(file){
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var data;
+    try{
+      data = JSON.parse(String(reader.result));
+    }catch(e){
+      toast('Import failed: not valid JSON');
+      return;
+    }
+    /* Accept both the exported shape ({columns:{...}}) and a bare board */
+    var raw = (data && data.columns && typeof data.columns === 'object') ? data.columns : data;
+    var boardData = sanitizeBoard(raw);
+    var total = boardData.todo.length + boardData.doing.length + boardData.done.length;
+    if (total === 0){
+      toast('Import failed: no tasks found');
+      return;
+    }
+    state = boardData;
+    save();
+    render();
+    toast('Imported ' + total + ' task' + (total === 1 ? '' : 's'));
+  };
+  reader.onerror = function(){ toast('Import failed: could not read file'); };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   Theme
+   ============================================================ */
+var themeBtn = document.getElementById('btn-theme');
+var themeIco = document.getElementById('theme-ico');
+var themeLabel = document.getElementById('theme-label');
+
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  if (theme === 'dark'){
+    themeIco.textContent = '☀';
+    themeLabel.textContent = 'Light';
+  } else {
+    themeIco.textContent = '☾';
+    themeLabel.textContent = 'Dark';
+  }
+  try { localStorage.setItem(THEME_KEY, theme); } catch(e){}
+}
+
+themeBtn.addEventListener('click', function(){
+  var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+});
+
+/* ============================================================
+   Toolbar wiring
+   ============================================================ */
+document.getElementById('btn-export').addEventListener('click', exportBoard);
+
+document.getElementById('btn-import').addEventListener('click', function(){
+  document.getElementById('file-input').click();
+});
+
+document.getElementById('file-input').addEventListener('change', function(ev){
+  var file = ev.target.files && ev.target.files[0];
+  importBoard(file);
+  ev.target.value = ''; // allow re-importing the same file
+});
+
+document.getElementById('btn-clear').addEventListener('click', function(){
+  var total = state.todo.length + state.doing.length + state.done.length;
+  if (total === 0){ toast('Board is already empty'); return; }
+  if (window.confirm('Delete all ' + total + ' tasks? This cannot be undone.')){
+    state = { todo: [], doing: [], done: [] };
+    save();
+    render();
+    toast('Board cleared');
+  }
+});
+
+/* ============================================================
+   Toast
+   ============================================================ */
+var toastEl = document.getElementById('toast');
+var toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+}
+
+/* ============================================================
+   Seed data (first run only)
+   ============================================================ */
+function seed(){
+  return {
+    todo: [
+      makeCard('Draft the project proposal'),
+      makeCard('Research competitor dashboards'),
+      makeCard('Set up weekly planning ritual')
+    ],
+    doing: [
+      makeCard('Design the onboarding flow')
+    ],
+    done: [
+      makeCard('Create this Kanban board')
+    ]
+  };
+}
+
+/* ============================================================
+   Init
+   ============================================================ */
+(function init(){
+  /* Theme first */
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch(e){}
+  if (savedTheme !== 'dark' && savedTheme !== 'light'){
+    savedTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  }
+  applyTheme(savedTheme);
+
+  /* Board state */
+  var saved = load();
+  state = saved || seed();
+  render();
+  if (!saved) save();
+})();
+
+})();
+</script>
+</body>
+</html>

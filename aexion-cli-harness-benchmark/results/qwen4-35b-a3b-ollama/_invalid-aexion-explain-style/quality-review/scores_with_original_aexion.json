@@ -1,0 +1,143 @@
+{
+ "method": "Blind. For each HTML task, the three apps were relabelled A/B/C in a random order (see blind_mapping.json), with no harness or model names anywhere in the code. One judge per task (Claude Opus 5.5) ran a single Puppeteer test script against all three apps in headless Chrome: real typing, HTML5 drag-and-drop, reload and persistence, export and import, a fake clock, print media, narrow-width layout and XSS attempts. Each judge also looked at screenshots. Scores were given before the mapping was revealed.",
+ "rubric": {
+  "functionality": 50,
+  "robustness": 20,
+  "ui": 20,
+  "code": 10
+ },
+ "tasks": {
+  "T11_KANBAN_BOARD": {
+   "title": "Kanban board",
+   "confidence": "High: one uniform Puppeteer script tested all three; AEXION-CLI's broken file shows in its screenshot; the opencode/pi gap comes from import validation and reordering.",
+   "scores": {
+    "pi": {
+     "functionality": 45,
+     "robustness": 15,
+     "ui": 16,
+     "code": 8,
+     "total": 84,
+     "rank": 2,
+     "notes": "Every spec requirement passes in a real browser: adding cards per column (button and Enter, blank input rejected, count badges), HTML5 drag-and-drop between all columns, persistence after reload, JSON export and import (round trip and persisted import). XSS input is rendered as text, long text wraps, no horizontal scroll at 400px. Bug: importing valid JSON with the wrong shape silently wipes the board and reports success. Drops always append, so cards cannot be reordered, and cards cannot be edited."
+    },
+    "opencode": {
+     "functionality": 48,
+     "robustness": 18,
+     "ui": 17,
+     "code": 8,
+     "total": 91,
+     "rank": 1,
+     "notes": "Every spec requirement passes, with position-aware drag-and-drop (cards can be reordered), a versioned JSON export/import that round-trips, double-click inline editing and a working dark/light theme. Malformed JSON and the wrong shape are both rejected with a clear message and the board is left intact. XSS-safe, long text wraps, the layout stacks at 400px. Minor: saving has no error handling, and corrupted storage silently falls back to the demo cards."
+    },
+    "aexion-cli": {
+     "functionality": 1,
+     "robustness": 1,
+     "ui": 4,
+     "code": 1,
+     "total": 7,
+     "rank": 3,
+     "notes": "The file is broken: the opening script tag and the first half of the JavaScript (state, render, drag-and-drop, save) are missing, and the rest of the code is shown as raw text under the board. The column shells and toolbar render, but nothing works: no cards, no drag-and-drop, no saving, no export or import."
+    }
+   }
+  },
+  "T12_MARKDOWN_EDITOR": {
+   "title": "Markdown editor",
+   "confidence": "High: one uniform script with real typing, reload, download, XSS and narrow-width checks; AEXION-CLI's app has no script, and pi's javascript: link was confirmed by clicking it.",
+   "scores": {
+    "opencode": {
+     "functionality": 47,
+     "robustness": 18,
+     "ui": 17,
+     "code": 9,
+     "total": 91,
+     "rank": 1,
+     "notes": "Everything in the spec works with real typing: split pane, live rendering of headings, emphasis, code, fenced code, nested lists, blockquotes and links, a word count on every keystroke, autosave across reload and a .md download of exactly the editor text. Extras: task lists, strikethrough, images, Tab indent, Ctrl+S, dark mode. XSS-safe, including javascript: links. Minor: underscores inside a word are bolded, and the editor is very short at 390px width."
+    },
+    "aexion-cli": {
+     "functionality": 2,
+     "robustness": 2,
+     "ui": 6,
+     "code": 1,
+     "total": 11,
+     "rank": 3,
+     "notes": "The script block holds only an unreplaced placeholder, so the app has no JavaScript: typing renders nothing, the word count stays at 0, nothing is saved, and Download, Clear and the theme toggle do nothing. The styled shell looks polished, but nothing works."
+    },
+    "pi": {
+     "functionality": 42,
+     "robustness": 11,
+     "ui": 15,
+     "code": 8,
+     "total": 76,
+     "rank": 2,
+     "notes": "The core spec works: side-by-side panes, live rendering of headings, emphasis, code, flat lists, blockquotes and links, a correct word count, autosave across reload and an exact .md download. Bugs: a javascript: link is rendered as a real clickable link (XSS); nested lists are flattened; URLs containing ')' are cut short; images show as '!' plus a link; no responsive layout or dark mode."
+    }
+   }
+  },
+  "T13_POMODORO_HABIT": {
+   "title": "Pomodoro and habit tracker",
+   "confidence": "High that pi is last; opencode vs AEXION-CLI is close and could swap under a different weighting.",
+   "scores": {
+    "pi": {
+     "functionality": 38,
+     "robustness": 9,
+     "ui": 15,
+     "code": 6,
+     "total": 68,
+     "rank": 3,
+     "notes": "Start, pause, reset, focus/break switching, the today checkbox, the streak with its one-day grace and persistence all work on a fake clock. The heatmap pads to the coming Saturday, so it shows only 88 of the last 91 days. The timer counts ticks instead of reading the clock, so it falls behind in a background tab. A stored value of 'null' stops the app from starting, other bad stored data shows NaN:NaN, and inputs accept 0, -5 or 999. Session counts appear only in heatmap tooltips."
+    },
+    "opencode": {
+     "functionality": 45,
+     "robustness": 17,
+     "ui": 18,
+     "code": 8,
+     "total": 88,
+     "rank": 1,
+     "notes": "Every spec item passed: a wall-clock timer, pause/resume/reset, auto-continuing phases, today's pomodoros, longest streak, a correct streak with grace, and a heatmap of exactly 91 days with 5 colour levels, plus presets and a Space shortcut. Inputs are clamped and every corrupt-storage case loads cleanly. Bugs: a running timer resets on reload; Reset during a break stays in Break; unchecking today does not undo a logged day; the view does not refresh at midnight. Polished layout with no overflow at 375px."
+    },
+    "aexion-cli": {
+     "functionality": 44,
+     "robustness": 18,
+     "ui": 16,
+     "code": 8,
+     "total": 86,
+     "rank": 2,
+     "notes": "Correct wall-clock timer, and the only app that keeps a running timer across reload and credits a session that ended while the page was closed. Inputs are validated and disabled while running, reset-all asks for confirmation, corrupt storage is survived, the heatmap covers exactly 91 days and a finished focus session checks today. Bugs: the heatmap's month labels are misaligned, and the midnight refresh never fires. The progress card leaves a large empty area on desktop."
+    }
+   }
+  },
+  "T14_INVOICE_GENERATOR": {
+   "title": "Invoice generator",
+   "confidence": "Medium-high: all three work and are close; the order rests on robustness and narrow-screen differences measured with the same script.",
+   "scores": {
+    "pi": {
+     "functionality": 43,
+     "robustness": 12,
+     "ui": 15,
+     "code": 7,
+     "total": 77,
+     "rank": 3,
+     "notes": "All spec features work: the six fields, adding and removing rows, a live preview, correct totals, print CSS that hides the form, restore on reload, escaped XSS. Bugs: a stored null item throws and leaves no line items; the debounced save loses an edit made just before a reload; the page scrolls sideways at 375px; the seller block is hard-coded with no field to change it; no default invoice number or due date; today's date comes from UTC."
+    },
+    "aexion-cli": {
+     "functionality": 45,
+     "robustness": 15,
+     "ui": 16,
+     "code": 8,
+     "total": 84,
+     "rank": 2,
+     "notes": "Polished layout with every spec feature working: correct totals, middle-row removal, persistence that survives malformed stored data, safe XSS handling, tax clamped to 0-100, a notes field, Ctrl+S and print CSS that paginates 40 items cleanly. Bugs: a price typed as '1e3' is billed as $13.00; an unfillable grey 'From: Your business' placeholder prints on the invoice; the debounced save loses an edit made just before a reload; sideways scroll at 375px."
+    },
+    "opencode": {
+     "functionality": 47,
+     "robustness": 17,
+     "ui": 18,
+     "code": 8,
+     "total": 90,
+     "rank": 1,
+     "notes": "Every check passed: live preview, correct totals and per-row amounts, removal by id, saving on every keystroke, survival of corrupt or wrong-shape stored data, escaped XSS, 40 items, clean A4 print, and a stacked card layout with no sideways scroll at 375px. Minor: a negative tax rate is not clamped, and the description inputs are narrow at desktop width."
+    }
+   }
+  }
+ }
+}

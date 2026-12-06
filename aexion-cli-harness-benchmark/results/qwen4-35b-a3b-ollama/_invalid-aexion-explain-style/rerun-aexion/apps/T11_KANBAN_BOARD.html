@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban Task Board</title>
+<style>
+  /* ---------- Design tokens ---------- */
+  :root {
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 9px;
+    --gap: 18px;
+    --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0d1117;
+    --bg-grad-1: #131a26;
+    --bg-grad-2: #0b0f16;
+    --surface: rgba(255,255,255,.045);
+    --surface-solid: #161c26;
+    --surface-hover: rgba(255,255,255,.075);
+    --card: #1b2230;
+    --card-hover: #212a3a;
+    --border: rgba(255,255,255,.09);
+    --border-strong: rgba(255,255,255,.16);
+    --text: #e8edf5;
+    --text-dim: #9aa6b8;
+    --text-faint: #6b7688;
+    --accent: #6aa6ff;
+    --accent-soft: rgba(106,166,255,.16);
+    --shadow: 0 10px 30px rgba(0,0,0,.45);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.35);
+    --todo: #6aa6ff;
+    --doing: #f0b429;
+    --done: #3ecf8e;
+    --danger: #ff6b6b;
+  }
+
+  html[data-theme="light"] {
+    --bg: #eef1f7;
+    --bg-grad-1: #f7f9fc;
+    --bg-grad-2: #e6ebf4;
+    --surface: rgba(255,255,255,.72);
+    --surface-solid: #ffffff;
+    --surface-hover: rgba(15,25,45,.05);
+    --card: #ffffff;
+    --card-hover: #fbfcfe;
+    --border: rgba(18,28,48,.10);
+    --border-strong: rgba(18,28,48,.18);
+    --text: #16202f;
+    --text-dim: #5a6577;
+    --text-faint: #8b95a6;
+    --accent: #2f6fed;
+    --accent-soft: rgba(47,111,237,.12);
+    --shadow: 0 12px 28px rgba(23,42,80,.14);
+    --shadow-sm: 0 2px 6px rgba(23,42,80,.10);
+    --todo: #2f6fed;
+    --doing: #d98b0b;
+    --done: #17a673;
+    --danger: #e0483d;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 12% -10%, var(--bg-grad-1), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, var(--bg-grad-2), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    transition: background-color .3s var(--ease), color .3s var(--ease);
+  }
+
+  button, input { font: inherit; color: inherit; }
+
+  /* ---------- Header ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px clamp(16px, 4vw, 40px) 12px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+
+  .logo {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #a06bff));
+    box-shadow: var(--shadow-sm);
+    flex: none;
+  }
+  .logo span {
+    display: block; width: 18px; height: 18px;
+    border-radius: 5px;
+    background: rgba(255,255,255,.92);
+    box-shadow: -6px 0 0 -3px rgba(255,255,255,.55), 6px 0 0 -3px rgba(255,255,255,.55);
+  }
+
+  .brand h1 { font-size: 1.15rem; margin: 0; letter-spacing: -.01em; font-weight: 650; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: var(--text-faint); }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: .84rem; font-weight: 550;
+    cursor: pointer;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    transition: background .18s var(--ease), border-color .18s var(--ease),
+                transform .18s var(--ease), box-shadow .18s var(--ease), color .18s var(--ease);
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.985); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+
+  .btn-ghost-danger:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+
+  .icon-btn {
+    width: 38px; height: 38px; padding: 0;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+  }
+  .icon-btn svg { width: 17px; height: 17px; }
+
+  /* ---------- Stats strip ---------- */
+  .stats {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 0 clamp(16px, 4vw, 40px) 14px;
+    font-size: .78rem; color: var(--text-dim);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .chip b { color: var(--text); font-weight: 650; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex: none; }
+  .dot.todo { background: var(--todo); }
+  .dot.doing { background: var(--doing); }
+  .dot.done { background: var(--done); }
+
+  /* ---------- Board ---------- */
+  .board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(260px, 1fr));
+    gap: var(--gap);
+    padding: 0 clamp(16px, 4vw, 40px) 26px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .board { grid-template-columns: 1fr; }
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(10px);
+    transition: border-color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease);
+    overflow: hidden;
+  }
+  .column.drag-over {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .col-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 15px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .col-head h2 { margin: 0; font-size: .92rem; font-weight: 650; letter-spacing: -.005em; }
+  .count {
+    margin-left: auto;
+    min-width: 24px; text-align: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: .72rem; font-weight: 650;
+    color: var(--text-dim);
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+  }
+  .col-accent { width: 3px; height: 18px; border-radius: 3px; background: var(--text-faint); flex: none; }
+  .column[data-col="todo"] .col-accent { background: var(--todo); }
+  .column[data-col="doing"] .col-accent { background: var(--doing); }
+  .column[data-col="done"] .col-accent { background: var(--done); }
+
+  .card-list {
+    list-style: none;
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 90px;
+  }
+
+  .empty {
+    margin: auto;
+    padding: 22px 12px;
+    text-align: center;
+    font-size: .8rem;
+    color: var(--text-faint);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    width: 100%;
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 12px 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    cursor: grab;
+    transition: transform .16s var(--ease), box-shadow .16s var(--ease),
+                background .16s var(--ease), border-color .16s var(--ease), opacity .16s var(--ease);
+    animation: pop .22s var(--ease);
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-6px) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 3px; border-radius: 0 3px 3px 0;
+    background: var(--text-faint);
+    opacity: .8;
+  }
+  .column[data-col="todo"] .card::before { background: var(--todo); }
+  .column[data-col="doing"] .card::before { background: var(--doing); }
+  .column[data-col="done"] .card::before { background: var(--done); }
+
+  .card:hover {
+    background: var(--card-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .card:active { cursor: grabbing; }
+  .card.dragging { opacity: .45; transform: scale(.98) rotate(-.6deg); box-shadow: none; }
+
+  .card-text {
+    flex: 1;
+    font-size: .86rem;
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .column[data-col="done"] .card-text {
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+    color: var(--text-dim);
+  }
+
+  .card-actions { display: flex; gap: 4px; flex: none; opacity: 0; transition: opacity .16s var(--ease); }
+  .card:hover .card-actions, .card:focus-within .card-actions { opacity: 1; }
+  @media (hover: none) { .card-actions { opacity: 1; } }
+
+  .mini {
+    width: 26px; height: 26px;
+    display: grid; place-items: center;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-faint);
+    cursor: pointer;
+    transition: background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+  }
+  .mini svg { width: 14px; height: 14px; }
+  .mini:hover { background: var(--surface-hover); border-color: var(--border); color: var(--text); }
+  .mini.del:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+
+  /* Drop placeholder */
+  .placeholder {
+    height: 44px;
+    border-radius: var(--radius-md);
+    border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+    background: var(--accent-soft);
+    animation: pop .14s var(--ease);
+  }
+
+  /* ---------- Composer ---------- */
+  .composer {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface-solid) 55%, transparent);
+  }
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-solid);
+    font-size: .84rem;
+    transition: border-color .16s var(--ease), box-shadow .16s var(--ease);
+  }
+  .composer input::placeholder { color: var(--text-faint); }
+  .composer input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .add-btn {
+    width: 38px; height: 38px;
+    flex: none;
+    display: grid; place-items: center;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    transition: transform .16s var(--ease), filter .16s var(--ease), opacity .16s var(--ease);
+  }
+  .add-btn svg { width: 17px; height: 17px; }
+  .add-btn:hover { transform: translateY(-1px) scale(1.04); filter: brightness(1.08); }
+  .add-btn:active { transform: scale(.95); }
+  .add-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; filter: none; }
+
+  /* ---------- Toast ---------- */
+  .toast-wrap {
+    position: fixed;
+    left: 50%; bottom: 22px;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 8px;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow);
+    font-size: .82rem;
+    color: var(--text);
+    animation: toastIn .24s var(--ease);
+  }
+  .toast.out { animation: toastOut .24s var(--ease) forwards; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
+
+  .foot {
+    padding: 0 clamp(16px, 4vw, 40px) 22px;
+    font-size: .74rem;
+    color: var(--text-faint);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><span></span></div>
+    <div>
+      <h1>Kanban Task Board</h1>
+      <p>Drag cards between columns &middot; auto-saved locally</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" id="themeBtn" type="button" title="Toggle light / dark theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span id="themeLabel">Light</span>
+    </button>
+    <button class="btn" id="exportBtn" type="button" title="Download board as JSON">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+      Export
+    </button>
+    <button class="btn" id="importBtn" type="button" title="Import a JSON backup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>
+      Import
+    </button>
+    <button class="btn btn-ghost-danger" id="clearBtn" type="button" title="Clear all tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>
+      Clear
+    </button>
+    <input type="file" id="fileInput" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<div class="stats" id="stats" aria-live="polite"></div>
+
+<main class="board" id="board">
+
+  <section class="column" data-col="todo" aria-label="To Do column">
+    <div class="col-head">
+      <span class="col-accent" aria-hidden="true"></span>
+      <h2>To Do</h2>
+      <span class="count" data-count>0</span>
+    </div>
+    <ul class="card-list" data-list></ul>
+    <form class="composer" data-composer>
+      <input type="text" data-input placeholder="Add a task&hellip;" maxlength="500" autocomplete="off" aria-label="New task for To Do">
+      <button class="add-btn" type="submit" title="Add task" aria-label="Add task to To Do">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <section class="column" data-col="doing" aria-label="Doing column">
+    <div class="col-head">
+      <span class="col-accent" aria-hidden="true"></span>
+      <h2>Doing</h2>
+      <span class="count" data-count>0</span>
+    </div>
+    <ul class="card-list" data-list></ul>
+    <form class="composer" data-composer>
+      <input type="text" data-input placeholder="Add a task&hellip;" maxlength="500" autocomplete="off" aria-label="New task for Doing">
+      <button class="add-btn" type="submit" title="Add task" aria-label="Add task to Doing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <section class="column" data-col="done" aria-label="Done column">
+    <div class="col-head">
+      <span class="col-accent" aria-hidden="true"></span>
+      <h2>Done</h2>
+      <span class="count" data-count>0</span>
+    </div>
+    <ul class="card-list" data-list></ul>
+    <form class="composer" data-composer>
+      <input type="text" data-input placeholder="Add a task&hellip;" maxlength="500" autocomplete="off" aria-label="New task for Done">
+      <button class="add-btn" type="submit" title="Add task" aria-label="Add task to Done">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </form>
+  </section>
+
+</main>
+
+<p class="foot">Board state is stored in your browser via localStorage. Export a JSON backup before clearing browser data.</p>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'kanban.board.v1';
+  var THEME_KEY = 'kanban.theme';
+  var COLS = ['todo', 'doing', 'done'];
+
+  /* ---------------- State ---------------- */
+
+  var state = { todo: [], doing: [], done: [] };
+
+  function uid() {
+    return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalize(raw) {
+    var out = { todo: [], doing: [], done: [] };
+    if (!raw || typeof raw !== 'object') return out;
+    COLS.forEach(function (col) {
+      var list = raw[col];
+      if (!Array.isArray(list)) return;
+      list.forEach(function (item) {
+        if (item == null) return;
+        var text = typeof item === 'string' ? item : (item.text != null ? String(item.text) : '');
+        text = text.trim();
+        if (!text) return;
+        out[col].push({
+          id: (item && item.id) ? String(item.id) : uid(),
+          text: text.slice(0, 500),
+          created: (item && item.created) ? item.created : new Date().toISOString()
+        });
+      });
+    });
+    return out;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return normalize(JSON.parse(raw));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 1,
+        savedAt: new Date().toISOString(),
+        columns: state
+      }));
+    } catch (e) {
+      toast('Could not save to localStorage');
+    }
+  }
+
+  /* ---------------- Toasts ---------------- */
+
+  var toastWrap = document.getElementById('toasts');
+
+  function toast(msg) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    toastWrap.appendChild(el);
+    setTimeout(function () {
+      el.classList.add('out');
+      setTimeout(function () { el.remove(); }, 260);
+    }, 2200);
+  }
+
+  /* ---------------- Rendering ---------------- */
+
+  var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
+  var ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>';
+
+  function buildCard(card) {
+    var li = document.createElement('li');
+    li.className = 'card';
+    li.draggable = true;
+    li.dataset.id = card.id;
+
+    var p = document.createElement('span');
+    p.className = 'card-text';
+    p.textContent = card.text;
+    li.appendChild(p);
+
+    var actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'mini';
+    edit.title = 'Edit task';
+    edit.setAttribute('aria-label', 'Edit task');
+    edit.innerHTML = ICON_EDIT;
+    edit.addEventListener('click', function (e) {
+      e.stopPropagation();
+      startEdit(li, card);
+    });
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'mini del';
+    del.title = 'Delete task';
+    del.setAttribute('aria-label', 'Delete task');
+    del.innerHTML = ICON_DEL;
+    del.addEventListener('click', function (e) {
+      e.stopPropagation();
+      removeCard(card.id);
+    });
+
+    actions.appendChild(edit);
+    actions.appendChild(del);
+    li.appendChild(actions);
+    return li;
+  }
+
+  function startEdit(li, card) {
+    var textEl = li.querySelector('.card-text');
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.value = card.text;
+    input.maxLength = 500;
+    input.style.cssText = 'width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--accent);background:var(--surface-solid);font-size:.86rem;';
+    li.replaceChild(input, textEl);
+    input.focus();
+    input.select();
+
+    var done = false;
+    function commit() {
+      if (done) return;
+      done = true;
+      var val = input.value.trim();
+      if (val) {
+        card.text = val.slice(0, 500);
+        save();
+      }
+      render();
+    }
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); commit(); }
+      if (e.key === 'Escape') { done = true; render(); }
+    });
+  }
+
+  function render() {
+    COLS.forEach(function (col) {
+      var column = document.querySelector('.column[data-col="' + col + '"]');
+      var list = column.querySelector('[data-list]');
+      list.textContent = '';
+
+      if (state[col].length === 0) {
+        var empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = 'Nothing here yet';
+        list.appendChild(empty);
+      } else {
+        state[col].forEach(function (card) {
+          list.appendChild(buildCard(card));
+        });
+      }
+      column.querySelector('[data-count]').textContent = String(state[col].length);
+    });
+    renderStats();
+  }
+
+  function renderStats() {
+    var total = state.todo.length + state.doing.length + state.done.length;
+    var pct = total ? Math.round((state.done.length / total) * 100) : 0;
+    var stats = document.getElementById('stats');
+    stats.textContent = '';
+
+    function chip(cls, label, value) {
+      var c = document.createElement('span');
+      c.className = 'chip';
+      var d = document.createElement('span');
+      d.className = 'dot ' + cls;
+      c.appendChild(d);
+      c.appendChild(document.createTextNode(label + ' '));
+      var b = document.createElement('b');
+      b.textContent = String(value);
+      c.appendChild(b);
+      stats.appendChild(c);
+    }
+
+    chip('todo', 'To Do', state.todo.length);
+    chip('doing', 'Doing', state.doing.length);
+    chip('done', 'Done', state.done.length);
+
+    var prog = document.createElement('span');
+    prog.className = 'chip';
+    prog.textContent = total ? pct + '% complete' : 'No tasks yet';
+    stats.appendChild(prog);
+  }
+
+  /* ---------------- Mutations ---------------- */
+
+  function addCard(col, text) {
+    text = (text || '').trim();
+    if (!text) return false;
+    state[col].push({ id: uid(), text: text.slice(0, 500), created: new Date().toISOString() });
+    save();
+    render();
+    return true;
+  }
+
+  function removeCard(id) {
+    COLS.forEach(function (col) {
+      state[col] = state[col].filter(function (c) { return c.id !== id; });
+    });
+    save();
+    render();
+    toast('Task deleted');
+  }
+
+  function moveCard(id, targetCol, beforeId) {
+    var card = null;
+    var fromCol = null;
+    COLS.forEach(function (col) {
+      var idx = state[col].findIndex(function (c) { return c.id === id; });
+      if (idx !== -1) { card = state[col].splice(idx, 1)[0]; fromCol = col; }
+    });
+    if (!card) return;
+
+    var list = state[targetCol];
+    var at = beforeId ? list.findIndex(function (c) { return c.id === beforeId; }) : -1;
+    if (at === -1) list.push(card); else list.splice(at, 0, card);
+
+    save();
+    render();
+    if (fromCol !== targetCol) toast('Moved to ' + label(targetCol));
+  }
+
+  function label(col) {
+    return col === 'todo' ? 'To Do' : col === 'doing' ? 'Doing' : 'Done';
+  }
+
+  /* ---------------- Drag & drop ---------------- */
+
+  var dragId = null;
+  var placeholder = null;
+
+  function getPlaceholder() {
+    if (!placeholder) {
+      placeholder = document.createElement('li');
+      placeholder.className = 'placeholder';
+    }
+    return placeholder;
+  }
+
+  document.getElementById('board').addEventListener('dragstart', function (e) {
+    var card = e.target.closest ? e.target.closest('.card') : null;
+    if (!card) return;
+    dragId = card.dataset.id;
+    card.classList.add('dragging');
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', dragId); } catch (err) {}
+    }
+  });
+
+  document.getElementById('board').addEventListener('dragend', function () {
+    dragId = null;
+    var d = document.querySelector('.card.dragging');
+    if (d) d.classList.remove('dragging');
+    clearDragUI();
+  });
+
+  function clearDragUI() {
+    document.querySelectorAll('.column.drag-over').forEach(function (c) {
+      c.classList.remove('drag-over');
+    });
+    if (placeholder && placeholder.parentNode) placeholder.remove();
+    restoreEmptyStates();
+  }
+
+  // dragover strips the ".empty" hint from a column; put it back if the
+  // drag ends without a drop so empty columns are never left blank.
+  function restoreEmptyStates() {
+    COLS.forEach(function (col) {
+      var list = document.querySelector('.column[data-col="' + col + '"] [data-list]');
+      if (state[col].length === 0 && !list.querySelector('.empty')) {
+        var empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = 'Nothing here yet';
+        list.appendChild(empty);
+      }
+    });
+  }
+
+  document.getElementById('board').addEventListener('dragover', function (e) {
+    if (!dragId) return;
+    var column = e.target.closest ? e.target.closest('.column') : null;
+    if (!column) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+
+    document.querySelectorAll('.column.drag-over').forEach(function (c) {
+      if (c !== column) c.classList.remove('drag-over');
+    });
+    column.classList.add('drag-over');
+
+    var list = column.querySelector('[data-list]');
+    var empty = list.querySelector('.empty');
+    if (empty) empty.remove();
+
+    var ph = getPlaceholder();
+    var after = getCardAfter(list, e.clientY);
+    if (after) list.insertBefore(ph, after);
+    else list.appendChild(ph);
+  });
+
+  function getCardAfter(list, y) {
+    var cards = Array.prototype.slice.call(list.querySelectorAll('.card')).filter(function (c) {
+      return !c.classList.contains('dragging');
+    });
+    for (var i = 0; i < cards.length; i++) {
+      var r = cards[i].getBoundingClientRect();
+      if (y < r.top + r.height / 2) return cards[i];
+    }
+    return null;
+  }
+
+  document.getElementById('board').addEventListener('dragleave', function (e) {
+    var column = e.target.closest ? e.target.closest('.column') : null;
+    if (!column) return;
+    if (!column.contains(e.relatedTarget)) {
+      column.classList.remove('drag-over');
+      if (placeholder && placeholder.parentNode) placeholder.remove();
+    }
+  });
+
+  document.getElementById('board').addEventListener('drop', function (e) {
+    if (!dragId) return;
+    var column = e.target.closest ? e.target.closest('.column') : null;
+    if (!column) return;
+    e.preventDefault();
+
+    var targetCol = column.dataset.col;
+    var beforeId = null;
+    var ph = placeholder && placeholder.parentNode ? placeholder : null;
+    if (ph) {
+      var next = ph.nextElementSibling;
+      while (next && (!next.classList.contains('card') || next.classList.contains('dragging'))) {
+        next = next.nextElementSibling;
+      }
+      if (next) beforeId = next.dataset.id;
+    }
+
+    var id = dragId;
+    dragId = null;
+    clearDragUI();
+    moveCard(id, targetCol, beforeId);
+  });
+
+  /* ---------------- Composers ---------------- */
+
+  document.querySelectorAll('[data-composer]').forEach(function (form) {
+    var column = form.closest('.column');
+    var col = column.dataset.col;
+    var input = form.querySelector('[data-input]');
+    var btn = form.querySelector('.add-btn');
+
+    function sync() { btn.disabled = input.value.trim().length === 0; }
+    input.addEventListener('input', sync);
+    sync();
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (addCard(col, input.value)) {
+        input.value = '';
+        sync();
+        input.focus();
+      }
+    });
+  });
+
+  /* ---------------- Theme ---------------- */
+
+  var themeBtn = document.getElementById('themeBtn');
+  var themeLabel = document.getElementById('themeLabel');
+  var themeIcon = document.getElementById('themeIcon');
+
+  var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>';
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+    themeIcon.innerHTML = theme === 'dark' ? MOON : SUN;
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+  });
+
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  applyTheme(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark');
+
+  /* ---------------- Export ---------------- */
+
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    var payload = {
+      app: 'Kanban Task Board',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      columns: state
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    a.href = url;
+    a.download = 'kanban-board-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('Board exported');
+  });
+
+  /* ---------------- Import ---------------- */
+
+  var fileInput = document.getElementById('fileInput');
+  document.getElementById('importBtn').addEventListener('click', function () {
+    fileInput.value = '';
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try {
+        data = JSON.parse(String(reader.result));
+      } catch (e) {
+        toast('Invalid JSON file');
+        return;
+      }
+      var source = (data && data.columns) ? data.columns : data;
+      var parsed = normalize(source);
+      var total = parsed.todo.length + parsed.doing.length + parsed.done.length;
+      if (!total) {
+        toast('No tasks found in file');
+        return;
+      }
+      state = parsed;
+      save();
+      render();
+      toast('Imported ' + total + ' task' + (total === 1 ? '' : 's'));
+    };
+    reader.onerror = function () { toast('Could not read file'); };
+    reader.readAsText(file);
+  });
+
+  /* ---------------- Clear ---------------- */
+
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    var total = state.todo.length + state.doing.length + state.done.length;
+    if (!total) { toast('Board is already empty'); return; }
+    if (!window.confirm('Delete all ' + total + ' tasks? This cannot be undone.')) return;
+    state = { todo: [], doing: [], done: [] };
+    save();
+    render();
+    toast('Board cleared');
+  });
+
+  /* ---------------- Keyboard: move card with arrows ---------------- */
+
+  document.getElementById('board').addEventListener('keydown', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('card')) return;
+    var idx = COLS.indexOf(e.target.closest('.column').dataset.col);
+    var dir = 0;
+    if (e.key === 'ArrowRight') dir = 1;
+    if (e.key === 'ArrowLeft') dir = -1;
+    if (!dir) return;
+    var next = idx + dir;
+    if (next < 0 || next > 2) return;
+    e.preventDefault();
+    var id = e.target.dataset.id;
+    moveCard(id, COLS[next], null);
+    var moved = document.querySelector('.card[data-id="' + id + '"]');
+    if (moved) moved.focus && moved.setAttribute('tabindex', '-1');
+  });
+
+  /* ---------------- Init ---------------- */
+
+  var restored = load();
+  if (restored) {
+    state = restored;
+  } else {
+    state = {
+      todo: [
+        { id: uid(), text: 'Drag me to another column', created: new Date().toISOString() },
+        { id: uid(), text: 'Add a task with the input below', created: new Date().toISOString() }
+      ],
+      doing: [
+        { id: uid(), text: 'Hover a card to edit or delete it', created: new Date().toISOString() }
+      ],
+      done: []
+    };
+    save();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
